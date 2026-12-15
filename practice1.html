@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>실전 과제 1 · 금요일까지는 어렵습니다</title>
+<meta name="claude:search" content="직장인이 AI 창을 옆에 열어 두고 물어보며 업무를 처리해 보는 연습 강좌. 가상 사무실의 받은편지함과 메신저에서 거래처 메일에 답하고, 고른 대응에 따라 거래처 답장과 이야기가 달라진다. 업무용 메일 프로그램처럼 생긴 시뮬레이션 학습 게임, AI 활용 교육, 프롬프트 연습.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mute:light-dark(#5b5f6e,#a2a5b9);
+--line:light-dark(#e2e4ec,#262a3e);--pane:light-dark(#f3f4f8,#141628);--acc:light-dark(#1d2bd8,#8d97ff);--on:light-dark(#fff,#0d0e18);
+--band:light-dark(#1d2bd8,#141b80);--warn:light-dark(#b42318,#ff8d7d);--hi:light-dark(#eceeff,#1b2050);
+--note:light-dark(#ffe27a,#6b5714);--noteink:light-dark(#3b2f00,#fff4c8);--shade:light-dark(rgba(20,17,15,.14),rgba(0,0,0,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Variable","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+h1,h2{font-family:"Noto Serif KR","Malgun Gothic",serif;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.mute{color:var(--mute)}
+
+/* 시작 화면 */
+.start{min-height:100%;display:flex;flex-direction:column}
+.hero{background:var(--band);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.08}
+.hero .ask{margin:18px 0 22px;font-size:18px;opacity:.92}
+.hero .btn.pri{background:#fff;color:#1d2bd8;border-color:#fff;font-size:17px;min-height:50px;padding:0 26px}
+.hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.mon{position:relative;justify-self:center;width:min(100%,520px)}
+.scr{aspect-ratio:16/10.5;background:light-dark(#fff,#181a2c);border:14px solid #11131f;border-radius:16px;box-shadow:0 18px 0 -6px rgba(0,0,0,.18);overflow:hidden;color:var(--ink);display:flex;flex-direction:column}
+.scr .bar{background:var(--pane);padding:6px 12px;font-size:13px;display:flex;justify-content:space-between;color:var(--mute)}
+.scr .r{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.scr .r b{display:block}
+.scr .r.new{background:var(--hi)}
+.scr .r .av{width:30px;height:30px;font-size:12px}
+.stand{width:22%;height:26px;margin:0 auto;background:#11131f;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+.sticky{position:absolute;right:-10px;top:-18px;transform:rotate(5deg);background:var(--note);color:var(--noteink);font:26px/1.05 "Nanum Pen Script",cursive;padding:14px 16px 18px;width:150px;box-shadow:0 6px 10px var(--shade)}
+.lessons{padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;max-width:1240px}
+.ls{display:flex;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.ls .n{flex:none;width:52px;font-weight:800;color:var(--acc)}
+.ls.off{opacity:.5}
+.ls .t{font-weight:600}
+.ls.on{border-color:var(--acc);background:var(--hi)}
+
+/* 업무 화면 */
+.desk{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 320px}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px);background:var(--band);color:#fff}
+.top .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.top .clock{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top .cnt{white-space:nowrap;opacity:.9}
+.top .mt{display:none}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e4002b;color:#fff;font-size:13px;font-weight:700}
+.mail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.tabs{display:flex;gap:4px;padding:8px max(2vw,12px) 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:10px 14px;min-height:44px;border-bottom:3px solid transparent;font-weight:600;color:var(--mute)}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.pane{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 0 120px}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line);transition:transform .5s ease,opacity .5s ease}
+.list li.out{transform:translateX(110%);opacity:0}
+.list button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:14px max(2vw,14px);cursor:pointer;min-height:64px}
+.list button:hover{background:var(--pane)}
+.list button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.list .who{font-size:14px;color:var(--mute)}
+.list .sj{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .new .sj{font-weight:700}
+.list .new{background:var(--hi)}
+.list .at{margin-left:auto;flex:none;font-size:13px;color:var(--mute);text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:middle}
+.empty{padding:60px 20px;text-align:center;color:var(--mute)}
+.rd{padding:16px max(3vw,16px);max-width:820px}
+.rd h2{font-size:clamp(22px,3vw,28px);margin:12px 0}
+.rd .meta{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.rd .body{white-space:pre-wrap;line-height:1.75;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.rd .acts{margin:14px 0}
+.ai{display:flex;flex-wrap:wrap;gap:8px}
+form.cf{margin-top:18px;padding:16px;border:2px solid var(--acc);border-radius:14px;display:grid;gap:12px}
+.cf .h{font-size:14px;color:var(--mute)}
+.cf textarea{width:100%;min-height:200px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;line-height:1.6;resize:vertical}
+.cf fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.cf legend,.cf label.q{font-weight:700;margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;min-height:48px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:var(--hi)}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.cf select{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;max-width:100%}
+
+.mess{display:flex;flex-direction:column;min-height:0;background:var(--pane)}
+.mess .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-weight:700}
+.mess .hd .x{display:none}
+.ppl{list-style:none;margin:0;padding:0 8px}
+.ppl button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:10px;cursor:pointer;min-height:52px}
+.ppl button.on{background:var(--bg)}
+.ppl button:focus-visible{outline:3px solid var(--acc)}
+.ppl .nm{font-weight:600;font-size:15px}
+.ppl .ln{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ppl .badge{margin-left:auto}
+.chat{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.bub{max-width:88%;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.bub.me{align-self:flex-end;background:var(--acc);color:var(--on);border-color:var(--acc)}
+.talk{padding:10px 12px;border-top:1px solid var(--line)}
+.talk .btn{width:100%;white-space:normal;text-align:left;justify-content:flex-start;min-height:48px}
+
+.jung{position:fixed;left:max(2vw,12px);bottom:14px;z-index:20;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.jung>*{pointer-events:auto}
+.jung .me{all:unset;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700}
+.jung .me .av{width:56px;height:56px;font-size:18px;box-shadow:0 4px 10px var(--shade);border:3px solid var(--bg)}
+.jung .me:focus-visible .av{outline:3px solid var(--acc)}
+.say{max-width:min(420px,calc(100vw - 110px));background:var(--bg);border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:12px 14px;box-shadow:0 8px 20px var(--shade);display:grid;gap:10px;margin-bottom:22px}
+.say .q{background:var(--hi);border-radius:10px;padding:10px 12px;font-weight:600}
+.say .x{justify-self:end}
+.toasts{position:fixed;right:14px;top:64px;z-index:30;display:grid;gap:8px;width:min(340px,calc(100vw - 28px))}
+.toast{all:unset;pointer-events:auto;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:10px 12px;box-shadow:0 8px 20px var(--shade);animation:pop .3s ease}
+.toast b{display:block;font-size:14px}
+.toast span{font-size:14px}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+.dayjump{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--band);color:#fff;font:700 clamp(36px,6vw,64px)/1.1 "Noto Serif KR",serif;animation:fade 1.8s ease forwards;pointer-events:none;text-align:center}
+.dayjump small{display:block;font:600 20px Pretendard,sans-serif;margin-top:12px;opacity:.85}
+@keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+
+.wrap{padding:20px max(3vw,16px);max-width:860px;display:grid;gap:22px}
+.big{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}
+.big div{display:grid}
+.big strong{font:700 clamp(56px,9vw,96px)/1 "Noto Serif KR",serif;color:var(--acc)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.steps .tm{font-weight:700;font-variant-numeric:tabular-nums}
+.steps .bad{color:var(--warn)}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.box textarea,.box input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.box textarea{min-height:110px;resize:vertical}
+.starter{background:var(--hi);border-radius:12px;padding:14px;font-weight:600;line-height:1.6}
+.dr{display:grid;gap:14px;padding:16px max(3vw,16px);max-width:860px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
+.card h3{font-size:18px}
+.card .it{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.card .it p{white-space:pre-wrap}
+.fin{text-align:center;padding:30px 0;display:grid;gap:14px;justify-items:center}
+.cpf{width:100%;min-height:90px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
+.warn{color:var(--warn);font-weight:600}
+details.box summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+details.box[open] summary{margin-bottom:4px}
+
+@media(max-width:820px){
+ .desk{grid-template-columns:minmax(0,1fr)}
+ .mail{border-right:0}
+ .mess{position:fixed;inset:0 0 0 auto;width:min(380px,100vw);z-index:40;transform:translateX(105%);transition:transform .25s ease;box-shadow:-10px 0 30px var(--shade)}
+ .mess.open{transform:none}
+ .mess .hd .x{display:inline-flex}
+ .top .mt{display:inline-flex}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .sticky{right:0;width:130px;font-size:23px}
+}
+@media(max-width:520px){
+ .top .cnt{display:none}
+ .steps li{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='oneul-l01-v1',DKEY='oneul-drawer-v1';
+const AI=[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/'],['Gemini','https://gemini.google.com/']];
+const P={
+ yoon:{n:'윤지현 과장',o:'새솔유통 구매팀',c:'#0f766e',i:'윤'},
+ boss:{n:'김 팀장',o:'영업팀',c:'#1d2bd8',i:'김'},
+ prod:{n:'이 주임',o:'생산팀',c:'#b45309',i:'이'},
+ logi:{n:'한 주임',o:'물류팀',c:'#6d28d9',i:'한'},
+ jung:{n:'정 대리',o:'옆자리',c:'#be123c',i:'정'},
+ me:{n:'나',o:'영업팀',c:'#334155',i:'나'}
+};
+const DAY={3:'수',5:'금'};
+const hm=m=>{const h=Math.floor(m/60),mi=m%60;return `${h<12?'오전':'오후'} ${h>12?h-12:h}:${String(mi).padStart(2,'0')}`};
+const fmt=c=>`${DAY[c[0]]} ${hm(c[1])}`;
+const SUBJ='금요일 납품 건 확인 부탁드립니다';
+const RE='RE: '+SUBJ;
+const PATHS=[['part','금요일 30개 먼저, 70개는 월요일'],['all','100개 모두 월요일에 납품'],['ask','일정만 알리고 어떻게 할지 물어봄']];
+/* [키, 고르는 말, 안내한 도착 시각(분)] */
+const TIMES=[
+ ['a14','오후 2시 도착',840],
+ ['s14','오후 2시 출고 (도착 시각은 안 씀)',null],
+ ['a15','오후 3시 도착',900],
+ ['a16','오후 4시쯤 도착',960],
+ ['r16','오후 4시~5시 사이 도착',960],
+ ['a17','오후 5시 도착',1020],
+ ['later','확인해서 다시 안내',null],
+ ['none','금요일엔 보내지 않음',null]
+];
+const ARRIVE=965; /* 금 오후 4:05 실제 도착 */
+const WHEN={a16:'오후 4시쯤',r16:'오후 4시~5시 사이',a17:'오후 5시'};
+const opts=()=>S.stage===5
+ ?TIMES.filter(([k,,m])=>k==='later'||(m!==null&&(m>=960||m>S.clk[1])))
+ :TIMES.filter(([k])=>!(k==='later'&&S.again>=2)&&!(k==='s14'&&S.s14));
+const ASK={
+ boss:{q:'새솔유통 건 어떻게 할까요?',a:s=>s<3?'생산팀 일정 확인했죠? 그대로 정리해서 답해요.':s<5?'거래처가 시간 물어보면 정확하게 알려 줘요.':s<6?'빨리 다시 연락해요. 기다리고 있대요.':'수고했어요.'},
+ prod:{q:'금요일에 몇 개, 몇 시에 나가요?',a:s=>s<3?'30개는 금요일, 70개는 월요일이에요. 시간은 아직 몰라요.':'금요일 30개는 오후 2시 출고예요.'},
+ logi:{q:'평택 물류센터까지 얼마나 걸려요?',a:()=>'보통 2시간이요. 지난번에도 10시에 나가서 12시 조금 넘어 들어갔어요.'}
+};
+const STARTER='거래처에 답장을 써야 하는데, 내가 뭘 알려 주면 돼? 하나씩 물어봐 줘.';
+const JUNG={
+ s0:{t:'새 메일 온 것 같던데요?'},
+ sec:{t:'쓰시는 AI 창에 거래처 메일이랑 생산팀 쪽지를 보여 주고 물어보세요. 나온 답은 여기 답장 칸에 붙이면 되고요. 실제 회사 정보는 넣지 마시고요.',ai:1},
+ s1:{t:'저는 막히면 이렇게 시작해요.',q:STARTER,ai:1},
+ s3:{t:'오늘 중으로만 답하면 돼요.'},
+ s5:{t:'보낸 건 어쩔 수 없어요. 사과하고, 정확한 시간으로 다시 알려 드려요.'},
+ s6:{t:'깔끔하네요. 오늘 할 일 하나 끝.'}
+};
+const OLD={id:'old',from:'logi',subj:'[배송 완료] 새솔유통 평택 물류센터 입고',at:'11/27',read:true,box:'in',show:0,
+ body:'11/27(금) 새솔유통 납품 배송 결과입니다.\n\n출고   오전 10:00 (본사 창고)\n도착   오후 12:05 (새솔유통 평택 물류센터)\n품목   판촉용 에코백 80개\n\n물류팀 한 주임 드림'};
+const M1={id:'m1',from:'yoon',subj:SUBJ,at:'수 오전 9:32',read:false,box:'in',show:0,
+ body:'안녕하세요, 새솔유통 윤지현입니다.\n\n이번 주 금요일 판촉용 텀블러 100개 납품, 예정대로 가능하죠?\n다음 주 화요일 행사에 쓸 물건이라 일정 확인 부탁드립니다.\n\n윤지현 드림'};
+
+const fresh=()=>({v:1,scr:'start',stage:0,clk:[3,580],tab:'in',open:null,comp:false,draft:'',pick:'',
+ mails:[structuredClone(OLD),structuredClone(M1)],chat:{boss:[],prod:[],logi:[]},cur:'boss',
+ jung:null,secSeen:false,path:'',late:0,again:0,log:[],q1:'',task:'',saved:false,fin:false,done:0,day:3,n:2});
+let S=fresh();
+let D=[];
+let storeOK=true;
+const CP={};
+const now=()=>Date.now();
+const vis=x=>(x.show||0)<=now();
+const narrow=matchMedia('(max-width:820px)');
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(DKEY,JSON.stringify(D));storeOK=true}catch(e){storeOK=false}}
+function load(data){
+ try{const d=JSON.parse(localStorage.getItem(DKEY)||'[]');if(Array.isArray(d))D=d}catch(e){storeOK=false}
+ let s=data&&data.S;
+ if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){storeOK=false}}
+ if(s&&s.v===1)S=s;
+ if(data&&Array.isArray(data.D))D=data.D;
+ S.scr='start';S.mopen=false;
+ const t=now();
+ S.mails.forEach(m=>m.show=Math.min(m.show||0,t));
+ Object.values(S.chat).forEach(a=>a.forEach(x=>{x.show=Math.min(x.show||0,t);x.v=1;x.told=1}));
+ if(S.jung)S.jung.show=0;
+}
+
+function addMail(m,delay){S.n++;S.mails.push({id:'m'+S.n,box:'in',read:false,show:now()+delay,...m})}
+function reply(body,clk,log,extra){addMail({from:'yoon',subj:'RE: '+RE,at:fmt(clk),clk,body:body+'\n\n윤지현 드림',log,...extra},1500)}
+function ping(who,t,delay){S.chat[who].push({t,show:now()+delay,read:false})}
+function say(k,delay){S.jung={k,show:now()+(delay||0)}}
+function lastYoon(){return S.mails.filter(m=>m.from==='yoon'&&m.box==='in'&&vis(m)).at(-1)}
+
+/* 화면 */
+const app=$('#app');
+function render(){
+ if(S.scr==='start'){app.innerHTML=startView();return}
+ if(!$('.desk')){app.innerHTML=`<div class="desk"><header class="top" id="top"></header><main class="mail" id="mail"></main><aside class="mess" id="mess" aria-label="메신저"></aside></div><div class="jung" id="jung"></div><div class="toasts" id="toasts" aria-live="polite"></div>`}
+ top();mail();mess();jung();
+}
+function startView(){
+ const going=S.stage>0&&!S.fin;
+ return `<div class="start"><section class="hero">
+ <div><h1>오늘도 하나<br>해결했습니다</h1><p class="ask">${going?'하던 일, 이어서 할까요?':S.fin?'실전 과제 1을 마쳤어요. 다시 해 볼까요?':'실전 과제 1 · 거래처 메일을 AI와 같이 처리해 봐요.'}</p>
+ <div class="row"><button class="btn pri" data-act="go">${going?'이어 하기':S.fin?'다시 하기':'시작'}</button>${going?'<button class="btn ghost" data-act="reset">처음부터</button>':''}${D.length?`<button class="btn ghost" data-act="drawer">업무 서랍 ${D.length}</button>`:''}</div></div>
+ <div class="mon" aria-hidden="true"><div class="scr"><div class="bar"><span>받은편지함</span><span>수 오전 9:40</span></div>
+ <div class="r new"><span class="av" style="background:${P.yoon.c}">윤</span><span><b>금요일 납품 건 확인 부탁드립니다</b><span class="mute">윤지현 과장 · 새솔유통</span></span></div>
+ <div class="r"><span class="av" style="background:${P.logi.c}">한</span><span>[배송 완료] 평택 물류센터 입고<br><span class="mute">한 주임 · 물류팀</span></span></div>
+ <div class="r"><span class="av" style="background:${P.boss.c}">김</span><span>이번 주 영업 회의 자료<br><span class="mute">김 팀장 · 영업팀</span></span></div>
+ </div><div class="stand"></div><div class="sticky">30개만<br>금요일!</div></div></section>
+ <section class="lessons"><a class="btn" href="index.html">기초 카드로 돌아가기</a></section></div>`;
+}
+function top(){
+ const unr=Object.values(S.chat).flat().filter(x=>vis(x)&&!x.read).length;
+ $('#top').innerHTML=`<button class="btn sm" data-act="home">강좌</button><b>${S.day===5?'금요일':'수요일'}</b><span class="clock">${fmt(S.clk)}</span><span class="cnt">처리 ${S.done}건</span><button class="btn sm mt" data-act="mopen">메신저 ${unr?`<span class="badge">${unr}</span>`:''}</button>`;
+}
+function tabs(){
+ const unr=S.mails.filter(m=>m.box==='in'&&vis(m)&&!m.read).length;
+ const t=[['in',`받은편지함${unr?` <span class="badge">${unr}</span>`:''}`],['sent','보낸편지함'],['drawer',`업무 서랍${D.length?` <span class="mute">${D.length}</span>`:''}`]];
+ if(S.stage>=6&&S.cleared)t.unshift(['wrap','오늘 정리']);
+ return `<nav class="tabs" aria-label="메일함">${t.map(([k,l])=>`<button data-act="tab" data-k="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('')}</nav>`;
+}
+function mail(){
+ let h=tabs()+'<div class="pane" id="pane">';
+ if(S.tab==='drawer')h+=drawerView();
+ else if(S.tab==='wrap')h+=wrapView();
+ else if(S.open){const m=S.mails.find(x=>x.id===S.open);h+=m?reader(m):''}
+ else h+=listView(S.tab);
+ $('#mail').innerHTML=h+'</div>';
+}
+function listView(box){
+ const ms=S.mails.filter(m=>m.box===box&&vis(m)).slice().reverse();
+ if(!ms.length)return `<p class="empty">${box==='in'?'받은편지함이 비었습니다.':'보낸 메일이 없습니다.'}</p>`;
+ return `<ul class="list" id="list">${ms.map(m=>{const to=m.from==='me';const p=P[to?'yoon':m.from];return `<li data-id="${m.id}"><button data-act="open" data-id="${m.id}" class="${m.read?'':'new'}"><span class="av" style="background:${p.c}">${p.i}</span><span style="min-width:0;flex:1"><span class="who">${!m.read?'<span class="dot"></span>':''}${to?'받는 사람 ':''}${p.n} · ${p.o}${m.replied?' · 답장함':''}</span><span class="sj">${esc(m.subj)}</span></span><span class="at">${m.at}</span></button></li>`}).join('')}</ul>`;
+}
+function reader(m){
+ const mine=m.from==='me',p=P[mine?'me':m.from];
+ const target=!mine&&m.from==='yoon'&&m===lastYoon();
+ const canReply=target&&!m.replied&&[1,3,5].includes(S.stage);
+ const canClose=target&&S.stage===6&&!S.cleared&&!m.replied&&!S.mails.some(x=>x.box==='in'&&!vis(x));
+ const both=m.from==='yoon'&&S.chat.prod.some(x=>vis(x)&&!x.me);
+ CP.mail=()=>{const notes=m.from==='yoon'?S.chat.prod.filter(x=>vis(x)&&!x.me).map(x=>x.t):[];return notes.length?`[거래처 메일]\n${m.body}\n\n[생산팀 쪽지]\n${notes.join('\n')}`:m.body};
+ let h=`<article class="rd"><button class="btn sm" data-act="back">← 목록</button><h2>${esc(m.subj)}</h2>
+ <div class="meta"><span class="av" style="background:${p.c}">${p.i}</span><div><b>${mine?'나 → 윤지현 과장':p.n}</b> <span class="mute">${mine?'새솔유통':p.o}</span><br><span class="mute">${m.at}</span></div></div>
+ <div class="body">${esc(m.body)}</div>
+ <div class="acts row"><button class="btn sm" data-act="copyt" data-k="mail">${both?'메일·쪽지 복사':'본문 복사'}</button>${canReply&&!S.comp?'<button class="btn pri" data-act="reply">답장</button>':''}${canClose?'<button class="btn pri" data-act="clear">처리 완료</button>':''}</div>`;
+ if(canReply&&S.comp)h+=compose();
+ return h+'</article>';
+}
+function compose(){
+ const st=S.stage;
+ const ch=st===1?`<fieldset><legend>이 답장에서 제안한 것</legend>${PATHS.map(([k,l])=>`<label class="opt"><input type="radio" name="pk" value="${k}" ${S.pick===k?'checked':''}>${l}</label>`).join('')}</fieldset>`
+ :`<div><label class="q" for="tm">몇 시라고 안내했나요?</label><br><select id="tm"><option value="">고르기</option>${opts().map(([k,l])=>`<option value="${k}" ${S.pick===k?'selected':''}>${l}</option>`).join('')}</select></div>`;
+ return `<form class="cf" id="cf"><div class="h">받는 사람 윤지현 과장 · 새솔유통<br>제목 ${esc(RE)}</div>
+ <textarea id="cbody" aria-label="답장 내용" placeholder="답장 내용">${esc(S.draft)}</textarea>${ch}
+ <div class="row"><button class="btn pri" id="send" ${ok()?'':'disabled'}>보내기</button><button type="button" class="btn" data-act="cclose">닫기</button></div></form>`;
+}
+const ok=()=>S.draft.trim().length>0&&!!S.pick&&(S.stage===1?PATHS.some(p=>p[0]===S.pick):opts().some(o=>o[0]===S.pick));
+
+function mess(){
+ const c=S.cur,el=$('#mess');if(!el)return;
+ const line=w=>{const a=S.chat[w].filter(vis);return a.length?a.at(-1).t:P[w].o};
+ const un=w=>S.chat[w].filter(x=>vis(x)&&!x.read).length;
+ const log=S.chat[c].filter(vis);
+ const hidden=narrow.matches&&!S.mopen;
+ el.className='mess'+(S.mopen?' open':'');el.inert=hidden;
+ el.innerHTML=`<div class="hd"><span>메신저</span><button class="btn sm x" data-act="mclose">닫기</button></div>
+ <ul class="ppl">${['boss','prod','logi'].map(w=>`<li><button data-act="who" data-w="${w}" class="${c===w?'on':''}"><span class="av" style="background:${P[w].c}">${P[w].i}</span><span style="min-width:0;flex:1"><span class="nm">${P[w].n} <span class="mute" style="font-weight:400">${P[w].o}</span></span><span class="ln">${esc(line(w))}</span></span>${un(w)&&(c!==w||hidden)?`<span class="badge">${un(w)}</span>`:''}</button></li>`).join('')}</ul>
+ <div class="chat" id="chat">${log.length?log.map(x=>`<div class="bub ${x.me?'me':''}">${esc(x.t)}</div>`).join(''):`<p class="mute" style="font-size:14px">${P[c].n}와 나눈 대화가 없습니다.</p>`}</div>
+ <div class="talk"><button class="btn" data-act="ask">“${ASK[c].q}”</button></div>`;
+ if(!hidden)S.chat[c].forEach(x=>{if(vis(x))x.read=true});
+ const ch=$('#chat');ch.scrollTop=ch.scrollHeight;
+}
+function jungKey(){return S.stage===0?'s0':S.stage===1?(S.secSeen?'s1':'sec'):S.stage<5?'s3':S.stage===5?'s5':'s6'}
+function jung(){
+ const el=$('#jung');if(!el)return;
+ const k=S.jung&&vis(S.jung)?S.jung.k:null,j=k?JUNG[k]:null;
+ if(k==='sec')S.secSeen=true;
+ if(j&&j.q)CP.jq=j.q;
+ el.innerHTML=`<button class="me" data-act="jung" aria-label="정 대리에게 말 걸기"><span class="av" style="background:${P.jung.c}">정</span>정 대리</button>${j?`<div class="say" role="status"><p>${j.t}</p>${j.q?`<p class="q">${j.q}</p><div><button class="btn sm" data-act="copyt" data-k="jq">복사</button></div>`:''}${j.ai?`<div class="ai">${AI.map(([n,u])=>`<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n} 열기</a>`).join('')}</div>`:''}<button class="btn sm x" data-act="shut">알겠어요</button></div>`:''}`;
+}
+function warn(){return storeOK?'':'<p class="warn">이 화면에서는 업무 서랍이 저장되지 않아요. 복사 단추로 옮겨 두세요.</p>'}
+function wrapView(){
+ return `<section class="wrap"><div class="big"><div><strong>0</strong><span class="mute">받은편지함</span></div><div><strong>${S.done}</strong><span class="mute">오늘 처리</span></div></div>${warn()}
+ ${S.saved?bridge():`<div class="box"><label for="q1"><b>처음 AI에게 보낸 질문</b></label><textarea id="q1" placeholder="AI 창에서 복사해 붙여 넣기">${esc(S.q1)}</textarea><div class="row"><button class="btn pri" data-act="keep">업무 서랍에 넣기</button></div></div>`}
+ <details class="box"><summary><b>이번 일 기록</b></summary><ol class="steps">${S.log.map(l=>`<li><span class="tm">${l.at}</span><span class="${l.bad?'bad':''}">${esc(l.t)}</span></li>`).join('')}</ol></details>
+ </section>`;
+}
+function starter(t){return `지금 '${t}' 일을 하고 있는데, 내가 뭘 알려 주면 돼? 하나씩 물어봐 줘.`}
+function bridge(){
+ if(S.made)CP.st=starter(S.made);
+ return `<div class="box"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="av" style="background:${P.jung.c}">정</span><p>다른 일도 이렇게 물어보면 돼요. 요즘 붙잡고 있는 일 하나 적어 볼래요? 회사 이름이나 고객 정보는 빼고요.</p></div>
+ <input id="task" value="${esc(S.task)}" placeholder="예: 다음 달 워크숍 장소 알아보기" aria-label="요즘 붙잡고 있는 일">
+ <div class="row"><button class="btn pri" data-act="mk">질문 만들기</button>${S.fin?'':'<button class="btn" data-act="skip">오늘은 여기까지</button>'}</div>
+ ${S.made?`<p class="starter" id="st">${esc(CP.st)}</p><div class="row"><button class="btn sm" data-act="copyt" data-k="st">복사</button>${AI.map(([n,u])=>`<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n} 열기</a>`).join('')}</div>`:''}
+ ${S.fin?`<div class="fin"><h2>실전 과제 1 끝</h2><div class="row"><button class="btn" data-act="tab" data-k="drawer">업무 서랍 보기</button><a class="btn pri" href="index.html">기초 카드로</a></div></div>`:''}</div>`;
+}
+function drawerView(){
+ if(!D.length)return '<p class="empty">아직 넣은 것이 없습니다.</p>';
+ return `<section class="dr">${warn()}${D.slice().reverse().map((c,i)=>`<article class="card"><h3>${esc(c.title)}</h3><span class="mute">${esc(c.at)}</span>${c.items.map((it,j)=>{CP['d'+i+'_'+j]=it.v;return `<div class="it"><b>${esc(it.k)}</b><p>${esc(it.v)}</p><div><button class="btn sm" data-act="copyt" data-k="d${i}_${j}">복사</button></div></div>`}).join('')}</article>`).join('')}</section>`;
+}
+
+/* 진행 */
+function go(){
+ if(S.fin){const d=D;S=fresh();D=d}
+ S.scr='desk';
+ if(S.stage===0&&!S.jung)say('s0',2500);
+ app.innerHTML='';render();save();
+}
+function openMail(id){
+ const m=S.mails.find(x=>x.id===id);if(!m)return;
+ m.read=true;S.open=id;S.comp=false;
+ if(id==='m1'&&S.stage===0){
+  S.stage=1;S.clk=[3,585];S.jung=null;
+  ping('prod','새솔유통 건이요. 100개 중 30개만 금요일에 되고, 나머지 70개는 월요일이에요.',1500);
+  ping('boss','새솔유통 메일 봤죠? 오늘 중으로 답 부탁해요.',3000);
+  say('sec',4000);
+ }
+ render();save();
+}
+function finish(d){ping('boss',S.late?'수고했어요. 다음엔 도착 시간으로 알려 줘요.':'새솔유통 건 수고했어요.',d||3400);S.stage=6}
+function send(){
+ if(!ok())return;
+ const st=S.stage,body=S.draft.trim(),pick=S.pick,tgt=lastYoon();
+ if(tgt)tgt.replied=true;
+ S.comp=false;S.draft='';S.pick='';if(S.secSeen)S.jung=null;
+ S.clk=st===1?[3,630]:[S.clk[0],S.clk[1]+(st===3?25:10)];
+ S.n++;S.mails.push({id:'m'+S.n,from:'me',box:'sent',read:true,show:0,subj:RE,at:fmt(S.clk),body});
+ const c=S.clk,after=m=>[c[0],c[1]+m];
+ if(st===1){
+  S.path=pick;
+  S.log.push({at:fmt(c),t:'보냄 — '+PATHS.find(p=>p[0]===pick)[1]});
+  if(pick==='part')reply('30개라도 금요일에 먼저 받으면 좋겠습니다.\n입고 인력을 맞춰 두려고 하는데, 금요일 몇 시에 받을 수 있나요?',[3,670],'받음 — 금요일 몇 시에 받나?');
+  else reply((pick==='all'?'월요일이면 행사 준비가 빠듯해서요.':'사정 알려 주셔서 감사합니다. 행사 준비 때문에 월요일은 빠듯해요.')+'\n금요일에 일부라도 먼저 받을 수 있을까요? 된다면 금요일 몇 시에 받을 수 있는지도 알려 주세요.',[3,670],'받음 — 금요일에 일부라도 먼저, 몇 시?');
+  ping('prod','금요일 30개는 오후 2시 출고예요.',4000);
+  S.stage=3;
+ }else{
+  const [,lab,m]=TIMES.find(t=>t[0]===pick);
+  S.log.push({at:fmt(c),t:'보냄 — '+lab});
+  const arrived=st===5&&(c[1]>=ARRIVE||(pick==='later'&&c[1]+10>=ARRIVE));
+  const ARR_T='물건은 오후 4시 5분에 들어왔습니다. 나머지 70개는 월요일에 부탁드려요.\n다음부터는 도착 시간 기준으로 알려 주시면 좋겠어요.';
+  if(arrived){
+   reply(ARR_T,c[1]>=ARRIVE?after(5):[5,ARRIVE],'받음 — 4시 5분에 들어왔다, 다음엔 도착 시간으로');
+   finish();
+  }else if(pick==='later'){
+   S.again++;
+   reply(st===5?'지금 바로 알려 주셔야 해요. 입고 인력을 계속 붙잡아 둘 수가 없어서요.':'네, 입고 인력 배치 때문에 오늘 중으로 시간 알려 주세요.',after(10),'받음 — 시간을 알려 달라고 다시 요청');
+   const L='기사님한테 확인했어요. 금요일 2시에 출고하면 평택엔 4시 조금 넘어서 도착이래요.';
+   if(!S.chat.logi.some(x=>x.t===L))ping('logi',L,4200);
+   if(st===5&&c[1]+20>=ARRIVE){addMail({from:'yoon',subj:'RE: '+RE,at:fmt([5,ARRIVE]),clk:[5,ARRIVE],body:ARR_T+'\n\n윤지현 드림',log:'받음 — 4시 5분에 들어왔다, 다음엔 도착 시간으로'},5500);finish(7500)}
+  }else if(pick==='s14'){
+   S.s14=1;
+   reply('출고 시간 말고, 저희 물류센터에 도착하는 시간을 알려 주세요.',after(15),'받음 — 출고 말고 도착 시간을 알려 달라');
+  }else if(pick==='none'){
+   if(S.none){reply('알겠습니다. 그럼 월요일 오전 중에 100개 모두 부탁드립니다.\n행사 준비는 저희가 어떻게든 맞춰 볼게요.',after(15),'받음 — 아쉽지만 월요일에 100개 모두로',{bad:1});ping('boss','거래처가 많이 아쉬워하던데요. 다음엔 되는 것부터 먼저 제안해 봐요.',3600);S.stage=6}
+   else{S.none=1;reply('행사 때문에 금요일에 30개라도 꼭 필요합니다.\n생산팀에 한 번만 더 확인 부탁드려요.',after(15),'받음 — 금요일에 30개라도 꼭 필요하다');}
+  }else if(m<ARRIVE-5){
+   S.late++;
+   const h=m/60-12;
+   reply(`말씀하신 오후 ${h}시가 지났는데 아직 도착 전입니다.\n입고 인력이 계속 기다리고 있어요. 확인 부탁드립니다.`,[5,m+40],`받음 — 오후 ${h}시가 지났는데 아직 안 왔다`,{jump:S.day!==5,bad:1});
+   ping('boss','새솔유통에서 전화 왔어요. 물건이 아직 안 왔다고요.',3600);
+   S.stage=5;
+  }else{
+   if(st===5)reply('방금 들어왔습니다. 나머지 70개는 월요일에 부탁드려요.\n다음부터는 도착 시간 기준으로 알려 주시면 좋겠어요.',[5,ARRIVE],'받음 — 방금 들어왔다, 다음엔 도착 시간으로');
+   else reply(`금요일 ${WHEN[pick]}에 30개, 나머지 70개는 월요일로 준비해 두겠습니다.\n빠르게 정리해 주셔서 감사합니다.`,after(15),`받음 — 금요일 ${WHEN[pick]} 30개, 월요일 70개로 준비`);
+   finish();
+  }
+ }
+ S.open=null;S.tab='in';
+ render();save();
+}
+function clear(){
+ S.open=null;S.tab='in';mail();
+ const lis=[...document.querySelectorAll('#list li')];
+ lis.forEach((li,i)=>setTimeout(()=>li.classList.add('out'),i*160));
+ setTimeout(()=>{
+  S.mails.forEach(m=>{if(m.box==='in')m.box='done'});
+  S.done=1;S.cleared=true;S.tab='wrap';say('s6');
+  save();render();
+  const p=$('#pane');if(p)p.scrollTop=0;
+ },lis.length*160+650);
+}
+const today=()=>{const d=new Date();return `${d.getMonth()+1}월 ${d.getDate()}일`};
+function keep(){
+ const q=(($('#q1')||{}).value||'').trim();S.q1=q;
+ const sent=S.mails.filter(m=>m.from==='me');
+ const items=[];
+ if(q)items.push({k:'처음 AI에게 보낸 질문',v:q});
+ if(sent.length)items.push({k:'마지막으로 보낸 답장',v:sent.at(-1).body});
+ items.push({k:'이번 일 기록',v:S.log.map(l=>`${l.at}  ${l.t}`).join('\n')});
+ D.push({title:'새솔유통 납품 일정 답장',at:today(),items});
+ S.saved=true;save();mail();
+ const t=$('#task');if(t)t.focus();
+}
+function mk(){
+ const el=$('#task'),t=(el&&el.value||'').trim();if(!t){if(el)el.focus();return}
+ S.task=t;S.made=t;S.fin=true;
+ D.push({title:'내 업무 — '+t,at:today(),items:[{k:'AI에게 보낼 첫 질문',v:starter(t)}]});
+ save();mail();
+ const st=$('#st');if(st)st.scrollIntoView({block:'center',behavior:'smooth'});
+}
+async function copyTxt(txt,btn){
+ const l=btn.dataset.l||(btn.dataset.l=btn.textContent);
+ try{await navigator.clipboard.writeText(txt);btn.textContent='복사됨'}
+ catch(e){let t=btn.parentElement.querySelector('textarea.cpf');if(!t){t=document.createElement('textarea');t.className='cpf';t.readOnly=true;t.setAttribute('aria-label','복사할 글');btn.parentElement.append(t)}t.value=txt;t.focus();t.select();btn.textContent='글자를 선택해 두었어요'}
+ setTimeout(()=>{btn.textContent=l},2200);
+}
+
+/* 쪽지·메일 도착 */
+function tick(){
+ if(S.scr!=='desk')return;
+ let mailNew=false,chatNew=false;const toasts=[];
+ S.mails.forEach(m=>{if(m.show&&vis(m)&&!m.told){m.told=1;mailNew=true;if(m.clk){if(m.jump){S.day=5;dayjump(m.clk)}S.clk=m.clk;S.log.push({at:m.at,t:m.log,bad:m.bad})}toasts.push(['yoon','새 메일 — '+m.subj])}});
+ Object.entries(S.chat).forEach(([w,a])=>a.forEach(x=>{if(x.show&&vis(x)&&!x.v){x.v=1;chatNew=true;if(!x.told){x.told=1;if(!(x.ask&&S.cur===w&&!(narrow.matches&&!S.mopen)))toasts.push([w,x.t])}}}));
+ const jj=S.jung&&S.jung.show&&vis(S.jung)&&!S.jung.told;
+ if(jj)S.jung.told=1;
+ if((mailNew||(chatNew&&S.open))&&!S.comp)mail();
+ else if(chatNew&&S.comp){const cb=$('[data-act="copyt"][data-k="mail"]');if(cb&&S.chat.prod.some(x=>vis(x)&&!x.me)){cb.textContent='메일·쪽지 복사';cb.dataset.l='메일·쪽지 복사'}}
+ if(mailNew||chatNew){top();mess()}
+ if(jj)jung();
+ toasts.forEach(([w,t])=>toast(w,t));
+ if(mailNew||chatNew||jj)save();
+}
+function toast(w,t){
+ const box=$('#toasts');if(!box)return;
+ const b=document.createElement('button');b.className='toast';b.dataset.act='toast';b.dataset.w=w;
+ b.innerHTML=`<span class="av" style="background:${P[w].c}">${P[w].i}</span><span><b>${P[w].n}</b><span>${esc(t)}</span></span>`;
+ box.append(b);setTimeout(()=>b.remove(),6000);
+}
+function dayjump(c){
+ const d=document.createElement('div');d.className='dayjump';d.innerHTML=`<div>금요일<small>${hm(c[1])}</small></div>`;
+ document.body.append(d);setTimeout(()=>d.remove(),1900);
+}
+
+/* 입력 — 모든 단추를 여기 한 곳에서 */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act;
+ if(a==='go')go();
+ else if(a==='reset'){if(b.dataset.sure){const d=D;S=fresh();D=d;go()}else{b.dataset.sure=1;b.textContent='정말 처음부터?'}}
+ else if(a==='drawer'){S.scr='desk';S.tab='drawer';S.open=null;S.comp=false;app.innerHTML='';render();save()}
+ else if(a==='home'){S.scr='start';S.mopen=false;save();render()}
+ else if(a==='tab'){S.tab=b.dataset.k;S.open=null;S.comp=false;mail();save();$('#pane').scrollTop=0}
+ else if(a==='open')openMail(b.dataset.id);
+ else if(a==='back'){S.open=null;S.comp=false;mail();save()}
+ else if(a==='reply'){S.comp=true;if(!S.secSeen){S.jung={k:'sec',show:0,told:1};jung()}mail();save();const t=$('#cbody');if(t){t.focus();t.scrollIntoView({block:'center'})}}
+ else if(a==='cclose'){S.comp=false;mail();save()}
+ else if(a==='clear')clear();
+ else if(a==='copyt'){const v=CP[b.dataset.k];if(v!=null)copyTxt(typeof v==='function'?v():v,b)}
+ else if(a==='who'){S.cur=b.dataset.w;mess();top();save()}
+ else if(a==='ask'){const w=S.cur,L=S.chat[w],ans=ASK[w].a(S.stage);if(L.length>1&&L.at(-1).t===ans&&L.at(-2).me)return;L.push({me:1,t:ASK[w].q,show:0,read:true,told:1,v:1});L.push({t:ans,show:now()+900,read:false,ask:1});mess();save()}
+ else if(a==='mopen'){S.mopen=true;mess();top()}
+ else if(a==='mclose'){S.mopen=false;mess();top()}
+ else if(a==='jung'){S.jung=S.jung&&vis(S.jung)?null:{k:jungKey(),show:0,told:1};jung();save()}
+ else if(a==='shut'){S.jung=null;jung();save()}
+ else if(a==='keep')keep();
+ else if(a==='mk')mk();
+ else if(a==='skip'){S.fin=true;save();mail()}
+ else if(a==='toast'){b.remove();const w=b.dataset.w;if(w==='yoon'){S.tab='in';S.open=null;S.comp=false;mail()}else{S.cur=w;S.mopen=true;mess();top()}save()}
+});
+const input={};
+app.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='cbody')S.draft=t.value;
+ else if(t.name==='pk'||t.id==='tm')S.pick=t.value;
+ else if(t.id==='q1')S.q1=t.value;
+ else if(t.id==='task')S.task=t.value;
+ else return;
+ const s=$('#send');if(s)s.disabled=!ok();
+ clearTimeout(input.t);input.t=setTimeout(save,400);
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.name==='pk'||t.id==='tm'){S.pick=t.value;const s=$('#send');if(s)s.disabled=!ok();save()}});
+app.addEventListener('submit',e=>{e.preventDefault();send()});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='task'&&!e.isComposing){e.preventDefault();mk()}});
+narrow.addEventListener('change',()=>{if(S.scr==='desk')mess()});
+addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+
+function start(data){load(data);render();setInterval(tick,300)}
+window.claude?.hot?.snapshot?.(()=>({S,D}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
