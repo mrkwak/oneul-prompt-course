@@ -89,7 +89,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
  th,td{padding:9px 5px;font-size:16px}.example,.feedback,.pair>div{padding:16px}
 }
 </style>
-</head>
+<script src="../handoff.js"></script></head>
 <body>
 <header><nav aria-label="다른 과정"><strong>AI, 어떻게 생각하세요?</strong>
 <a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../try-ai/" target="_blank" rel="noopener noreferrer">업무 흐름도 ↗</a>
@@ -256,6 +256,10 @@ document.getElementById('toCoach').onclick=()=>{
 <h2>3분 · 합의할 수 있는 한 문장을 만드세요.</h2>
 <p class="example">토론용 예시　“예정보다 일찍 끝나면 검토 결과를 먼저 공유하고, 남는 시간은 팀의 휴식 기준과 업무 우선순위를 함께 확인해 정한다.”</p>
 <p>회사 방침과 맞는지 확인하세요. 팀에서 정할 수 없는 부분은 누구에게 물어볼지 정해 두세요.</p>
+<label for="teamLine">우리 팀에서 합의한 한 문장 · 선택</label>
+<textarea id="teamLine" rows="2" maxlength="300" placeholder="실명과 내부 자료는 빼 주세요."></textarea>
+<button id="sendTeam">이 문장을 워크북의 판단 기준으로 옮기기 ↗</button>
+<p id="teamStatus" role="status">직접 옮길 때만 새 탭에 채웁니다. 제출은 별도로 선택합니다.</p>
 <div class="controls"><button id="back">개인 활동으로 돌아가기</button><a href="../executive/" target="_blank" rel="noopener noreferrer">임원용 워크북 ↗</a></div>
 </section>
 <div id="status" role="status"></div>
@@ -385,6 +389,7 @@ function missingChoice(){
 }
 document.addEventListener('click',missingChoice)
 missingChoice()
+document.getElementById('sendTeam').onclick=()=>passLine('../executive/','team',document.getElementById('teamLine').value.trim(),document.getElementById('teamStatus'))
 if(location.hash==='#team')show(4)
 window.addEventListener('hashchange',()=>{if(location.hash==='#team')show(4)})
 $('#reviewMindset').onclick=()=>{

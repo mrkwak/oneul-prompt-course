@@ -299,7 +299,7 @@ h1,h2,h3,.top .brand{font-family:inherit;font-weight:750;letter-spacing:-.035em}
 .dm{padding-bottom:16px}
 @media(max-width:640px){.top .brand{font-size:17px}.top .in{min-height:60px}}
 </style>
-<link rel="stylesheet" href="../coach.css?v=3"></head>
+<link rel="stylesheet" href="../coach.css?v=4"><script src="../handoff.js"></script></head>
 <body>
 <header class="top" id="top"></header>
 <div id="sbar"></div>
@@ -316,7 +316,7 @@ h1,h2,h3,.top .brand{font-family:inherit;font-weight:750;letter-spacing:-.035em}
 </dialog>
 <script defer src="compare.js"></script>
 <dialog id="askDialog" aria-label="AI와 직접 대화"><div id="mentor" data-mode="practice"></div></dialog>
-<script src="../conversation.js?v=3"></script><script defer src="../coach.js?v=3"></script>
+<script src="../conversation.js?v=3"></script><script defer src="../coach.js?v=4"></script>
 <script src="../responses.js?v=3"></script>
 <script>
 {
@@ -459,7 +459,7 @@ function lines(){const q=S.q,L=[];if(q.topic.trim())L.push(['topic',q.topic.trim
  const d=dataLine();if(d)L.push(['data',d]);if(q.what.trim())L.push(['what',q.what.trim()]);const s=shapeLine();if(s)L.push(['shape',s]);if(S.srcC.length)L.push(['src',SRC.filter(x=>S.srcC.includes(x)).join(' ')]);return L}
 const qText=()=>lines().map(l=>l[1]).join('\n');
 const lnHTML=(L,newK)=>L.map(([k,t],i)=>`<p class="ln ${k}${k===newK&&(k!=='rev'||i===L.map(x=>x[0]).lastIndexOf('rev'))?' new':''}"><span class="tg">${TAG[k]}</span><span>${esc(t)}</span></p>`).join('');
-function preview(newK=flash,title){const L=lines();return `<div class="pv" id="pv" aria-live="polite"><div class="hd"><span>${title||'내 질문'}</span><button class="btn sm" data-act="copy" data-k="q">복사</button></div>${L.length?`<div class="q">${lnHTML(L,newK)}</div>`:`<p class="empty">아직 비어 있어요. ${S.view==='card'&&S.card===2?'위 칸을':'카드 2에서 세 칸을'} 채우면 여기서 질문이 자라요.</p>`}</div>`}
+function preview(newK=flash,title){const L=lines();return `<div class="pv" id="pv" aria-live="polite"><div class="hd"><span>${title||'내 질문'}</span><button class="btn sm" data-act="copy" data-k="q">복사</button></div>${L.length?`<div class="q">${lnHTML(L,newK)}</div>`:`<p class="empty">아직 비어 있어요. ${S.view==='card'&&[2,3].includes(S.card)?'위 칸을':'카드 2에서 세 칸을'} 채우면 여기서 질문이 자라요.</p>`}</div>`}
 function c1Text(){const t=S.c1.topic.trim();return t?`나는 '${t}'에 대해 AI한테 물어보고 싶은데, 뭘 물어야 할지 잘 모르겠어. 좋은 답을 주려면 뭘 알아야 하는지, 한 번에 하나씩 물어봐 줘.`:'요즘 내가 AI한테 물어보거나 맡겨 볼 만한 일을 같이 찾고 싶어. 내 일과 관심사를 한 번에 하나씩 물어봐 줘.'}
 const CRIT='아래는 내가 쓴 질문이야. 아직 답은 하지 마.\n1. 내가 원하는 걸 네가 이해한 대로 한 줄로 말해 줘.\n2. 더 정확한 답을 위해 필요한 걸 하나씩 물어봐 줘.\n3. 내가 대답하면 고친 질문을 보여 주고, 무엇을 왜 바꿨는지 짧게 알려 줘.\n\n[내 질문]\n';
 const critText=()=>CRIT+(qText()||'(여기에 내 질문)');
@@ -550,7 +550,7 @@ function testV(){
 function score(){const sc={t1:0,t2:0,t3:0,t4:0,t5:0,t6:0,t7:0};S.ans.forEach((a,i)=>{if(a==null||!QS[i]||!QS[i].o[a])return;const w=QS[i].o[a][1];for(const k in w)sc[k]+=w[k]});return sc}
 function finishTest(){const sc=score();const top=Object.keys(sc).filter(k=>sc[k]>0).sort((a,b)=>sc[b]-sc[a]||HAB[a][1]-HAB[b][1]).slice(0,2).map(k=>HAB[k][1]);
  for(const d of [3,6])if(top.length<2&&!top.includes(d))top.push(d);S.top=top;S.tested=true;
- const cs=n=>sc[Object.keys(HAB).find(k=>HAB[k][1]===n)];S.order=[1,2,...[3,4,5,6,7].sort((x,y)=>(S.top.includes(y)-S.top.includes(x))||cs(y)-cs(x)||x-y)];dropRes();S.view='result'}
+ const cs=n=>sc[Object.keys(HAB).find(k=>HAB[k][1]===n)];S.order=[...S.top,...[1,2,3,4,5,6,7].filter(n=>!S.top.includes(n)).sort((x,y)=>cs(y)-cs(x)||x-y)];dropRes();S.view='result'}
 function checkStatus(){
  const a=S.c4,b=S.c6
  const files=a.sel.length===1&&a.sel[0]==='f1'&&a.want.length===2&&['교육비','신청 마감일'].every(v=>a.want.includes(v))
@@ -565,10 +565,10 @@ function reviewCourse(){
  reviewAnswers('학습 응답 검토·제출',rows,'진단 선택, 진행률, 자료 선별·원문 검증 결과를 보여 드려요. 개인 질문, 첨삭 내용, 수첩은 제외합니다.','course')
 }
 function resultV(){
- const sc=score(),any=Object.values(sc).some(v=>v>0),newb=S.ans.filter((j,i)=>QS[i]&&/아직|본 적이 없어요|잘 모르겠어요/.test((QS[i].o[j]||[''])[0])).length>=3,hk=n=>Object.keys(HAB).find(k=>HAB[k][1]===n),nx=nextCard()||1;
+ const sc=score(),any=Object.values(sc).some(v=>v>0),newb=S.ans.filter((j,i)=>QS[i]&&/아직|본 적이 없어요|잘 모르겠어요/.test((QS[i].o[j]||[''])[0])).length>=3,hk=n=>Object.keys(HAB).find(k=>HAB[k][1]===n),nx=S.top.find(n=>!S.done[n])||nextCard()||1;
  return `<section class="res"><p class="mute">내 습관 찾기 결과</p><h1>${any?'나한테 먼저 필요한 요령 두 가지':newb?'처음이라면 이 두 가지부터 봐요':'이미 잘 쓰고 계세요. 그래도 많이들 놓치는 두 가지부터 볼까요?'}</h1>
- <div class="picks">${S.top.map(n=>{const c=CARDS[n-1],h=hk(n);return `<div class="pk"><span class="hb">${sc[h]>0?'나는 '+HAB[h][0]:'많이들 놓치는 요령'} → 카드 ${n}</span><h3>${c.t}</h3><p>${c.tip}</p></div>`}).join('')}</div>
- <div><h2 style="font-size:22px;margin-bottom:8px">공부 순서</h2><p class="mute" style="margin-bottom:10px">카드 1·2는 누구나 먼저 봐요. 그다음은 나한테 필요한 순서예요. 아무 카드나 먼저 열어도 돼요.</p>
+ <div class="picks">${S.top.map(n=>{const c=CARDS[n-1],h=hk(n);return `<div class="pk"><span class="hb">${sc[h]>0?'나는 '+HAB[h][0]:'많이들 놓치는 요령'} → 카드 ${n}</span><h3>${c.t}</h3><p>${c.tip}</p><button class="btn" data-act="card" data-n="${n}">카드 ${n} 바로 열기</button></div>`}).join('')}</div>
+ <div><h2 style="font-size:22px;margin-bottom:8px">공부 순서</h2><p class="mute" style="margin-bottom:10px">추천 카드부터 한 장만 해 봐도 좋아요. 처음부터 배우려면 카드 1을 선택하세요.</p>
  <div class="ord">${S.order.map(n=>`<div><span class="no">카드 ${n}</span><b>${CARDS[n-1].t}</b>${S.top.includes(n)?'<span class="r">나한테 추천</span>':''}</div>`).join('')}</div></div>
  <div class="row"><button class="btn pri" data-act="card" data-n="${nx}">카드 ${nx}${numJ(nx)} 펼치기</button><button class="btn" data-act="retest">습관 다시 고르기</button><button class="btn" data-act="reviewCourse">학습 응답 검토·제출</button></div></section>`;
 }
@@ -599,8 +599,8 @@ const cmpOK=()=>!!S.cmp&&S.cmp!=='아직 못 해 봤어요';
 const c5OK=()=>C5.some(p=>S.c5.m[p.k]==='chg'&&S.c5.how[p.k]);
 const canFin=n=>!!S.picks[n]&&ready(n)&&(n!==2||cmpOK());
 const finMsg=n=>!S.picks[n]?'하나를 골라 주세요.':!ready(n)?GATE[n]:(n===2&&!cmpOK())?(S.cmp?'두 질문을 비교해 보고 결과를 고르면 카드 2를 모을 수 있어요.':'비교 결과를 하나 골라 주세요.'):'';
-const ready=n=>!!({1:1,2:S.q.topic.trim()&&realWhy(S.q.why)&&realWhat(S.q.what),3:S.shape.who||S.shape.len||S.shape.fmt||S.shape.tone||S.shape.own.trim(),4:S.c4.shown&&S.c4.want.length,5:c5OK(),6:S.c6.shown,7:S.c7.ch.length}[n]);
-const GATE={2:'세 칸을 내 말로 채우면 다음으로 가요. 말머리 뒤와 "…" 자리도 채워 주세요.',3:'하나 이상 고르거나 직접 써 주세요.',4:'자료와 뽑을 것을 하나 이상씩 고르고 맞춰 보기를 눌러 주세요.',5:'바꿀 덩어리를 하나 이상 \'바꾸기\'로 하고, 바꾸는 법도 골라 주세요.',6:'다르다고 생각하는 문장을 고르고 맞춰 보기를 눌러 주세요.',7:'정리할 것을 하나 이상 골라 주세요.'};
+const ready=n=>!!({1:1,2:S.q.topic.trim()&&realWhy(S.q.why)&&realWhat(S.q.what),3:S.q.topic.trim()&&(S.shape.who||S.shape.len||S.shape.fmt||S.shape.tone||S.shape.own.trim()),4:S.c4.shown&&S.c4.want.length,5:c5OK(),6:S.c6.shown,7:S.c7.ch.length}[n]);
+const GATE={2:'세 칸을 내 말로 채우면 다음으로 가요. 말머리 뒤와 "…" 자리도 채워 주세요.',3:'주제를 적고 답 모양을 하나 이상 정하세요.',4:'자료와 뽑을 것을 하나 이상씩 고르고 맞춰 보기를 눌러 주세요.',5:'바꿀 덩어리를 하나 이상 \'바꾸기\'로 하고, 바꾸는 법도 골라 주세요.',6:'다르다고 생각하는 문장을 고르고 맞춰 보기를 눌러 주세요.',7:'정리할 것을 하나 이상 골라 주세요.'};
 const gateRow=(n,s)=>`<div class="row" id="gate"><button class="btn pri" data-act="step" data-s="${s}" ${ready(n)?'':'disabled'}>다 했어요</button>${GATE[n]?`<span class="mute" ${ready(n)?'hidden':''}>${GATE[n]}</span>`:''}</div>`;
 function cmpV(st){const T=['고친 질문','처음 질문','비슷했어요','아직 못 해 봤어요'];
  return `<section class="sec"><h2>비교해 보기</h2><p>두 질문을 각각 <b>새 대화</b>에 넣어 보세요. 같은 대화에 넣으면 앞 질문이 섞여요.</p>
@@ -655,7 +655,8 @@ const TRY={
  <textarea id="qh" data-f="what" placeholder="예: 준비할 것과 회사에 확인할 것을 나눠서 체크리스트로 만들어 줘.">${esc(q.what)}</textarea>
  <div class="chips">${WHATC.map((t,i)=>`<button class="chip" data-act="ins" data-t="what" data-i="${i}">${t}</button>`).join('')}</div></div>
  ${preview()}`},
- 3:()=>`<p>고를 때마다 질문 아래에 '답 모양' 줄이 붙어요. 다시 누르면 빠져요.</p>
+ 3:()=>`<label class="f" for="qt">어떤 일에 대한 답인가요?</label><input type="text" id="qt" data-f="topic" value="${esc(S.q.topic)}" placeholder="주제 한 줄">
+ <button class="btn sm" data-act="card" data-n="2">주제부터 도움이 필요하면 카드 2</button><p>고를 때마다 질문 아래에 '답 모양' 줄이 붙어요. 다시 누르면 빠져요.</p>
  ${SHAPE.map(([k,l,o])=>`<div class="grp"><b>${l}</b><div class="chips">${o.map(([t])=>`<button class="chip" data-act="shape" data-k="${k}" data-v="${t}" data-fid="sh-${k}-${t}" aria-pressed="${S.shape[k]===t}">${t}</button>`).join('')}</div></div>`).join('')}
  <label class="f" for="own3">직접 쓰기 <small>예: 맨 위에 결론부터 써 줘.</small></label><input type="text" id="own3" data-f="shown" value="${esc(S.shape.own)}">
  ${shapeDup('fmt')||shapeDup('len')?'<p class="mute">\'어떤 거\' 칸에 이미 있는 건 한 번만 넣었어요.</p>':''}${preview()}`,
@@ -840,7 +841,26 @@ narrow.addEventListener('change',()=>{S.mopen=false;render()});
 setInterval(()=>{const c=$('#clk');if(c)c.textContent=clk()},20000);
 
 load();
-const tipCard=location.hash.match(/^#tip-([1-7])$/)
+const tipCard=location.hash.match(/^#tip-([1-7])(?:-[a-f0-9-]{36})?$/)
+if(tipCard)takeLine('tip-'+tipCard[1],topic=>{
+ const notice=document.createElement('div')
+ notice.className='sec'
+ notice.setAttribute('role','status')
+ const canUse=()=>!previous&&!S.q.topic.trim()&&!S.c1.topic.trim()&&!S.first.trim()&&!doneN()
+ notice.textContent='코치에서 가져온 업무 · '+topic+' '
+ if(canUse()){
+  const use=document.createElement('button')
+  use.className='btn sm';use.textContent='이 기기에 학습 주제로 저장'
+  use.onclick=()=>{
+   if(!canUse()){notice.textContent='작성 중인 주제를 유지했어요.';return}
+   S.q.topic=S.c1.topic=S.orig=S.first=topic;save();render();notice.remove()
+  }
+  notice.append(use)
+ }else notice.append('기존 학습 기록을 유지했어요. 필요하면 업무 이름을 복사하세요.')
+ const close=document.createElement('button')
+ close.className='btn sm';close.textContent='닫기';close.onclick=()=>notice.remove()
+ notice.append(close);$('#app').before(notice)
+})
 if(tipCard&&!previous){S.view='card';S.card=Number(tipCard[1]);S.got=0}
 render();
 }

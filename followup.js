@@ -3,9 +3,13 @@ function followupPanel(target,work,practice){
  const prefix='oneul-return-v1-'
  const panel=document.createElement('details')
  panel.className='sample'
- panel.innerHTML='<summary>나중에 결과 기록하기</summary><p>업무 이름, 적용 전 시간, 연결용 업무 번호만 이 기기에 남깁니다. 공용 기기에서는 저장하지 마세요.</p><label>다시 찾을 이름<input maxlength="60" placeholder="업무 이름"></label><button type="button">이 기기에 기억하기</button><p role="status"></p>'
+ panel.innerHTML='<summary>다음에 이어서 기록하기</summary><p>업무 이름, 적용 전 시간과 연결용 업무 번호를 이 기기에 남깁니다. 공용 기기에서는 저장하지 마세요.</p><label>다시 찾을 이름<input maxlength="60" placeholder="업무 이름"></label><label><input type="checkbox" style="width:auto"> 시도할 방법도 이 기기에 기억하기 · 선택</label><small>고객 정보와 내부 자료를 빼 주세요. 체크를 풀고 다시 저장하면 이전 방법은 지워집니다.</small><button type="button">이 기기에 기억하기</button><p role="status"></p>'
  const name=panel.querySelector('input'),status=panel.querySelector('[role=status]')
  name.value=work.workName||work.name||''
+ const include=panel.querySelector('input[type=checkbox]')
+ include.checked=!!work.rememberPlan
+ const planField=document.getElementById(practice?'planRecall':'change')
+ planField.addEventListener('input',()=>{include.checked=false;work.rememberPlan=false})
  const list=document.createElement('div')
  const entries=[]
  try{
@@ -21,8 +25,8 @@ function followupPanel(target,work,practice){
    load.textContent=row.name+(row.minutes?' · '+row.minutes+'분':'')+' 불러오기'
    load.className='soft'
    load.onclick=()=>{
-    if((work.workName||work.minutes||work.effect||work.after||work.savedWork||work.problem||work.again)&&!confirm('이름과 적용 전 시간을 불러오고 현재 결과 입력을 비울까요?'))return
-    Object.assign(work,{workName:row.name,minutes:row.minutes,flowRef:row.ref,ref:'',after:'',effect:'',again:'',savedWork:'',problem:'',returnKey:row.key})
+    if((work.workName||work.change||work.minutes||work.effect||work.after||work.savedWork||work.problem||work.again)&&!confirm('기억한 업무로 바꾸고 지금 적은 방법과 결과를 비울까요?'))return
+    Object.assign(work,{method:'',change:typeof row.plan==='string'?row.plan:'',rememberPlan:!!row.plan,workName:row.name,minutes:row.minutes,flowRef:row.ref,ref:'',after:'',effect:'',again:'',savedWork:'',problem:'',returnKey:row.key})
     resultPanel()
    }
    if(practice)line.append(load)
@@ -42,16 +46,26 @@ function followupPanel(target,work,practice){
   const ref=practice?work.flowRef||'':work.ref
   const key=(work.returnKey?.startsWith(prefix)?work.returnKey:null)||prefix+(ref||crypto.randomUUID())
   const row={name:name.value.trim(),minutes:work.minutes||'',ref}
+  if(include.checked&&!work.change?.trim()){status.textContent='먼저 방법을 한 줄 적어 주세요.';planField.focus();return}
+  if(include.checked&&work.change?.trim())row.plan=work.change.trim().slice(0,700)
   try{
+   const existing=localStorage.getItem(key)
+   if(existing&&JSON.parse(existing).plan!==row.plan&&!confirm('이 기기에 기억한 방법을 새 선택으로 바꿀까요?'))return
    localStorage.setItem(key,JSON.stringify(row))
+   work.rememberPlan=!!row.plan
    work.returnKey=key
    if(practice){work.workName=row.name;document.getElementById('workName').value=row.name}
    const prior=entries.find(x=>x.key===key)
-   if(prior)Object.assign(prior,row);else entries.unshift({key,...row})
-   render();status.textContent='저장했습니다. 다음에는 메인에서 ‘결과 기록’을 열어 주세요.'
+   if(prior)entries[entries.indexOf(prior)]={key,...row};else entries.unshift({key,...row})
+   render();status.textContent=(row.plan?'방법까지 기억했어요.':'이름과 적용 전 시간을 기억했어요.')+' 다음에는 메인의 ‘써 본 뒤 기록’을 여세요.'
   }catch{status.textContent='저장하지 못했습니다. 업무 이름과 시간을 따로 남겨 주세요.'}
  }
  panel.append(list);render()
  if(practice&&entries.length&&!work.workName&&!work.flowRef){panel.open=true;panel.querySelector('summary').textContent='지난 업무 불러오기 · '+entries.length+'건';panel.querySelector('summary').after(list)}
  target.prepend(panel)
+ if(practice&&!entries.length&&!work.workName&&!work.flowRef){
+  const empty=document.createElement('p')
+  empty.innerHTML='이 기기에 기억한 업무가 없어요. <a href="../" target="_blank" rel="noopener">오늘 업무부터 시작 ↗</a>하거나 이미 해본 일이 있다면 아래에 바로 기록하세요.'
+  target.prepend(empty)
+ }
 }

@@ -60,3 +60,9 @@ body:has(#mentor[data-mode=guide]) header{padding:24px 30px;grid-template-column
 #mentor .mine p{overflow-wrap:anywhere}
 #mentor #workTitle{font-weight:600}
 @media(max-width:750px){#mentor.started #thread{max-height:30vh}#mentor #nextActions button{flex:1;padding:9px 4px}#mentor[data-mode=guide]{margin:12px 0}#mentor .conversation{padding:16px}#mentor .composeBox{padding:9px}#mentor .workmap:has(#editFlow:not([hidden])) #stepList{max-height:230px;overflow:auto}}
+#mentor .startOptions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:12px 0}
+#mentor .startOptions button,#mentor .startOptions #manual{margin:0;align-self:center;font-size:14px;padding:7px 4px}
+#mentor .startOptions button{border:0;background:transparent;text-decoration:underline}
+#mentor #recall{padding:12px;background:#f1f6ee;border-radius:12px}
+#mentor #workPlan{border:2px solid #20735f}
+#mentor #lessonTip button{margin-top:12px}
