@@ -93,7 +93,7 @@ function message(){return chunks().map(([k,v])=>(k?k+' — ':'')+v).join('\n')}
 const paths={edit:'M4 16L16 4l4 4L8 20H4zM13 7l4 4',book:'M4 3h16v18H4zM8 3v18m4-13h4m-4 4h4',copy:'M8 8h12v13H8zM4 16H3V3h12v1',save:'M6 3h12v18l-6-5-6 5z',down:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4'}
 function ic(k){return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'}
 function tabs(){
- let a=ic('edit')+'질문 쓰기',b=ic('book')+'내 수첩 <small>'+(saved.length+legacy.length)+'</small>'
+ let a=ic('edit')+(inBook?(message()?'작성하던 글로 돌아가기':'새 질문 쓰기'):'질문 쓰기'),b=ic('book')+'내 수첩 <small>'+(saved.length+legacy.length)+'</small>'
  $('app').insertAdjacentHTML('afterbegin','<div class="tabs">'+(inBook?action(a,'compose()','tab')+'<span class="tab" aria-current="page">'+b+'</span>':'<span class="tab" aria-current="page">'+a+'</span>'+action(b,'book()','tab'))+'</div>')
 }
 function renderText(){
@@ -133,10 +133,10 @@ function category(x){return x.cat||(x.legacy?'이전 수첩':'미분류')}
 function book(){
  sync();inBook=true
  const cats=[...new Set(all().map(category))];if(!cats.includes(group))group=''
- $('app').innerHTML='<div class="head"><h1 tabindex="-1">저장한 질문</h1>'+action('＋ 새 질문 쓰기','newQuestion()','soft')+'</div><div class="tools" '+(all().length?'':'hidden')+'><div class="filter"><label>찾고 싶은 질문 검색<input type="search" id="search" value="'+esc(query)+'" oninput="query=this.value;results()" placeholder="제목이나 내용 입력"></label><label>업무 분류<select onchange="group=this.value;results()"><option value="">모든 업무</option>'+cats.map(v=>'<option '+(v===group?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label class="check"><input type="checkbox" '+(stars?'checked':'')+' onchange="stars=this.checked;results()">즐겨찾기만 보기</label></div></div><div id="status" role="status"></div><div id="results"></div><div class="footrow"><small>이 브라우저의 사이트 데이터를 지우면 저장한 글도 사라집니다.</small>'+(all().length?action(ic('down')+'수첩 내려받기','downloadBook()','text'):'')+'</div>'
+ $('app').innerHTML='<div class="head"><h1 tabindex="-1">저장한 질문</h1>'+ (message()?action('＋ 새 질문 쓰기','newQuestion()','soft'):'') +'</div><div class="tools" '+(all().length?'':'hidden')+'><div class="filter"><label>찾고 싶은 질문 검색<input type="search" id="search" value="'+esc(query)+'" oninput="query=this.value;results()" placeholder="제목이나 내용 입력"></label><label>업무 분류<select onchange="group=this.value;results()"><option value="">모든 업무</option>'+cats.map(v=>'<option '+(v===group?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label class="check"><input type="checkbox" '+(stars?'checked':'')+' onchange="stars=this.checked;results()">즐겨찾기만 보기</label></div></div><div id="status" role="status"></div><div id="results"></div><div class="footrow"><small>이 브라우저의 사이트 데이터를 지우면 저장한 글도 사라집니다.</small>'+(all().length?action(ic('down')+'수첩 내려받기','downloadBook()','text'):'')+'</div>'
  tabs();results();window.scrollTo(0,0)
 }
-function newQuestion(){m=0;clearDraft();if(inBook)compose(0)}
+function newQuestion(){const prev=m;m=0;if(message()&&!confirm('처음 질문하기에 적어둔 글을 비울까요? 저장된 수첩 내용은 남습니다.')){m=prev;return}drafts[0]=newDraft();compose(0)}
 function results(){
  let cards=all().map((x,i)=>{
  if(stars&&!x.star||group&&group!==category(x)||![x.name,x.text,x.effect,category(x)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))return ''
