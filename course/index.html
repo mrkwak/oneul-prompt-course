@@ -825,7 +825,10 @@ async function copyTxt(txt,btn){
 narrow.addEventListener('change',()=>{S.mopen=false;render()});
 setInterval(()=>{const c=$('#clk');if(c)c.textContent=clk()},20000);
 
-load();render();
+load();
+const tipCard=location.hash.match(/^#tip-([1-7])$/)
+if(tipCard&&!previous){S.view='card';S.card=Number(tipCard[1]);S.got=0}
+render();
 }
 </script>
 </body>

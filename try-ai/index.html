@@ -260,4 +260,19 @@ for(const event of ['input','change'])document.addEventListener(event,e=>{if(e.t
 window.addEventListener('pagehide',cacheWork)
 window.addEventListener('beforeunload',e=>{if(hasWork()){cacheWork();e.preventDefault();e.returnValue=true}})
 restoreWork()
+// 코치에서 확인한 순서만 빈 새 탭에 한 번 가져온다.
+if(/^#guide-[a-f0-9-]{36}$/.test(location.hash)&&window.BroadcastChannel&&!hasWork()){
+ const channel=new BroadcastChannel(location.hash.slice(1))
+ channel.onmessage=({data})=>{
+  if(hasWork()||!Array.isArray(data)||!data.length||data.length>30||
+     !data.every(t=>typeof t==='string'&&t.trim()&&t.length<=350))return
+  j.steps=data.map((t,i)=>({...blank(6),t,question:i?'그다음엔 무슨 일을 하셨나요?':'가장 먼저 무엇을 하셨나요?'}))
+  history.replaceState(null,'',location.pathname)
+  reflect()
+  channel.postMessage('done')
+  channel.close()
+ }
+ channel.postMessage('ready')
+ setTimeout(()=>channel.close(),30000)
+}
 </script></body></html>

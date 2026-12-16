@@ -1,0 +1,53 @@
+#mentor{--ink:#173f36;--leaf:#10634f;--line:#d6e1da;color:var(--ink);font:16px/1.55 system-ui,sans-serif;letter-spacing:-.025em;overflow-wrap:anywhere;word-break:keep-all;caret-color:auto}
+#mentor[data-mode=guide]{display:grid;grid-template-columns:1.65fr 1fr;margin:28px 0 24px;border-radius:24px;overflow:hidden;border:1px solid #cfdbd2;background:white;box-shadow:0 8px 24px #20493809}
+#mentor [hidden]{display:none!important}
+#mentor .conversation,#mentor .workmap{min-width:0;padding:clamp(20px,3.1vw,38px)}
+#mentor .coachTop{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#mentor .coachTop b{font-size:18px;display:flex;align-items:center;gap:9px}
+#mentor .coachTop b span{background:var(--ink);color:#ffdf93;display:grid;place-content:center;width:32px;height:32px;border-radius:50%;font-size:23px}
+#mentor h1,#mentor h2{color:var(--ink);font-size:clamp(29px,3.5vw,44px);line-height:1.23;margin:23px 0 10px;letter-spacing:-.06em}
+#mentor h2{font-size:25px}
+#mentor p{margin:7px 0}
+#mentor .sub{color:#51685f;margin-bottom:18px}
+#mentor small,#mentor summary,#mentor details,#mentor #chars,#mentor a,#mentor #round{color:#47635a;font-size:14px;line-height:1.55}
+#mentor a{font-weight:650;text-underline-offset:4px}
+#mentor details{background:none;border:none;padding:0;margin:5px 0 14px}
+#mentor summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#mentor button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:8px 13px;width:auto;min-height:38px;margin:0;cursor:pointer}
+#mentor button.accent{background:var(--leaf);color:#fff;border:none;padding:11px 20px}
+#mentor button:disabled{opacity:.58;cursor:default}
+#mentor :focus-visible{outline:3px solid #d99430;outline-offset:3px}
+#mentor label{font-size:16px;margin:0 0 7px;display:block;font-weight:650}
+#mentor .composeBox,#mentor #stepText{border:1.5px solid #93aea2;background:white;border-radius:15px;padding:12px 15px}
+#mentor .composeBox:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px #d8ede3}
+#mentor textarea{border:none;box-shadow:none;outline:none;resize:vertical;display:block;width:100%;min-height:65px;color:#123c33;background:#fff;font:17px/1.5 system-ui,sans-serif;letter-spacing:-.02em;caret-color:auto;margin:0 0 6px;padding:0}
+#mentor .approval{display:flex;align-items:flex-start;gap:9px;cursor:pointer;margin:16px 0 5px}
+#mentor .approval input{appearance:auto;accent-color:var(--leaf);width:19px;height:19px;flex:none;margin:3px 0 0;padding:0}
+#mentor #thread{max-height:42vh;overflow:auto;scrollbar-gutter:stable}
+#mentor #thread:empty,#mentor p:empty{display:none}
+#mentor #thread>div{padding:12px 16px;max-width:93%;border-radius:16px 16px 16px 3px;background:#f0f4f0;margin:0 0 14px}
+#mentor #thread .mine{margin-left:auto;background:#185748;color:white;border-radius:16px 16px 3px 16px}
+#mentor #thread p{white-space:pre-wrap;margin:3px 0}
+#mentor #thread b,#mentor #thread button{font-size:14px}
+#mentor #thread button{background:transparent;border:none;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+#mentor .workmap{background-color:#e6f1e9;background-image:radial-gradient(#b8d0c080 1px,transparent 1px);background-size:16px 16px;display:flex;flex-direction:column;gap:12px}
+#mentor #draftTag{background:#ffdf93;border-radius:20px;padding:3px 11px;font-size:14px;font-weight:700}
+#mentor #stepList{list-style:none;margin:0;padding:0;counter-reset:row}
+#mentor #stepList:empty{border:2px dashed #a8c2b4;border-radius:15px;min-height:130px;display:grid;place-items:center;color:#4a695e}
+#mentor #stepList:empty:before{content:'시작　→　과정　→　결과';font-weight:600}
+#mentor #stepList li{background:white;border:1px solid #c8dace;padding:11px 14px;border-radius:12px;display:flex;gap:12px;align-items:baseline;position:relative}
+#mentor #stepList li:before{counter-increment:row;content:counter(row,decimal-leading-zero);font-size:13px;font-weight:750;color:#32735f}
+#mentor #stepList li+li{margin-top:15px}
+#mentor #stepList li+li:after{content:'';position:absolute;width:2px;height:15px;top:-16px;left:22px;background:#81aa98}
+#mentor #manual{margin-top:auto;align-self:flex-start}
+#mentor #lessonTip{padding:16px;background:#fff9e8;border-radius:13px;font-size:15px}
+#mentor #toFlow{margin-top:12px;width:100%}
+#mentor #chatStatus,#mentor #mapError{margin:12px 0;font-weight:650;color:#823f12}
+#askDialog{width:min(610px,96vw);max-height:92dvh;overflow:auto;border:0;border-radius:20px;padding:0}
+#askDialog::backdrop{background:#0e2d26a8}
+body:has(#mentor[data-mode=guide]) header{padding:24px 30px;grid-template-columns:1fr 148px}
+@media(max-width:750px){#mentor[data-mode=guide]{display:block;margin-top:16px}#mentor .conversation,#mentor .workmap{padding:19px}#mentor .workmap{gap:9px}#mentor .coachTop a{font-size:13px}#mentor #thread{max-height:35vh}#mentor .composeBox{padding:10px}#mentor .approval{font-size:15px}}
+#mentor.started :is(h1,h2,.sub){display:none}
+#mentor.started #thread{margin-top:18px}
+#mentor .composeBox textarea:focus{outline:none}
+#mentor #toPractice{margin-top:8px;width:100%}

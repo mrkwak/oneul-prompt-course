@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>질문 연습장</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../coach.css"><script defer src="../coach.js"></script><title>질문 연습장</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#182d2b;font:19px/1.55 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em;caret-color:transparent}header{background:#123835;color:white}nav,main{max-width:1190px;margin:auto;padding:0 30px}nav,.row,.actions,.filter,.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}nav,.row,.head{justify-content:space-between}nav{min-height:76px}nav b{display:flex;align-items:center;gap:12px;font-size:23px}nav a{color:white;text-underline-offset:5px;font-size:17px}svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}nav svg{color:#ffcf6a;width:29px;height:29px}main{padding-bottom:32px}
 button,summary,a,select,label,nav{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:manipulation}button,summary,select{font:inherit;letter-spacing:inherit}button,summary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 17px;background:#e2ece7;color:#153f38;border:none;border-radius:10px;box-shadow:0 3px #b0c7bd;font-weight:700;text-align:center}button:hover,summary:hover{background:#c9ded5}.go{background:#006858;color:white;box-shadow:0 4px #003d34}.go:hover{background:#005348}button:active,summary:active{transform:translateY(2px);box-shadow:none}button:focus-visible,summary:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c98607;outline-offset:4px}.text,.tab,.danger{background:transparent;box-shadow:none;border-radius:0;padding:5px;color:#275d54;text-decoration:underline;text-underline-offset:5px;font-size:17px}.danger{color:#923a2c}.tabs{display:flex;gap:34px;margin-bottom:32px;border-bottom:1px solid #cbd5cf}.tab{display:flex;align-items:center;gap:9px;font-size:20px;padding:18px 5px 14px;text-decoration:none;color:#51645f;border-bottom:4px solid transparent;font-weight:bold}.tab[aria-current]{color:#005e50;border-color:#006858}.tab:hover{background:#e5eee7}.tab[aria-current]:hover{background:transparent}.tab small{font-weight:600;color:inherit}
@@ -34,7 +34,7 @@ label{cursor:default}label[for],.check{cursor:pointer}button:focus-visible,selec
 @media(max-width:680px){nav{min-height:64px}nav b{font-size:19px}button:not(.node),button:not(.node).soft,button:not(.node).text,button:not(.node).danger,.entry summary,summary{font-size:16px;padding:10px 12px}.tabs{gap:12px;flex-wrap:wrap}.tabs [aria-current]{font-size:17px}.entry .actions,.actions,.toolbar{gap:11px}.entry .actions{justify-content:flex-start}.entry .actions .go{flex-grow:0}.filter select{min-width:0;width:100%}.editTag svg{display:none}.start{font-size:15px}.actions .go{flex-grow:1}.node{gap:7px}.node .body{font-size:17px}}
 nav .links{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
 @media(max-width:760px){nav{flex-wrap:wrap;gap:10px}nav b{width:100%}nav .links a{font-size:15px;white-space:nowrap}}
-</style></head><body><header><nav><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>질문 연습장</b><div class="links"><a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../course/" target="_blank" rel="noopener" aria-label="AI 기초 학습 (새 탭)">AI 기초 학습 ↗</a><a href="../try-ai/" target="_blank" rel="noopener">업무 흐름도 ↗</a></div></nav></header><main><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. 수첩에 저장한 글만 이 기기의 현재 브라우저에 남습니다.</footer></main>
+</style></head><body><header><nav><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>질문 연습장</b><div class="links"><a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../course/" target="_blank" rel="noopener" aria-label="AI 기초 학습 (새 탭)">AI 기초 학습 ↗</a><a href="../try-ai/" target="_blank" rel="noopener">업무 흐름도 ↗</a></div></nav></header><main><dialog id="askDialog" aria-label="AI 질문 연습"><div id="mentor" data-mode="practice"></div></dialog><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. AI 대화는 별도 동의 후 직접 보낼 때만 OpenAI로 전송됩니다. 수첩에 저장한 글만 이 기기의 현재 브라우저에 남습니다.</footer></main>
 <script src="../responses.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -99,6 +99,13 @@ function tabs(){
  let a=ic('edit')+(inBook?(message()?'작성하던 글로 돌아가기':'새 질문 쓰기'):'질문 쓰기'),b=ic('book')+'내 수첩 <small>'+(saved.length+legacy.length)+'</small>'
  $('app').insertAdjacentHTML('afterbegin','<div class="tabs">'+(inBook?action(a,'compose()','tab')+'<span class="tab" aria-current="page">'+b+'</span>':'<span class="tab" aria-current="page">'+a+'</span>'+action(b,'book()','tab'))+'</div>')
 }
+function refreshCount(){
+ sync()
+ const badge=document.querySelector('.tabs .tab small')
+ if(badge)badge.textContent=saved.length+legacy.length
+}
+window.addEventListener('coach-note',refreshCount)
+window.addEventListener('storage',e=>{if(e.key===key)refreshCount()})
 function renderText(){
  $('paper').innerHTML=chunks().map(([k,v])=>'<div class="preview">'+(k?'<b>'+esc(k)+'</b>':'')+esc(v)+'</div>').join('')||'<p class="tip">첫 칸에 글을 쓰면 여기에 표시됩니다.</p>'
 }
@@ -107,7 +114,7 @@ function compose(i=m){
  const x=current(),a=modes[m]
  const fields=a[2].map((label,t)=>'<div class="part"><label for="p'+t+'">'+(t?label+' <small>선택</small>':'<span class="step">1</span>'+label+'<span class="start">여기부터 입력</span>')+'</label><div class="guide">예) '+a[3][t]+'</div><textarea id="p'+t+'" rows="'+(t===0?3:2)+'" oninput="change('+t+',this.value)" placeholder="'+(t?'필요할 때만 적어주세요.':'여기를 눌러 한 줄만 적어보세요.')+'">'+esc(x.p[t])+'</textarea></div>')
  view((x.from?'<div class="notice">'+esc(x.from)+'</div>':'')+'<h1>'+a[1]+'</h1><div class="primary">'+fields[0]+'</div><div id="error" role="alert"></div><div class="row">'+action('＋ 조건 더 적기','toggleExtra(this)','soft').replace('<button','<button aria-controls="extras" aria-expanded="false"')+action('입력 지우기','clearDraft()','danger')+'</div><div id="extras" class="extras" hidden>'+fields.slice(1).join('')+'</div><p class="tip" id="sample">추가 예시 · '+esc(a[3][2])+'</p>',
- '<h2><span class="step">2</span>질문을 확인하고 복사하세요</h2><div id="paper"></div><div class="actions">'+action(ic('copy')+'질문 복사','copyNow()')+action(ic('save')+(x.id?'수정 저장':'수첩에 저장'),'savePanel()','save')+action('활용 결과 기록·제출','resultPanel()','soft')+'</div><div id="status" role="status"></div><div id="savebox" hidden></div><p class="compact">'+['복사한 질문을 회사에서 허용한 AI 대화창에 붙여넣으세요.','이전 답변이 있는 같은 대화에 붙여넣으세요.','AI가 물어보면 평소 말투로 답해 보세요.','필요한 내용을 적고 새 대화에 붙여넣으세요.'][m]+'</p>')
+ '<h2><span class="step">2</span>질문을 확인하고 복사하세요</h2><div id="paper"></div><div class="actions">'+action('AI와 직접 대화하기','openPracticeChat()')+action(ic('copy')+'질문 복사','copyNow()')+action(ic('save')+(x.id?'수정 저장':'수첩에 저장'),'savePanel()','save')+action('활용 결과 기록·제출','resultPanel()','soft')+'</div><div id="status" role="status"></div><div id="savebox" hidden></div><p class="compact">'+['복사한 질문을 회사에서 허용한 AI 대화창에 붙여넣으세요.','이전 답변이 있는 같은 대화에 붙여넣으세요.','AI가 물어보면 평소 말투로 답해 보세요.','필요한 내용을 적고 새 대화에 붙여넣으세요.'][m]+'</p>')
  tabs();renderText()
  if(x.p.slice(1).some(Boolean))toggleExtra(document.querySelector('[aria-controls="extras"]'))
  $('app').insertAdjacentHTML('beforeend','<div class="other"><h3>다른 방식으로 질문하기</h3><div class="actions">'+modes.map((v,k)=>k===m?'':action(['처음 질문하기','받은 답변 고치기','무엇을 물을지 모르겠어요','새 대화로 이어가기'][k],'compose('+k+')','soft')).join('')+'</div></div>')
@@ -116,6 +123,10 @@ function toggleExtra(b){const open=$('extras').hidden;$('extras').hidden=!open;$
 function change(i,v){current().p[i]=v;$('error').textContent=$('status').textContent='';renderText()}
 function clearDraft(){if((message()||current().effect||current().after||current().problem||current().savedWork||current().workName)&&!confirm('이 화면에 작성한 글을 비울까요? 수첩에 저장한 글은 남습니다.'))return;drafts[m]=newDraft();compose()}
 function ok(){if(current().p[0].trim())return true;$('error').textContent='첫 번째 칸에 한 줄만 적어주세요.';$('error').scrollIntoView({block:'center'});return false}
+function openPracticeChat(){
+ if(!ok())return
+ window.openCoach(message())
+}
 function copyNow(){if(ok())copyBody(message())}
 function resultPanel(){
  const x=current(),box=$('savebox')
