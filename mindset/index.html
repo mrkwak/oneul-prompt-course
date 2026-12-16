@@ -64,6 +64,9 @@ summary{cursor:pointer;font-weight:700;color:var(--green);padding:8px 0}
 .row{gap:8px;margin-top:12px}
 .row button{font-size:16px;min-height:44px}
 footer{padding:18px 0 36px;border-top:1px solid var(--line)}
+#firstQuestion,#myWorkRecap{white-space:pre-wrap;overflow-wrap:anywhere}
+#firstQuestion{margin:8px 0 0}
+#experience{margin-bottom:12px}
 #status{color:var(--green);font-weight:700;margin-top:12px}
 @media(max-width:850px){
  main{display:block;padding:22px 0}aside{position:static;margin-bottom:26px}
@@ -113,17 +116,37 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <button>AI를 쓴다고 말하기가 눈치 보여요.</button>
 </div>
 <p class="feedback" role="status"></p>
-<div class="controls"><span class="hint">그냥 넘어가도 돼요. 익명 제출을 원하면 여기와 마지막 단계에서 하나씩 골라 주세요.</span><button class="primary" data-page="1">견적 비교해 보기 →</button></div>
+<div class="controls"><span class="hint">그냥 넘어가도 돼요. 익명 제출을 원하면 여기와 마지막 단계에서 하나씩 골라 주세요.</span><button class="primary" data-page="1">내 일로 시작하기 →</button></div>
 </section>
 <section hidden>
 <p class="label">02 / 04　·　4분</p>
-<h1 tabindex="-1">AI를 쓰려면 공부부터 해야 할까요?</h1>
+<h1 tabindex="-1">오늘 “이걸 또 해야 하네” 싶었던 일이 있나요?</h1>
+<p>질문 쓰는 법은 해보면서 익혀도 돼요. 하던 일을 한 줄로 적어 보세요.</p>
+<label for="myWork">내가 하는 일 · 선택</label>
+<textarea id="myWork" rows="2" maxlength="300" autocomplete="off" aria-describedby="workPrivacy" placeholder="질문으로 쓰지 않아도 돼요."></textarea>
+<p class="hint" id="workPrivacy">고객명, 금액, 내부 자료는 빼고 하는 일만 적으세요. 이 칸의 내용은 사이트에 저장하거나 전송하지 않아요.</p>
+<details id="stuck"><summary>잘 모르겠어요</summary>
+<p>오늘 출근해서 처음 한 일은 무엇인가요? 방금 전 하던 일이나 매일 반복하는 일도 좋아요.</p>
+<button id="backToWork">한 줄 적어 보기</button>
+</details>
+<div id="firstAttempt" hidden>
+<div class="feedback"><b>AI에게 이렇게 말을 걸어 보세요</b><p id="firstQuestion"></p></div>
+<div class="row"><button class="primary" id="copyFirst">첫 질문 복사</button></div>
+<p class="hint">회사에서 허용한 AI의 새 대화에 직접 붙여넣으세요. AI가 물어보면 아는 만큼만 답해 보세요. 복사만으로는 전송되지 않아요.</p>
+<details><summary>AI 대화창 열기 ↗</summary><div class="row">
+<a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+<a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+<a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+</div></details>
+</div>
+<details id="optionalExample"><summary>아직 막막하거나 AI를 쓸 수 없다면 · 예시로 연습하기</summary>
+<p>AI가 바로 답을 줘서 무엇을 더 설명해야 할지 모르겠을 때도 아래 두 질문을 비교해 보세요.</p>
 <p>같은 상품을 100개 사려고 해요. 아래 견적을 보고 어떤 조건을 물어보면 좋을지 생각해 보세요.</p>
 <table aria-label="교육용 견적 예시"><thead><tr><th>업체</th><th>개당 가격</th><th>배송비 총액</th></tr></thead>
 <tbody><tr><th>A</th><td>950원</td><td>7,000원</td></tr><tr><th>B</th><td>1,000원</td><td>무료</td></tr></tbody></table>
 <div class="example"><b>처음 질문</b>　“어느 업체의 단가가 더 저렴해?”<br><b>예시 답변</b>　“A가 개당 50원 더 저렴합니다.”</div>
 <label for="retry">실제로 덜 내는 쪽을 알려면 어떻게 다시 물어볼까요?</label>
-<textarea id="retry" rows="2" autocomplete="off" placeholder="수량과 배송비를 생각하며 질문을 바꿔 보세요."></textarea>
+<textarea id="retry" rows="2" autocomplete="off" placeholder="결정하기 전에 어떤 조건을 더 확인하고 싶나요?"></textarea>
 <div class="row"><button id="reveal" aria-controls="answers" aria-expanded="false">바꾼 질문과 결과 보기</button></div>
 <div id="answers" hidden>
 <p class="hint">아래는 미리 작성한 예시예요. 내가 쓴 질문과 비교해 보세요.</p>
@@ -139,24 +162,33 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <p>첫 답을 보고 위에서 고친 질문을 이어서 해보세요. 처음부터 총액을 알려줘도 괜찮아요. 수량과 배송비를 어떻게 반영했는지 계산을 직접 맞춰 보세요.</p>
 </details>
 </div>
+</details>
+<h2>한 번 해보니 어땠나요?</h2>
+<p class="hint">아직 시도하지 않았다면 건너뛰어도 돼요. 여기서 고른 답은 익명 조사에 포함되지 않아요.</p>
+<div id="experience" class="row" role="group" aria-label="첫 시도 소감">
+<button>새로운 방법을 알았어요</button><button>설명하면서 일이 정리됐어요</button>
+<button>AI가 제 일을 이해하지 못했어요</button><button>별로 도움이 안 됐어요</button><button>아직 잘 모르겠어요</button>
+</div>
+<p class="feedback" role="status"></p>
 <div class="controls"><button data-page="0">← 이전</button><button class="primary" data-page="2">내 역할 나누기 →</button></div>
 </section>
 <section hidden>
 <p class="label">03 / 04　·　3분</p>
-<h1 tabindex="-1">AI가 표를 만들었다면, 나는 무슨 일을 했을까요?</h1>
-<p>견적에서 무엇을 비교할지 정하고, 빠진 비용을 찾아내고, 최종 구매처를 판단했어요. AI가 초안을 만들었어도 결과를 확인할 책임은 남아요.</p>
+<h1 tabindex="-1">AI에 맡길 일과 내가 확인할 일을 나눠 볼까요?</h1>
+<p id="myWorkRecap" class="feedback"></p>
+<p>AI가 되물은 내용이나 첫 답에서 빠진 조건을 떠올려 보세요. 초안을 맡겨도 무엇이 맞는지 확인하고 최종 판단을 내리는 일은 내 몫이에요.</p>
 <details><summary>다른 업무의 예도 볼까요?</summary>
 <p><b>고객 응대</b>　AI에게 안내 문구 초안을 부탁하고, 내가 실제 도착 일정과 약속할 수 있는 범위를 확인해요.</p>
 <p><b>주간 보고</b>　AI에게 보고서의 빈 틀을 부탁하고, 내가 근거와 수치를 채워 결론을 정해요.</p></details>
-<h2>다음에 할 일 하나를 떠올려 보세요.</h2>
+<h2>다음에 같은 일을 한다면?</h2>
 <p class="hint">실명, 연락처, 내부 자료는 빼고 행동만 적으세요. 아래 세 칸에 적은 내용만 복사할 수 있어요.</p>
 <label for="delegate">AI에게 맡겨볼 일</label>
-<textarea rows="2" id="delegate" autocomplete="off" placeholder="예) 견적을 비교할 때 쓸 빈 표 만들기"></textarea>
+<textarea rows="2" id="delegate" autocomplete="off" placeholder="어떤 부분을 먼저 부탁해 볼까요?"></textarea>
 <label for="verify">내가 꼭 확인할 것</label>
-<textarea rows="2" id="verify" autocomplete="off" placeholder="예) 배송비가 주문당 한 번인지 확인하기"></textarea>
-<div class="row" id="checks" role="group" aria-label="확인할 항목 추가"><button>배송비</button><button>수량</button><button>날짜</button><button>원문 근거</button></div>
+<textarea rows="2" id="verify" autocomplete="off" placeholder="답을 쓰기 전에 무엇과 대조할까요?"></textarea>
+<div class="row" id="checks" role="group" aria-label="확인할 항목 추가"><button>원문 근거</button><button>날짜</button><button>수량</button><button>배송비</button></div>
 <label for="action">다음 업무에서 바꿀 행동</label>
-<textarea rows="2" id="action" autocomplete="off" placeholder="예) 다음 견적부터 총액을 먼저 비교하기"></textarea>
+<textarea rows="2" id="action" autocomplete="off" placeholder="다음번에 한 가지 바꿔 본다면?"></textarea>
 <div class="row"><button class="copyPlan">내 계획 복사</button></div>
 <h2>방법을 개선하는 것도 업무일까요?</h2>
 <div class="feedback">다음에도 쓸 수 있게 비교 기준을 남기면 동료도 같은 누락을 피할 수 있어요. 직접 할 때와 비교해 검토와 수정까지 걸린 시간, 놓친 조건이 줄었는지 확인해 보세요. 직접 하는 편이 나을 수도 있어요.</div>
@@ -217,6 +249,8 @@ function show(index){
  if(index<4)personal=index;
  sections.forEach((section,i)=>section.hidden=i!==index);
  menu.forEach((button,i)=>i===index?button.setAttribute('aria-current','step'):button.removeAttribute('aria-current'));
+ const work=$('#myWork').value.trim();
+ $('#myWorkRecap').textContent=work?'앞에서 적은 일 · '+work:'다음에 직접 해볼 일 한 가지를 떠올려 보세요.';
  $('#recap').textContent=$('#action').value.trim()||'다음에 비슷한 일을 할 때 직접 확인할 조건 하나를 먼저 정해 보세요.';
  sections[index].querySelector('h1').focus({preventScroll:true});
  window.scrollTo(0,0);
@@ -250,6 +284,21 @@ choices(sections[3].querySelector('.choices'),[
  '미뤄둔 일 중 지금 처리하면 나중에 반복되는 수고를 줄일 일이 있는지 떠올려 보세요.',
  '바꾼 방법과 놓치기 쉬운 조건을 한 줄씩 남겨 보세요. 공유용 자료를 따로 만들어야 한다면 그 시간도 일정에 포함해야겠죠.',
  '혹시 일찍 알리면 일만 더 늘어날까 봐 걱정되나요? 그런 걱정을 줄이려면 팀장이 완료 보고를 받았을 때 어떻게 반응하면 좋을까요?'
+]);
+function firstAttempt(){
+ const task=$('#myWork').value.trim();
+ $('#firstAttempt').hidden=!task;
+ $('#firstQuestion').textContent=task?'내가 하는 일은 이거야.\n'+task+'\n\n이 일을 조금 더 쉽게 하고 싶어. 방법을 제안하기 전에 내가 어떻게 일하는지 한 번에 하나씩 물어봐 줘. 첫 질문부터 해 줄래?':'';
+}
+$('#myWork').addEventListener('input',firstAttempt);
+$('#backToWork').onclick=()=>$('#myWork').focus();
+$('#copyFirst').onclick=e=>copy($('#firstQuestion').textContent,e.currentTarget);
+choices($('#experience'),[
+ '그 방법을 실제로 써도 될지 확인할 조건을 다음 단계에 적어 보세요.',
+ '말로 설명하다가 분명해진 순서나 기준을 다음에도 써 보세요.',
+ '“내가 말한 일을 네 말로 한 줄로 정리해 줘.”라고 해 보세요. 다르게 이해한 부분부터 고칠 수 있어요.',
+ '직접 하는 게 더 빠른 일도 있어요. 왜 도움이 안 됐는지 생각하고 내게 남겨 둘 일을 정해 보세요.',
+ '마지막으로 했던 일 한 가지부터 떠올리거나 위의 예시로 연습해 보세요.'
 ]);
 const mine=document.createElement('p')
 $('#answers').prepend(mine)
