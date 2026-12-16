@@ -49,7 +49,7 @@ nav .links{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
 #app .problem{background:#eef5f0;padding:16px;border-radius:14px;margin:20px 0}
 #app .problem select{width:100%;min-width:0}
 @media(max-width:650px){#app section{padding:16px}#app .stepActions button:not(.node){font-size:16px;padding:10px}#app .topline{margin:0 0 6px}#app .short{flex-wrap:wrap}#app .short input{flex-basis:145px}#app .ask{font-size:25px}#app #step{min-height:85px}}
-</style><link rel="stylesheet" href="../coach.css?v=4"><link rel="stylesheet" href="../study.css?v=9"><script defer src="../navigation.js?v=9"></script></head><body class="page-try-ai"><main><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. AI 대화와 설문은 각각 동의하고 보낼 때만 전송됩니다. 업무는 이 탭에 임시 저장하고, 직접 기억하기를 선택한 항목은 이 기기에 남습니다. 탭을 닫기 전에 내려받으세요.</footer></main>
+</style><link rel="stylesheet" href="../coach.css?v=4"><link rel="stylesheet" href="../study.css?v=10"><script defer src="../navigation.js?v=9"></script></head><body class="page-try-ai"><main><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. AI 대화와 설문은 각각 동의하고 보낼 때만 전송됩니다. 업무는 이 탭에 임시 저장하고, 직접 기억하기를 선택한 항목은 이 기기에 남습니다. 탭을 닫기 전에 내려받으세요.</footer></main>
 <dialog id="askDialog" aria-label="AI와 직접 대화"><div id="mentor" data-mode="practice"></div></dialog>
 <script src="../conversation.js?v=3"></script><script defer src="../coach.js?v=9"></script>
 <script src="../followup.js?v=9"></script>
@@ -81,11 +81,11 @@ function toPractice(single){
  window.studyGo('../practice/',{parts,ref:j.ref,before:j.minutes,workName:name,cat:name,name:name+(single?' · '+(editing+1)+'단계':' · 전체 흐름')})
 }
 function screen(body,focusStep=false){
- view(body,'<div class="sticky"><div class="row"><b>내 업무 흐름도</b><span class="pill" id="count"></span></div><p class="tip">기록한 단계의 ‘수정’을 누르면 내용과 순서를 바꿀 수 있어요.</p></div><div id="map"></div>')
- $('app').insertAdjacentHTML('afterbegin','<div class="row topline"><div class="toolbar" style="margin:0">'+jobs.map((x,i)=>x===j?'<span class="currentJob" aria-current="true">'+esc(x.name||'업무 '+(i+1))+'</span>':action(esc(x.name||'업무 '+(i+1))+' 열기','switchJob('+i+')','soft')).join('')+(j.steps.length||jobs.length>1?action('＋ 업무 추가','addJob()','soft'):'')+'</div>'+(jobs.some(x=>x.steps.length)?action('↓ 업무 기록 내려받기','downloadAll()','text'):'')+'</div>')
- if(j.steps.length)$('map').insertAdjacentHTML('beforebegin','<div style="margin-bottom:18px">'+action('전체 흐름으로 질문 만들기','toPractice(false)','soft')+'<p class="tip">한 단계만 쓰려면 아래에서 해당 단계를 누르세요.</p></div>')
+ view(body,'<details id="sequence" '+(j.steps.length?'open':'hidden')+'><summary>업무 순서 · <span id="count"></span></summary><div id="map"></div></details>')
+ $('app').insertAdjacentHTML('afterbegin','<details class="manage" '+(jobs.length>1||j.steps.length?'':'hidden')+'><summary>업무 전환 · 추가 · 내려받기</summary><div class="row topline"><div class="toolbar" style="margin:0">'+jobs.map((x,i)=>x===j?'<span class="currentJob" aria-current="true">'+esc(x.name||'업무 '+(i+1))+'</span>':action(esc(x.name||'업무 '+(i+1))+' 열기','switchJob('+i+')','soft')).join('')+(j.steps.length||jobs.length>1?action('＋ 업무 추가','addJob()','soft'):'')+'</div>'+(jobs.some(x=>x.steps.length)?action('↓ 업무 기록 내려받기','downloadAll()','text'):'')+'</div></details>')
+ if(j.steps.length)$('map').insertAdjacentHTML('afterend','<div style="margin-bottom:18px">'+action('전체 흐름으로 질문 만들기','toPractice(false)','soft')+'<p class="tip">한 단계만 쓰려면 아래에서 해당 단계를 누르세요.</p></div>')
  if(editing>=0&&mode===1)document.querySelector('section').insertAdjacentHTML('afterbegin','<div style="margin-bottom:15px">'+action('이 단계로 질문 만들기','toPractice(true)','soft')+'</div>')
- $('app').insertAdjacentHTML('beforeend','<p class="tip" id="draftInfo" role="status"></p>'+action('임시 기록 비우기','clearWork()','text'))
+ $('app').insertAdjacentHTML('beforeend','<details class="manage"><summary>임시 기록 관리</summary><p class="tip" id="draftInfo" role="status"></p>'+action('임시 기록 비우기','clearWork()','text')+'</details>')
  paint(focusStep)
  cacheWork()
 }
@@ -95,7 +95,7 @@ function leave(){return editing<0||JSON.stringify(d)===JSON.stringify(j.steps[ed
 function home(){editing=-1;editor()}
 function paint(follow=false){
  const data=j.steps.slice()
- if(mode===1){if(editing>=0)data[editing]=d;else data.push(d)}
+ if(mode===1){if(editing>=0)data[editing]=d;else if(d.t.trim())data.push(d)}
  $('count').textContent=j.steps.length+'단계 기록'
  const arrow='<div class="connector"></div>'
  let html='<div class="center"><span class="pill">'+esc(j.name.trim()||'시작')+'</span></div>'+arrow
@@ -108,7 +108,7 @@ function paint(follow=false){
  })
  if(mode>=2)html+=arrow+'<div class="center"><span class="pill">완료</span></div>'
  $('map').innerHTML=html
- if(follow&&$('current')){let a=document.querySelector('aside');a.scrollTop+=$('current').getBoundingClientRect().top-a.getBoundingClientRect().top-135}
+
 }
 function editNode(i){if(!leave())return;editing=i;d={...j.steps[i]};editor()}
 function promptFor(x,n){
@@ -140,19 +140,17 @@ function editor(){
  const exampleText=samples[k]||(n===1?'메일함에서 새 주문을 확인했어요.':'주문 수량을 엑셀로 옮겼어요.')
  let html=`<span class="k">${editing>=0?'단계 수정':'업무 기록'} · ${n}단계</span>
  <h1 class="ask"><label for="step" style="font:inherit;color:inherit">${promptFor(d,n)}</label></h1>
- ${n===1&&editing<0?'<p class="tip">최근 반복한 일 하나를 떠올려 보세요. 가장 번거로운 단계를 찾아봅니다.</p>':''}
- <p class="stepnote">예) ${exampleText}</p>
- <textarea id="step" rows="2" maxlength="350" placeholder="한 번에 한 가지 행동을 적어 주세요." oninput="d.t=this.value;paint()">${esc(d.t)}</textarea>
+ <textarea id="step" rows="2" maxlength="350" placeholder="예) ${exampleText}" oninput="d.t=this.value;paint()">${esc(d.t)}</textarea>
  <label class="decision"><input type="checkbox" ${k===4?'checked':''} onchange="chooseQuestion(this.checked?4:6)">결과에 따라 다음에 할 일이 달라져요</label>`
  if(k===4)html+=['yes','no'].map((a,i)=>`<label for="${a}">${i?'아니요':'예'}라면 어떻게 하나요?</label><textarea rows="2" id="${a}" maxlength="450" oninput="d.${a}=this.value;paint()">${esc(d[a])}</textarea>`).join('')+'<p class="tip">각 경우에 할 일을 줄바꿈으로 적으세요. 다음 단계에는 두 경우에 공통인 일을 적습니다.</p>'
  html+='<div id="alert" role="alert"></div>'
  if(editing>=0)html+='<div class="actions">'+action('수정 저장','commit(false)')+action('취소','resume()','soft')+'</div><div class="toolbar">'+(editing?action('↑ 위로','move(-1)','soft'):'')+(editing<j.steps.length-1?action('↓ 아래로','move(1)','soft'):'')+action('삭제','drop()','danger')+'</div>'
  else html+='<div class="stepActions">'+action('기록하고 다음 →','commit(false)')+action('여기까지 정리','commit(true)','soft')+'</div>'
- html+=`<div class="short"><label for="jobname">업무 이름 · 선택</label><input id="jobname" maxlength="60" placeholder="예) 주문 확인" value="${esc(j.name)}" oninput="j.name=this.value;paint();document.querySelector('.currentJob').textContent=j.name||'업무 '+(jobs.indexOf(j)+1)"></div>
+ html+=`<details class="options" ${d.link||k===0?'open':''}><summary>업무 이름과 사이트 주소</summary><div class="short"><label for="jobname">업무 이름 · 선택</label><input id="jobname" maxlength="60" placeholder="예) 주문 확인" value="${esc(j.name)}" oninput="j.name=this.value;paint();document.querySelector('.currentJob').textContent=j.name||'업무 '+(jobs.indexOf(j)+1)"></div>
  <details class="extra" ${d.link||k===0?'open':''}><summary>사용한 사이트 주소 · 선택</summary>
  <label for="link">공개 사이트 주소</label><input id="link" autocomplete="off" placeholder="상세 주소를 붙여 넣어도 돼요." value="${esc(d.link)}" oninput="site(this,false)" onchange="site(this,true)" onpaste="event.preventDefault();this.value=event.clipboardData.getData('text');site(this,true)">
- <p class="tip" id="linkHint">도메인만 남기고 상세 경로는 버려요. 제출에는 포함하지 않아요.</p></details>
- <details class="extra"><summary>무엇을 적을지 막막하면 질문 골라보기</summary>
+ <p class="tip" id="linkHint">도메인만 남기고 상세 경로는 버려요. 제출에는 포함하지 않아요.</p></details></details>
+ <details class="extra"><summary>다른 질문으로 시작하기</summary>
  <p class="tip">답을 떠올리는 데 필요한 질문만 골라 보세요. 같은 질문을 여러 번 써도 돼요.</p>
  ${questions.map((q,i)=>action(q,'chooseQuestion('+i+')','soft')).join('')}
  ${action('다시 자유롭게 적기','chooseQuestion(6)','text')}
@@ -198,7 +196,7 @@ function extraInfo(x){
  const n=slowIndex(x)
  return [['번거로운 단계',n<0?'':(n+1)+'. '+x.steps[n].t],['불편 유형',x.issue],['소요 시간(분)',x.minutes],['개선 희망',x.wish],['AI에게 맡길 일',x.ai]].filter(a=>a[1]).map(a=>'\n'+a.join(' — ')).join('')
 }
-function reflect(){mode=2;screen('<span class="k">업무 돌아보기</span><h1>다음에 무엇을 바꿔 볼까요?</h1><p>방법이 떠오르면 바로 적으세요. 막히면 AI와 함께 찾아볼 수 있어요.</p>'+action('시도할 방법 정하기','applyPage()')+'<details class="sample"><summary>업무 정보 확인·수정 · 선택</summary>'+'<label for="freq">언제 하는 일인가요?</label> <select id="freq" onchange="j.f=this.value">'+[...new Set(['','하루 여러 번','매일','주 몇 번','월 몇 번','주기적으로','요청이 올 때','처음 해봄','아직 모름',j.f])].map(t=>'<option value="'+esc(t)+'" '+(j.f===t?'selected':'')+'>'+esc(t||'선택하기')+'</option>').join('')+'</select><br><br>'+field('why','이 순서대로 일하는 이유가 있나요?')+field('keep','바뀌어도 직접 확인해야 할 부분')+friction()+'</details><div class="actions">'+action('AI와 개선 방법 찾기 →','analysisPage()')+action('중간 응답 검토·제출','reviewJob()','soft')+'<p class="tip">제출은 선택입니다. 같은 업무의 최종 응답이 있으면 최종 결과를 우선 집계합니다. <a href="../course/" rel="noopener">AI 기초 학습</a></p>'+action('단계 추가','resume()','soft')+'</div>')}
+function reflect(){mode=2;screen('<span class="k">업무 돌아보기</span><h1>다음에 무엇을 바꿔 볼까요?</h1><p>방법이 떠오르면 바로 적으세요. 막히면 AI와 함께 찾아볼 수 있어요.</p>'+action('시도할 방법 정하기','applyPage()')+'<details class="sample"><summary>업무 정보 확인·수정 · 선택</summary>'+'<label for="freq">언제 하는 일인가요?</label> <select id="freq" onchange="j.f=this.value">'+[...new Set(['','하루 여러 번','매일','주 몇 번','월 몇 번','주기적으로','요청이 올 때','처음 해봄','아직 모름',j.f])].map(t=>'<option value="'+esc(t)+'" '+(j.f===t?'selected':'')+'>'+esc(t||'선택하기')+'</option>').join('')+'</select><br><br>'+field('why','이 순서대로 일하는 이유가 있나요?')+field('keep','바뀌어도 직접 확인해야 할 부분')+friction()+'</details><div class="actions">'+action('AI와 개선 방법 찾기','analysisPage()','soft')+action('단계 추가','resume()','soft')+'</div><details><summary>중간 기록 제출 · 선택</summary>'+action('중간 응답 검토·제출','reviewJob()','soft')+'<p class="tip">제출은 선택입니다. 같은 업무의 최종 응답이 있으면 최종 결과를 우선 집계합니다. <a href="../course/" rel="noopener">AI 기초 학습</a></p></details>')}
 function record(x){return lineText(x)+'\n빈도 — '+(x.f||'미확인')+'\n이유 — '+(x.why||'미확인')+'\n직접 확인 — '+(x.keep||'미확인')+extraInfo(x)}
 function analysisPage(){
  mode=3
@@ -209,7 +207,7 @@ function analysisPage(){
   }else j.custom=true
   j.base=m
  }
- screen('<span class="k">개선 방법 찾기</span><h1>어느 단계를 줄일 수 있을까요?</h1><p>아래 요청문을 먼저 확인하세요. 주소 칸은 제외했습니다.</p>'+(j.custom?'<p class="tip">업무 기록이 바뀌어도 직접 고친 글은 유지됩니다. 새 내용을 반영하려면 아래에서 다시 만드세요.</p>'+action('최신 기록으로 다시 만들기','regenerate()','soft'):'')+example('AI가 더 물어보면 “수량은 바뀔 수 있어서 전송 직전에 확인해요”처럼 답해보세요.')+'<label for="out">AI에 보낼 글</label><textarea rows="6" id="out" oninput="j.prompt=this.value">'+esc(j.prompt)+'</textarea>'+action('여기서 AI와 개선안 찾기','openCoach(j.prompt)')+action('요청문 복사','copyBody(j.prompt)','soft')+'<div id="status" role="status"></div><p class="tip">외부 AI를 이용할 때는 요청문을 복사하세요. 대화를 접어도 이 페이지에서는 이어집니다.</p><div class="actions">'+action('← 돌아가기','reflect()','soft')+action('적용할 방법 기록 →','applyPage()','soft')+'</div>')
+ screen('<span class="k">개선 방법 찾기</span><h1>어느 단계를 줄일 수 있을까요?</h1><p>아래 요청문을 먼저 확인하세요. 주소 칸은 제외했습니다.</p>'+(j.custom?'<p class="tip">업무 기록이 바뀌어도 직접 고친 글은 유지됩니다. 새 내용을 반영하려면 아래에서 다시 만드세요.</p>'+action('최신 기록으로 다시 만들기','regenerate()','soft'):'')+example('AI가 더 물어보면 “수량은 바뀔 수 있어서 전송 직전에 확인해요”처럼 답해보세요.')+'<label for="out">AI에 보낼 글</label><textarea rows="6" id="out" oninput="j.prompt=this.value">'+esc(j.prompt)+'</textarea>'+action('여기서 AI와 개선안 찾기','openCoach(j.prompt)')+'<details><summary>다른 AI에 붙여넣기</summary>'+action('요청문 복사','copyBody(j.prompt)','soft')+'<div id="status" role="status"></div><p class="tip">외부 AI를 이용할 때는 요청문을 복사하세요. 허용된 AI의 새 대화에 붙여넣으세요.</p></details><div class="actions">'+action('← 돌아가기','reflect()','soft')+action('적용할 방법 기록 →','applyPage()','soft')+'</div>')
 }
 function editJobDetails(){
  reflect()
@@ -230,14 +228,14 @@ function applyPage(){
  mode=4
  const done=j.confirmed&&j.confirmed===j.change
  screen('<span class="k">'+esc(j.name||'내 업무')+'</span><h1 id="todayDone" tabindex="-1">'+(done?'오늘은 여기까지예요':'다음에 시도할 방법 한 가지')+'</h1>'+
- (done?'<p>다음에 이 일을 해본 뒤 메뉴에서 ‘써 본 뒤 기록’을 여세요. 탭을 닫기 전에 이 기기에 기억하거나 파일로 남겨 주세요. 제출은 선택입니다.</p>':'<p>내가 직접 확인할 부분도 함께 적어 보세요. 방법을 정하면 오늘 학습은 끝입니다.</p>')+
+ (done?'<p>다음에는 ‘써 본 뒤 기록’을 여세요. 지금 방법을 기억하거나 파일로 남길 수 있어요.</p>':'<p>무엇을 바꾸고 어떻게 확인할지 한 줄로 적어 보세요.</p>')+
  (j.change?'':example('두 번 적던 항목을 한 번만 적고 누락이 있는지 비교해 봅니다.'))+field('change','직접 시도할 방법')+
  '<p id="finishHint" role="status"></p>'+action('오늘 할 일 마치기','finishToday()').replace('<button','<button id="finishTodayBtn"')+
- '<div class="actions">'+action('AI와 방법 다듬기','analysisPage()','soft')+action('업무 정보 확인·수정','editJobDetails()','soft')+'</div>'+
- '<div id="returnLater"></div>'+action('전체 업무 기록 저장 (.txt)','downloadAll()','soft')+
+ '<details><summary>방법 다듬기 · 정보 수정</summary><div class="actions">'+action('AI와 방법 다듬기','analysisPage()','soft')+action('업무 정보 확인·수정','editJobDetails()','soft')+'</div></details>'+
+ '<div id="returnLater"></div>'+
  '<details class="sample" id="outcomes" '+(hasOutcome()?'open':'')+'><summary>이미 해봤다면 결과 기록하기</summary>'+field('result','해본 결과')+effectFields(j,'j')+'</details>'+
- action('응답 검토·제출','reviewJob()','soft')+'<p class="tip">해본 결과가 없으면 계획으로 구분합니다. <a href="../practice/#result" rel="noopener">이전에 기억한 업무 불러오기</a></p>'+
- '<details class="sample"><summary>다른 업무와 연습 도구</summary><div class="actions">'+action('요청문으로 돌아가기','analysisPage()','soft')+action('다음 업무 추가','addJob()','soft')+'</div></details>')
+ '<details><summary>계획 또는 결과 제출 · 선택</summary>'+action('응답 검토·제출','reviewJob()','soft')+'<p class="tip">해본 결과가 없으면 계획으로 구분합니다. <a href="../practice/#result" rel="noopener">이전에 기억한 업무 불러오기</a></p></details>'+
+ '<details class="sample"><summary>다른 업무와 연습 도구</summary><div class="actions">'+action('전체 업무 기록 저장 (.txt)','downloadAll()','soft')+action('요청문으로 돌아가기','analysisPage()','soft')+action('다음 업무 추가','addJob()','soft')+'</div></details>')
  const finish=$('finishTodayBtn')
  finish.style.display=done?'none':''
  $('change').addEventListener('input',()=>{

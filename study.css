@@ -72,7 +72,7 @@ html.inSection{overflow:hidden!important}
 .page-mindset #firstLesson.completed #coachSend{background:#edf1fa;color:var(--dark)}
 body:is(.page-executive,.page-practice,.page-try-ai) main{padding-top:18px}
 body:is(.page-executive,.page-practice,.page-try-ai) :is(h1,h2){color:var(--dark);letter-spacing:-.045em}
-body:is(.page-executive,.page-practice,.page-try-ai) :is(.primary,button:not(.soft,.text,.danger,.node,.tab,.currentJob,[aria-pressed],.save)){background-color:var(--blue);color:white}
+body:is(.page-executive,.page-practice,.page-try-ai) :is(button.primary,button:not(.soft,.text,.danger,.node,.tab,.currentJob,[aria-pressed],.save)){background-color:var(--blue);color:white}
 .page-course #top{position:relative}
 @media(max-width:620px){
  .siteBar{height:62px}.siteBar .siteBrand{font-size:18px}
@@ -109,3 +109,116 @@ body:is(.page-executive,.page-practice,.page-try-ai) main .k{color:var(--blue)}
 .home #mentor #workPlan{border:1px solid #aabde7;border-radius:12px;padding:12px}
 .home #mentor .workmap:has(#editFlow[hidden]){margin-top:18px}
 .home #mentor #composer:focus-within .composeBox{border-color:var(--blue)}
+
+/* 한 화면에 한 가지 작업 */
+body:is(.page-try-ai,.page-practice,.page-executive,.page-mindset)>main,
+.page-course :is(.hero .in,.desk .dm,.top .in){display:block;width:min(740px,92%);max-width:none;margin:26px auto 60px;padding:0}
+#app .grid,#app .wrap{display:block;grid-template-columns:none;margin:0;padding:0;width:auto;max-width:none}
+#app .grid>section,#app .sheet,.page-mindset main>div>section,.page-course #app :is(.hero .in,.card,.test,.res),.page-practice #app:has(#results){
+ background:white;border:1px solid var(--stroke);border-radius:22px;box-shadow:0 10px 36px #263d7008;padding:clamp(22px,4vw,46px);color:var(--dark);min-width:0
+}
+#app .grid>aside{display:block;position:static;background:none;padding:0;margin:14px 0;max-height:none;border:0;overflow:visible}
+#app .grid>aside:has(>[hidden]:only-child){display:none}
+#app :is(h1,h2,h3,label,.fieldLabel),.page-mindset main :is(h1,h2,label){color:var(--dark);letter-spacing:-.045em}
+#app h1,.page-mindset main section h1,.page-course #app .test h2{font-size:clamp(25px,3.1vw,34px);line-height:1.32;margin:10px 0 24px;font-weight:800;text-wrap:balance}
+#app h2,.page-mindset main h2{font-size:21px;line-height:1.4}
+#app :is(.k,.no),.page-mindset section .label{line-height:1.5;color:var(--blue);font-size:15px;font-weight:750;letter-spacing:-.02em}
+#app :is(.tip,.guide,small,.compact,.stepnote),main footer,.page-mindset .hint{color:#576580;font-size:14px;line-height:1.65}
+main footer{padding:16px 4px;margin:10px 0;border:0}
+#app :is(textarea,input:not([type=checkbox],[type=radio]),select),.page-mindset main textarea{width:100%;max-width:100%;background:#fff;color:var(--dark);padding:13px 15px;border-radius:12px;line-height:1.55;font-size:17px;box-sizing:border-box}
+#app :is(.row,.stepActions,.actions,.toolbar,.caption){gap:10px;flex-wrap:wrap}
+#app button:is(.go,.pri),.page-mindset main button.primary,#reviewMindset{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:12px;box-shadow:none;min-height:46px;padding:11px 20px}
+#app button:is(.soft,.text,.save,.tab),#app .btn:not(.pri){border-radius:11px;color:#385080;background:white;border:1px solid var(--stroke);box-shadow:none}
+#app button.text{border-color:transparent;background:transparent;font-size:15px}
+#app button:hover:not(:disabled),.page-mindset main button:hover{filter:brightness(.95)}
+#app :is(.notice,.note,.box,.example,.preview,.got,.card .tip,.feedback),.page-mindset .feedback,#app #paper{border:none;border-radius:12px;background:#f1f5ff;color:#35476b;padding:14px 18px;box-shadow:none}
+#app details,main>details.note,.page-mindset section details{background:transparent;border:0;border-top:1px solid #e6ebf4;border-radius:0;box-shadow:none;margin:16px 0 0;padding:0}
+#app details>summary,main>details.note>summary,.page-mindset section details>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:650;color:#354b77;background:none;border:none;box-shadow:none;list-style:none;padding:14px 0;margin:0;line-height:1.5}
+#app details>summary::before,main>details.note summary::before,.page-mindset section details>summary::before{content:none}
+#app details>summary::after,main>details.note summary::after,.page-mindset section details>summary::after{content:'＋';margin-left:auto;color:var(--blue)}
+#app details[open]>summary::after,main>details.note[open] summary::after,.page-mindset section details[open]>summary::after{content:'−'}
+#app details.manage{margin:0;border:none}
+#app .grid>aside>details,#app #sequence{background:white;padding:4px 24px;border:1px solid var(--stroke);border-radius:16px}
+#app #sequence[open]{padding-bottom:20px}
+#app .node,#app .branch,#app .currentJob,#app .pill{background:#f2f5fc;color:#203560;border-color:#a9bff8;box-shadow:none;border-radius:10px}
+#app .node{padding:12px 15px}
+#app .node :is(small,.editTag),#app .branch b{color:#34559d}
+#app .icon{color:var(--blue);background:white}
+#app .decision{font-size:15px;font-weight:500;margin:14px 0}
+#app .stepActions{position:static;background:none;padding:0;margin:18px 0 24px;box-shadow:none}
+#app progress{display:block;width:100%;height:6px;border:none;accent-color:var(--blue);margin-bottom:22px}
+#app progress::-webkit-progress-bar{background:#e8edfb;border-radius:9px}
+#app progress::-webkit-progress-value{background:var(--blue);border-radius:9px}
+#app .tabs{display:flex;gap:6px;border:none;margin:0 0 14px;padding:0}
+#app .tabs .tab{font-size:15px;min-height:40px;background:transparent;color:#415476;border:none;padding:7px 12px;border-radius:10px}
+#app .tabs .tab[aria-current]{background:#e9efff;color:var(--blue)}
+#app #savebox{background:none;border:0;padding:0;margin:18px 0 0}
+#app #savebox>label,#app .sheet>label{display:block;font-size:16px;margin:17px 0 6px}
+#app #savebox>small{display:block;margin:14px 0}
+#app #savebox>button{margin:6px 8px 6px 0}
+#app #savebox p:empty{display:none}
+#app .filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#app .filter label:first-child{flex:1 1 240px}
+#app .tools,#app .entry{border:0;background:none;padding:16px 0;border-radius:0;box-shadow:none}
+#app .entry{border-top:1px solid var(--stroke);display:block}
+#app .entry .actions{display:flex;align-items:baseline;margin:0}
+#app .entry details{margin:0;border:none}
+#app .entry .menu{background:white;z-index:2}
+.page-course #top{background:none;border:none;position:static;height:auto;box-shadow:none}
+.page-course #top .in{display:flex;align-items:center;gap:14px;margin:10px auto}
+.page-course #top :is(button,.prog){color:var(--blue);background:none;border:0}
+.page-course #app :is(.desk,.hero){background:none;padding:0;box-shadow:none;min-height:0;border:none}
+.page-course #app .hero .in{display:block;text-align:left}
+.page-course #app :is(.lead,.mute,.f,.kind,.kind b,.kind span,.first,.hero label){color:#394b6b}
+.page-course #app :is(.kind,.first,.opt,.rc,.sec){background:white;border-color:var(--stroke);box-shadow:none}
+.page-course #app .first{padding:0;margin-top:22px}
+.page-course #app .kind[aria-pressed=true],.page-course #app .rc.on{color:var(--blue);border-color:var(--blue);background:#eef3ff}
+.page-course #app .rail{display:grid;grid-template-columns:1fr;position:static;width:auto;max-height:none;overflow:visible;gap:6px;margin:0 0 22px;padding:0}
+.page-course #app .rail>*{width:100%;max-width:100%;box-sizing:border-box}
+.page-course #app .ch{background:white;color:var(--dark);border:0;padding:0}
+.page-course #app .sec{padding:12px 0}
+.page-course #app .test{margin:0 auto;max-width:100%}
+.page-course #app .sampleQuestion .ln{display:flex;gap:16px;opacity:1;animation:none}
+.page-mindset main>aside{position:static;padding:0;margin:0 0 18px}
+.page-mindset main>aside>p{display:none}
+.page-mindset #steps{display:flex;gap:4px;justify-content:space-between}
+.page-mindset #steps button{width:auto;flex:1;text-align:center;padding:10px 4px;border-radius:10px;border:none;color:#495d80;background:none}
+.page-mindset #steps button[aria-current]{background:#e6eeff;color:var(--blue)}
+.page-mindset .choices{display:grid;grid-template-columns:1fr;gap:8px}
+.page-mindset .choices button{border:1px solid var(--stroke);color:var(--dark);background:white;text-align:left;padding:12px 16px;border-radius:12px;min-height:44px}
+.page-mindset .choices button[aria-pressed=true]{background:#eef3ff;border-color:var(--blue);color:var(--blue)}
+.page-mindset main .feedback:empty{display:none}
+@media(max-width:600px){
+ body[class]>main,.page-course #app .hero .in,.page-course #app .desk .dm{margin-top:6px}
+ #app .sheet,#app .grid>section,.page-mindset main>div>section,.page-course #app :is(.hero .in,.card,.test,.res),.page-practice #app:has(#results){padding:20px 16px;border-radius:16px}
+ #app .stepActions,#app .actions,#app .row{display:flex;gap:7px;flex-wrap:wrap}
+ #app .stepActions button,#app .row button{padding:10px 12px;font-size:15px;width:auto}
+ #app .filter label{width:100%}
+ .page-course #app .kinds{display:grid;grid-template-columns:1fr}
+ .page-course #app .kind{width:100%;min-height:0;padding:10px;text-align:left}
+ .page-course #app .kind span{display:none}
+}
+#top[hidden],#app [hidden]{display:none!important}
+#app #savebox>details+details{margin-top:0}
+#app .filter details{flex:1 0 100%;border:0;margin:0}
+#app .filter label:first-child{margin:0}
+#app .filter .check{margin-top:12px}
+#app .tools{margin:0;padding:8px 0}
+#app #status:not(:empty){background:#edf3ff;color:#2b467c;border:0;border-radius:12px}
+#app .sample>small,#app .sample>button{display:block;margin:12px 0}
+#app .grid>aside>details[hidden]{display:none}
+#app details.extra summary,#app summary b{color:#354b77;font-size:15px}
+.page-course #app .res,.page-course #app .test{gap:16px}
+.page-course #app .res .pk{padding:18px}
+#app .sec details{margin-top:0}
+.page-course #app .hero .ln .tg{min-width:5em;color:var(--blue)}
+@media(max-width:600px){
+ .page-mindset main section:not(#firstLesson) p{margin-block:10px;line-height:1.5}
+ .page-mindset main .choices button{padding:9px 12px 9px 38px;font-size:15px}
+ .page-mindset main section h1{margin-bottom:14px}
+ .page-mindset main .controls{gap:6px;margin-top:16px;padding-top:12px}
+ .page-mindset main .controls .hint{display:none}
+ #app .tabs{gap:2px}
+ #app .tabs .tab{padding:7px;font-size:14px}
+ #app #savebox>button{font-size:15px;padding:10px 12px}
+}
