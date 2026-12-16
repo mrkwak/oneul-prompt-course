@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI를 공부하지 마세요 | 오늘도 하나 해결했습니다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172747;font:17px/1.6 Pretendard,sans-serif;word-break:keep-all}header{background:#16294c;color:white}nav,main{max-width:1010px;margin:auto;padding:18px 24px}nav,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}a{color:inherit;font-size:15px;font-weight:700}nav a{text-decoration:none}nav b{color:#a6e6c6;font-size:14px}main{padding-top:6vh}section,aside{border:1px solid #dce2ee;border-radius:22px;background:white;padding:clamp(20px,4vw,44px)}article{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start;margin:16px 0}aside{padding:24px;background:#e7edfc}h1{font-size:clamp(29px,4vw,44px);line-height:1.22;letter-spacing:-.045em;margin:14px 0}small,strong{font-size:14px;color:#3156b3;font-weight:750}button,textarea{font:inherit;color:inherit;border:1px solid #ccd6e8;background:white;padding:13px 16px;border-radius:12px;width:100%;text-align:left;margin:5px 0}button{cursor:pointer;font-weight:650}button:hover,button:focus-visible{border-color:#3156b3;background:#edf2ff}button.primary{background:#254ebe;color:white;text-align:center}button.light{width:auto;padding:6px 12px;font-size:14px}textarea{resize:vertical}p{margin:14px 0 22px}aside p{background:white;border-radius:2px 16px 16px;padding:15px;font-size:16px}progress{width:100%;height:9px;accent-color:#3156b3}output{display:block;background:#e3f6ed;padding:15px;border-radius:12px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}output:empty{display:none}svg{vertical-align:middle;margin-right:9px}footer{font-size:14px;color:#526484;margin-bottom:32px}h1:focus{outline:none}@media(max-width:700px){article{display:flex;flex-direction:column}section,aside{width:100%}main,nav{padding:15px}aside{padding:16px}aside p{margin:10px 0}body{font-size:16px}}
+</style>
+<header><nav><a href="../">◩　오늘도 하나 해결했습니다</a><b>업무 실험실 01</b></nav></header>
+<main><div class="row"><strong id="step"></strong><button class="light" onclick="show(0)">처음으로 ↺</button></div><progress max="5" value="1"></progress>
+<article><section id="desk"></section><aside><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#ffd985"/><path d="M7 40Q23 26 39 40Q23 52 7 40" fill="#3558b6"/><rect x="10" y="8" width="26" height="28" rx="12" fill="#ffdec4"/><path fill="#192844" d="M9 24Q4 5 22 5T37 24L31 15Q21 20 14 17Z"/><path stroke="#192844" stroke-width="2" fill="none" d="M17 22v3m12-3v3m-10 4q4 4 8 0"/></svg><b>옆자리 정 대리</b><p id="msg"></p><small>오늘의 발견</small><div id="badge"></div></aside></article>
+<footer class="row"><span>입력한 업무 내용은 이 페이지에서 저장하거나 전송하지 않습니다.</span><a href="../">기존 프롬프트 연습장 열기 ↗</a></footer></main>
+<script>
+const $=s=>document.querySelector(s), desk=$('#desk')
+let task='',badges=[],tip=''
+const scenes=[
+['AI를 공부하지 마세요.<br>일단 써보세요.','오후 3시까지 상품 세 개를 비교해 달라는 요청이 왔습니다. AI를 처음 써보는 날이라면 어디서 시작할까요?','저는 뭐라고 물어봐야 할지 몰라서, 그걸 먼저 물어봤어요.'],
+['정 대리는 공부했을까요?','정 대리는 강의를 듣지 않았습니다. 첫 비교표에서 배송비가 빠진 걸 보고 AI에게 물었습니다. “다음에는 어떤 조건을 알려주면 돼?” 오늘은 다른 견적에서도 직접 배송비를 확인했습니다.','처음엔 단가만 비교했는데 이젠 총비용부터 확인해요.'],
+['어디서 막혔나요?','지금 필요한 요령 하나만 골라보세요. 다음 화면에서 내 업무에 바로 붙여 쓸 수 있습니다.','저는 매번 설명하기 귀찮아서 아예 빈칸이 있는 양식을 만들어 달라고 했어요.'],
+['오늘 할 일 하나를 가져오세요.','회사에서 허용한 도구를 사용하세요. 고객명, 연락처, 주문번호, 내부 자료를 빼고 업무만 한 줄로 적어보세요.','답을 받으면 숫자와 조건을 원문과 대조해요. 확인되지 않은 내용은 따로 표시하고요.'],
+['팀장님, 일 다 했는데요?','오후 3시 마감인 비교표를 정 대리가 오전 11시에 완성했습니다. 검토까지 마쳤고 급한 일은 없습니다. 팀장이라면 어떻게 답할까요?','AI랑 같이 하니까 빨리 끝났어요. 저 잠깐 커피 한 잔 하고 와도 될까요?']]
+function btn(label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;desk.append(b)}
+function show(i){
+if(i===2)badges=badges.filter(x=>['시작 방법 찾기','학습의 흔적 찾기'].includes(x));if(!i){badges=[];task=tip=''}
+let [title,desc,msg]=scenes[i]
+$('#step').textContent='체험 '+(i+1)+' / 5　·　'+(i===4?'팀장 편':'직원 편')
+$('progress').value=i+1
+$('#msg').textContent=msg
+$('#badge').textContent=badges.length?badges.map(x=>'✓ '+x).join('　'):'선택하면서 하나씩 모아보세요.'
+desk.innerHTML='<h1 tabindex="-1">'+title+'</h1><p>'+desc+'</p>'
+if(i===0)desk.insertAdjacentHTML('beforeend','<small>약 5분 · 정답 없이 선택하는 업무 체험</small><br>')
+function choices(items,badge){
+items.forEach(([label,result])=>btn(label,()=>{
+if(i===2)tip=result
+
+badges.push(badge)
+desk.querySelectorAll('button').forEach(b=>b.remove())
+desk.insertAdjacentHTML('beforeend','<b>'+label+'</b><output>'+result+'</output>')
+$('#badge').textContent=badges.map(x=>'✓ '+x).join('　')
+if(i===4){
+desk.insertAdjacentHTML('beforeend','<p>이렇게 답하면 어떨까요?</p><output>고생했어요. 커피 한 잔 하고 오세요. 오후에 10분만 같이 볼까요? 다음에도 쓸 방법이 있으면 공유하고, 남은 시간에 뭘 개선하면 좋을지도 같이 정해봐요.</output><b>내일도 정 대리는 일이 끝나자마자 보고할까요?</b>')
+btn('다른 답변도 살펴보기',()=>{badges.pop();show(4)})
+btn('내 업무로 다시 연습하기',()=>{badges=badges.slice(0,2);show(2)},'primary')
+}else btn('다음으로 →',()=>show(i+1),'primary')
+desk.querySelector('output').setAttribute('tabindex','-1');desk.querySelector('output').focus()
+}))
+}
+if(i===0){
+choices([['강의나 책부터 찾아본다','기초를 익히면 도움이 됩니다. 오늘은 비교표를 먼저 만들어 보고, 막힌 부분만 찾아보면 어떨까요?'],['AI에게 일단 비교해 달라고 한다','첫 표를 보고 빠진 조건을 찾아보세요. 바로 그 부분이 오늘 배울 내용입니다.'],['무엇부터 물어볼지 몰라 미룬다','“상품 세 개를 비교해야 해. 내가 알려줘야 할 내용을 하나씩 물어봐.” 이 한마디로 시작할 수 있어요.']],'시작 방법 찾기')
+btn('팀장 편 바로 가기 →',()=>show(4),'light')}
+if(i===1)choices([['네, 다음 업무에서 행동이 달라졌어요.','새 견적에서도 빠진 비용을 찾아냈습니다. 배운 내용을 다른 상황에 적용한 셈이죠.'],['글쎄요, AI가 대신 했잖아요.','표만 받았다면 판단하기 어렵겠죠. 이번에는 정 대리가 스스로 다음 견적의 누락을 찾아냈다는 점에 주목해 보세요.']],'학습의 흔적 찾기')
+if(i===2)choices([['뭘 물어봐야 할지 모르겠어요','시작하기 전에 꼭 필요한 정보를 한 번에 하나씩 질문해 줘.'],['답이 길고 토큰이 아까워요','이미 설명한 내용은 반복하지 말고 핵심만 세 줄로 정리해 줘.'],['매번 같은 설명을 반복해요','다음에도 쓸 수 있게 바뀌는 부분은 빈칸으로 남겨 요청 양식을 만들어 줘.'],['더 효율적인 방법을 찾고 싶어요','작업 단계를 나누고 생략하거나 자동화할 수 있는 단계와 사람이 확인할 부분을 구분해 줘.']],'필요한 요령 고르기')
+if(i===3){
+desk.insertAdjacentHTML('beforeend','<label for="work">내 업무</label><textarea id="work" rows="3" maxlength="600" placeholder="예) 기념 수건 200장 견적 세 개를 비교하고 싶어."></textarea><output aria-live="polite"></output>')
+let w=$('#work'),o=$('output')
+w.value=task
+function update(){task=w.value;o.textContent=task.trim()?task.trim()+'\n'+tip+'\n확인되지 않은 정보는 추측하지 말고 따로 표시해 줘.':''}
+w.oninput=update;update()
+btn('예시로 해보기',()=>{w.value='기념 수건 200장 견적 세 개를 자수비, 포장비, 배송비까지 포함해 비교하고 싶어.';update()})
+btn('질문 복사하기',async e=>{let b=e.currentTarget;if(!o.textContent)return w.focus();try{await navigator.clipboard.writeText(o.textContent);b.textContent='복사 완료 · 허용된 AI에 붙여넣으세요'}catch{getSelection().selectAllChildren(o);b.textContent='선택된 질문을 직접 복사하세요'}},'primary')
+btn('팀장이라면 어떻게 할까요? →',()=>{if(task.trim())badges.push('내 질문 완성');show(4)})}
+if(i===4)choices([['그럼 이 자료도 오늘까지 부탁해요.','추가 업무를 처리할 수 있지만 매번 이렇게 배정하면 다음에는 완료 보고를 늦출 수도 있습니다. 새 업무의 우선순위를 함께 정해보세요.'],['잠깐 쉬고 오세요.','회복할 여유가 생깁니다. 비슷한 상황에서 동료들도 같은 기회를 가질 수 있도록 기준을 정해보세요.'],['어떻게 했는지 지금 팀에 알려주세요.','팀 전체가 배울 기회입니다. 다만 공유 자료를 만드는 일도 업무이니 준비 시간과 방식을 함께 정해보세요.'],['남은 시간에 AI와 개선할 일을 찾아볼까요?','평소 미뤄 둔 불편을 해결할 기회입니다. 매번 새 성과를 요구하면 개선 활동도 부담이 될 수 있습니다.']],'팀장의 선택 돌아보기')
+$('h1').focus({preventScroll:true});window.scrollTo(0,0)
+}
+show(0)
+</script></html>
