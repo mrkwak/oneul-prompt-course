@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>AI, 어떻게 생각하세요?</title>
 <style>
 *{box-sizing:border-box}
@@ -177,6 +177,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <h2>다음번에 딱 한 가지 바꿔 본다면?</h2>
 <p id="recap"></p>
 <div class="row"><button data-page="2">← 내 계획 다듬기</button><button class="copyPlan">내 계획 복사</button></div>
+<button id="reviewMindset">익명 응답 검토</button>
 <div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a><button class="primary" data-page="4">팀 토론 보기 · 선택 →</button></div>
 </section>
 <section hidden>
@@ -199,6 +200,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 </div>
 </main>
 <footer>입력한 내용은 새로고침하면 사라져요. 남기고 싶은 계획은 복사해 두세요. ↗ 표시는 새 탭에서 열려요.</footer>
+<script src="../responses.js"></script>
 <script>
 const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
@@ -291,6 +293,10 @@ all('.copyPlan').forEach(button=>button.onclick=()=>{
  const plan=['delegate','verify','action'].filter(id=>$('#'+id).value.trim()).map(id=>$('label[for="'+id+'"]').textContent+' — '+$('#'+id).value.trim());
  copy(plan.join('\n'),button);
 });
+$('#reviewMindset').onclick=()=>{
+ const answers=all('.choices').map(group=>[group.getAttribute('aria-label'),group.querySelector('[aria-pressed=true]')?.textContent])
+ reviewAnswers('익명 응답 검토',answers,'선택한 두 항목만 표시합니다. 이름, 부서, 직접 적은 질문과 계획은 제외합니다.',true)
+}
 </script>
 </body>
 </html>
