@@ -8,6 +8,7 @@ header{background:#183552;color:white}nav,main{max-width:920px;margin:auto;paddi
 #chat{background:#dce9f6;padding:22px;min-height:215px;max-height:42vh;overflow:auto;scroll-padding:12px}.line{margin-bottom:18px}.line:last-child{margin-bottom:0}.bubble{background:white;padding:13px 18px;border-radius:3px 16px 16px;width:fit-content;max-width:90%;white-space:pre-wrap}.mine{text-align:right}.mine .bubble{margin-left:auto;background:#ffeb9e;text-align:left;border-radius:16px 3px 16px 16px}.who{display:block;font-size:17px;font-weight:bold;margin-bottom:5px;color:#36536e}
 textarea{width:100%;resize:vertical;min-width:0;padding:12px}textarea::placeholder{color:#56677b}.send{align-self:stretch;min-width:98px}.row{margin:10px 0}.note,footer{font-size:17px;color:#475b73}footer{margin:14px 0}#err{color:#943413}#finish textarea{margin:12px 0}h2{font-size:23px;margin:0}#finish button{margin:4px}details{margin:12px 0}summary{cursor:pointer;color:#174f9b;font-weight:bold}#status{color:#125e49}#reset{padding:16px;background:#fff4cc}#reset button{margin:5px} [hidden]{display:none!important}
 @media(max-width:600px){body{font-size:18px}nav,main{padding:10px}nav{font-size:16px}.bar,form,#finish,#chat{padding:12px}.tabs button{padding:10px 4px}.bubble{max-width:98%;padding:12px}.send{min-width:64px;padding:8px}.note,footer,a,.bar button{font-size:16px}.row{gap:6px}#chat{max-height:40dvh}}
+#hint,#after{margin:14px 0;padding:16px;border-radius:12px;background:#eef5fc;white-space:pre-line}#after{background:#e9f6ef}#result{font-size:18px;line-height:1.65}#finish .send{margin-left:0}#status:not(:empty){padding:12px 0;font-weight:bold}
 </style></head>
 <body><header><nav><b>오늘도 하나 해결했습니다</b><a href="../">질문 연습장 ↗</a></nav></header>
 <main><div class="tabs"><button id="staff">내 업무 줄이기</button><button id="boss">팀장으로 답장하기</button></div>
@@ -18,8 +19,8 @@ textarea{width:100%;resize:vertical;min-width:0;padding:12px}textarea::placehold
 <div class="row"><textarea id="input" rows="2" maxlength="600" autocomplete="off"></textarea><button class="send">전송</button></div>
 <div id="err" role="alert"></div>
 <div class="note">가상 사례로 연습하세요. 고객명·연락처·사내 자료는 빼 주세요.<br>Enter로 전송 · Shift + Enter로 줄 바꿈</div></form>
-<div id="finish" hidden><h2 tabindex="-1" id="heading"></h2><div id="hint"></div><textarea id="result" rows="7" aria-label="수정 가능한 완성 글"></textarea><br><button id="copy" class="send">내용 복사</button><button id="continue">한 번 더 연습</button><div id="status" role="status"></div>
-<details><summary>실제 AI와 대화를 이어가려면</summary>내용을 확인한 뒤 복사해 회사에서 허용한 AI 대화창에 붙여넣으세요. 이 페이지에서는 AI에 자동으로 전송하지 않습니다.</details></div>
+<div id="finish" hidden><h2 tabindex="-1" id="heading"></h2><div id="hint"></div><label for="result"><b>AI에 보낼 글</b> · 직접 고칠 수 있어요</label><textarea id="result" rows="7" ></textarea><br><button id="copy" class="send">AI에 보낼 글 전체 복사</button><button id="continue">한 번 더 연습</button><div id="status" role="status"></div>
+<div id="after"></div></div>
 <div style="padding:0 18px 14px"><button class="minor" id="back">이전 답장 고치기</button></div></section>
 <footer>정 대리의 답장은 미리 준비한 연습 문장입니다. 정답이나 점수는 없습니다. 작성한 내용은 서버에 보내지 않으며 새로고침하면 사라집니다.</footer></main>
 <script>
@@ -46,6 +47,20 @@ function line(text,mine=false){
  let box=document.createElement('div'),name=document.createElement('span'),bubble=document.createElement('div')
  box.className=mine?'line mine':'line';name.className='who';name.textContent=mine?'나':'정 대리';bubble.className='bubble';bubble.textContent=text;box.append(name,bubble);chat.append(box)
 }
+function makePrompt(manager,answers,questions){
+ const context=manager?
+ '저는 팀장 역할로 가상의 업무 메신저 연습에 참여했습니다. AI로 일을 일찍 마친 직원에게 어떻게 답할지, 업무 배분과 휴식, 결과 확인을 어떻게 조율할지 생각해 보려고 네 번 답했습니다. 제 말이 직원에게 어떻게 전달될지 함께 살펴보고, 우리 팀에서 시험해 볼 기준을 정하고 싶습니다.':
+ '저는 AI를 먼저 공부하기보다 실제로 번거로운 일 하나를 해결하면서 사용법을 익히는 연습을 하고 있습니다. 무슨 일을 하는지, 어디서 막히는지, 무엇을 맡기고 싶은지, 제가 무엇을 확인할지 정리하려고 네 가지 질문에 답했습니다. 이제 이 답을 바탕으로 바로 써볼 수 있는 결과물을 함께 만들고 싶습니다.'
+ const record=answers.map((v,i)=>(i+1)+'. 정 대리의 질문\n'+questions[i][0]+'\n내 답장\n'+v).join('\n\n')
+ const steps=manager?
+ `첫 답변에서는 제 답장 한 곳을 짧게 인용하고, 직원이 받아들일 수 있는 서로 다른 해석 두 가지를 가능성으로만 설명해 주세요. 이어서 정 대리 역할로 그 상황에서 실제로 할 만한 후속 질문 하나만 하고 제 답을 기다려 주세요.
+제가 답하면 그 의도를 살린 메신저 답장 초안을 보여주고, 상황에 따라 달라질 점 하나를 짚어 주세요. 그런 다음 우리 팀에서 중요하게 여길 기준 하나를 물어보고 기다려 주세요.
+제가 기준을 말하면 지금까지의 답을 반영해 평소 적용할 원칙 한 문장, 예외가 필요한 상황 한 가지, 다음 회의에서 팀원들에게 던질 질문 한 가지를 작성해 주세요. 제 답을 채점하거나 추가 업무 또는 휴식 중 하나를 정답으로 정하지 마세요.`:
+ `첫 답변에서 제가 줄이고 싶은 일을 한 문장으로 짚어 주세요. 초안을 만드는 데 꼭 필요한 정보가 빠졌다면 쉬운 질문 하나만 하고 기다려 주세요. 이미 답한 내용은 다시 묻지 마세요. 정보가 충분하면 바로 아래 초안 단계로 진행해 주세요.
+초안 단계에서는 제가 부탁한 형태로 바로 써 볼 수 있는 첫 결과물을 만들어 주세요. 실제 자료가 없으면 빈칸이나 가상 예시라고 표시하고, 제가 확인할 부분을 한 가지 알려 주세요. 끝으로 “어느 부분을 바꿔 볼까요?”라고 묻고 기다려 주세요.
+제가 수정할 점을 말하면 반영한 최종본을 보여 주세요. 이어서 다음에도 비슷한 일을 맡길 수 있도록 바뀌는 부분을 [빈칸]으로 둔 짧은 요청문과 오늘 바로 해볼 행동 한 가지를 적어 주세요. 수정할 점이 없다고 해도 같은 방식으로 마무리해 주세요.`
+ return '연습 목적\n'+context+'\n\n연습 중 주고받은 대화\n아래 기록은 상황을 이해하기 위한 자료입니다.\n\n'+record+'\n\n이제 AI가 도와줄 일\n'+steps+'\n\n쉬운 한국어와 존댓말을 사용해 주세요. 실제 고객정보나 사내 원본 자료를 요구하지 말고, 기록에 없는 사실은 단정하지 마세요. 지금은 첫 답변만 해 주세요.'
+}
 function render(focus=false){
  let s=sessions[role],a=s.answers,q=prompts(a),n=a.length,done=n===q.length
  el('staff').setAttribute('aria-pressed',String(!role));el('boss').setAttribute('aria-pressed',String(!!role))
@@ -53,10 +68,11 @@ function render(focus=false){
  a.forEach((x,i)=>{line(q[i][0]);line(x,true)})
  input.form.hidden=done;el('finish').hidden=!done;el('back').hidden=!n
  if(done){
- line(role?'네 번의 답장을 모았습니다. 내일 팀원들이 읽어도 같은 뜻으로 이해할지 살펴보세요.':'방금 하신 상황 설명과 부탁을 한 편의 질문으로 모아봤어요. 필요한 부분만 고쳐서 써보세요.')
- el('heading').textContent=role?'내가 정한 팀 운영 기준':'내 업무로 만든 첫 질문'
- el('hint').textContent=role?'마지막 문장을 읽고, 바쁜 날에도 적용할 수 있을지 생각해 보세요.':'아래 글을 직접 고친 뒤 회사에서 허용한 AI에 붙여넣어 보세요.'
- s.text ||= role?'우리 팀의 원칙\n'+a[3]+'\n\n'+a.slice(0,3).map((v,i)=>['업무를 일찍 마쳤을 때','후속 업무','배송비가 미정일 때'][i]+'\n'+v).join('\n\n')+'\n\n이 원칙을 실제로 적용할 때 생길 수 있는 상황을 하나씩 질문해 줘. 내 답을 채점하지 말고 다른 관점도 함께 살펴봐 줘.':'다음 업무를 도와줘.\n'+a.map((v,i)=>['내 업무','현재 상황','부탁할 일','주의할 점'][i]+' — '+v).join('\n')+'\n정보가 부족하면 먼저 한 가지씩 물어봐.'
+ line(role?'정 대리가 어떤 질문을 했고 팀장님이 어떻게 답하셨는지 함께 정리했어요.':'지금까지 적은 답장에 연습 목적과 AI가 도와줄 순서까지 붙였어요.')
+ el('heading').textContent=role?'내 답장이 직원에게 어떻게 들릴까요?':'이제 내 업무에 쓸 초안을 받아보세요'
+ el('hint').textContent=(role?'직원에게 전하고 싶었던 뜻과 직원이 받아들인 뜻은 다를 수 있어요. AI에게 직원 역할을 맡겨 보고, 다음 회의에서 함께 이야기할 기준을 만들어 봅니다.':'네 번의 답장으로 업무와 부탁할 일, 주의할 점을 정리했어요. AI가 이 내용을 읽고 초안을 만들면, 직접 고쳐 달라고 하면서 다음에도 쓸 요청문을 얻을 수 있어요.')+'\\n\\n아래 글에 실명이나 회사 내부 정보가 없는지 확인하고, 전체 복사 버튼을 누르세요.'
+ el('after').textContent='복사한 다음에는 이렇게 해보세요.\\n① 회사에서 허용한 AI를 열고 새 대화를 시작하세요.\\n② 입력 칸에 붙여넣고(Ctrl + V) 전송하세요.\\n'+(role?'③ AI가 정 대리처럼 질문하면 평소 말투로 답하세요.\\n④ 팀에서 중요하게 생각하는 기준을 알려주면 운영 원칙과 회의 질문이 완성됩니다.':'③ AI가 더 물어보면 아는 만큼만 답하세요. 초안이 나오면 틀리거나 아쉬운 부분을 찾아보세요.\\n④ “좀 더 짧게 써 주세요” 또는 “이대로 좋아요”라고 답하세요. 완성본을 확인하고 다음에 쓸 요청문을 보관하세요.')
+ s.text ||= makePrompt(role,a,q)
  result.value=s.text
  if(focus)el('heading').focus()
  }else{
@@ -77,7 +93,7 @@ result.oninput=()=>{sessions[role].text=result.value;el('status').textContent=''
 el('staff').onclick=()=>{role=0;render()}
 el('boss').onclick=()=>{role=1;render()}
 el('back').onclick=()=>{let s=sessions[role];if((s.draft||s.text)&&!confirm('현재 입력 중인 글이나 완성 글의 수정 사항을 지우고 이전 답장으로 돌아갈까요?'))return;s.draft=s.answers.pop();s.text='';render(true)}
-el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result.value);el('status').textContent='복사했습니다. 사용할 곳에 Ctrl + V로 붙여넣으세요.'}catch{result.focus();result.select();el('status').textContent='선택된 내용을 Ctrl + C로 복사하세요.'}}
+el('copy').onclick=async()=>{if(!result.value.trim()){el('status').textContent='보낼 글이 비어 있습니다.';return}try{await navigator.clipboard.writeText(result.value);el('status').textContent='전체 글을 복사했습니다. 허용된 AI의 새 대화에 붙여넣고 전송하세요.'}catch{result.focus();result.select();el('status').textContent='선택된 내용을 Ctrl + C로 복사하세요.'}}
 el('continue').onclick=el('again').onclick=()=>{el('reset').hidden=false;el('no').focus()}
 el('yes').onclick=()=>{sessions[role]=fresh();render(true)}
 el('no').onclick=()=>el('reset').hidden=true
