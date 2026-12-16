@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>질문 연습장</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecedf5);--mute:light-dark(#5b5f6e,#a2a5b9);
+--line:light-dark(#cdd1de,#3a3f5a);--pane:light-dark(#f4f5f9,#141628);--acc:light-dark(#1d2bd8,#8d97ff);--on:light-dark(#fff,#0d0e18);
+--band:light-dark(#1d2bd8,#141b80);--hi:light-dark(#eceeff,#1b2050);--warn:light-dark(#b42318,#ff8d7d);--shade:light-dark(rgba(20,17,15,.12),rgba(0,0,0,.5));
+--c-topic:light-dark(#1d2bd8,#a3abff);--b-topic:light-dark(#e9ebff,#1a1f4d);
+--c-why:light-dark(#a24a05,#ffb672);--b-why:light-dark(#fff0dc,#3a2610);
+--c-what:light-dark(#137238,#7fe0a0);--b-what:light-dark(#e3f5e9,#123222);
+--c-shape:light-dark(#7322bd,#d3a6ff);--b-shape:light-dark(#f2e7ff,#2c1845);
+--c-data:light-dark(#0b6b63,#6fe0d4);--b-data:light-dark(#ddf4f1,#0f2e2b);
+--c-src:light-dark(#b0123a,#ff98ad);--b-src:light-dark(#ffe6ec,#3a1520);
+--c-rev:light-dark(#7a6000,#f3d36b);--b-rev:light-dark(#fcf3cc,#332a08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Pretendard,"Pretendard Variable","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif KR",serif;line-height:1.2;margin:0}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-decoration:none;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute)}
+.warn{color:var(--warn);font-weight:600}
+textarea,input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:17px;line-height:1.55}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--acc);outline:2px solid var(--acc);outline-offset:0}
+label.f{display:grid;gap:4px;font-weight:700}
+label.f small{font-weight:400;color:var(--mute);font-size:15px}
+
+.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff}
+.top .in{margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.top .brand{all:unset;cursor:pointer;font:700 17px "Noto Serif KR",serif;white-space:nowrap}
+.top .brand:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.top .sub{opacity:.85;font-size:15px;white-space:nowrap}
+.top .sp{flex:1}
+.top .prog{font-size:15px;white-space:nowrap}
+@media(max-width:480px){.top .pq{display:none}}
+.top .btn{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.top .btn:hover{border-color:#fff}
+.top .btn:focus-visible{outline-color:#fff}
+@media(max-width:640px){.top .sub{display:none}.top .in{padding:8px 14px;gap:10px}.top .prog{font-size:14px}.top .brand{font-size:15px}}
+
+.hero{background:var(--pane)}
+.hero .in{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.15}
+.hero .lead{margin-top:14px;font-size:18px;color:var(--mute)}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.kind{all:unset;box-sizing:border-box;cursor:pointer;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;gap:4px;align-content:start}
+.kind b{font-size:17px}
+.kind span{font-size:14px;color:var(--mute);line-height:1.45}
+.kind[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:var(--hi)}
+.kind:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.first{margin-top:16px;display:grid;gap:10px}
+.grow{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 40px -18px var(--shade)}
+.grow .hd{font-weight:700;margin-bottom:12px;color:var(--mute)}
+.grow .ln{opacity:0;transform:translateY(6px);animation:in .5s ease forwards}
+.grow .old{font-size:22px;font-weight:700;margin-bottom:12px;background:linear-gradient(var(--mute),var(--mute)) left 55%/0 2px no-repeat;display:inline-block;animation:strike .6s ease .9s forwards}
+.grow .l1{animation-delay:1.5s}.grow .l2{animation-delay:2.3s}.grow .l3{animation-delay:3.1s}.grow .l4{animation-delay:3.9s}
+@keyframes in{to{opacity:1;transform:none}}
+@keyframes strike{to{background-size:100% 2px;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){.grow .ln{animation:none;opacity:1;transform:none}.grow .old{animation:none;background-size:100% 2px;color:var(--mute)}}
+.path{max-width:1240px;margin:0 auto;padding:28px 20px 44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.path div{padding:14px 16px;border-top:3px solid var(--acc);background:var(--pane);border-radius:0 0 10px 10px}
+.path b{display:block;font-size:17px}
+.path span{font-size:15px;color:var(--mute)}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.kinds{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.q{display:grid;gap:6px}
+.ln{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;line-height:1.55;margin:0}
+.tg{flex:none;font-size:14px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--bg);white-space:nowrap}
+.topic{background:var(--b-topic)}.topic .tg{color:var(--c-topic)}
+.why{background:var(--b-why)}.why .tg{color:var(--c-why)}
+.what{background:var(--b-what)}.what .tg{color:var(--c-what)}
+.shape{background:var(--b-shape)}.shape .tg{color:var(--c-shape)}
+.data{background:var(--b-data)}.data .tg{color:var(--c-data)}
+.src{background:var(--b-src)}.src .tg{color:var(--c-src)}
+.rev{background:var(--b-rev)}.rev .tg{color:var(--c-rev)}
+.ln.new{animation:pulse 1.2s ease}
+@keyframes pulse{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.ln.new{animation:none}}
+@media(max-width:520px){.ln{flex-direction:column;gap:2px}}
+.empty{padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.rail{position:sticky;top:calc(var(--toph,62px) + 14px);display:grid;gap:4px;padding:3px;max-height:calc(100dvh - var(--toph,62px) - 124px);overflow-y:auto;overscroll-behavior:contain}
+.rail .h{font-size:14px;color:var(--mute);margin:0 0 4px 4px}
+.rc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid transparent}
+.rc:hover{background:var(--pane)}
+.rc.on{border-color:var(--acc);background:var(--hi)}
+.rc:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rc .no{flex:none;width:30px;height:40px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--mute)}
+.rc.done .no{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.rc .tt{font-size:15px;line-height:1.35}
+.rc .rec{display:block;font-size:14px;color:var(--acc);font-weight:700}
+.rc.note .no{border-style:dashed}
+.rc .sh{display:none}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:12px}.rail{position:static;max-height:none;display:flex;overflow-x:auto;gap:6px;padding-bottom:6px;scroll-snap-type:x proximity}.rail .h{display:none}.rc{flex:none;scroll-snap-align:start;padding:8px 10px}.rc .tt{white-space:nowrap}.rc .lg{display:none}.rc .sh{display:inline}}
+main{display:grid;gap:22px}
+
+.test{max-width:760px;margin:0 auto;padding:40px 20px 80px;display:grid;gap:20px}
+.dots{display:flex;gap:6px}
+.dots i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.test h2{font-size:clamp(26px,3.4vw,34px)}
+.opts{display:grid;gap:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;padding:16px 18px;border:1px solid var(--line);border-radius:12px;font-size:17px}
+.opt:hover{border-color:var(--acc)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--hi);font-weight:600}
+.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.res{max-width:980px;margin:0 auto;padding:40px 20px 80px;display:grid;gap:24px}
+.res h1{font-size:clamp(28px,4vw,42px)}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pk{padding:20px;border-radius:16px;background:var(--hi);display:grid;gap:8px;align-content:start}
+.pk .hb{font-size:15px;color:var(--acc);font-weight:700}
+.pk h3{font-size:24px}
+.ord{display:grid;gap:6px}
+.ord div{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px}
+.ord .no{flex:none;font-size:15px;font-weight:800;color:var(--mute);white-space:nowrap}
+.ord .r{margin-left:auto;font-size:15px;font-weight:700;color:var(--acc);white-space:nowrap}
+@media(max-width:640px){.picks{grid-template-columns:minmax(0,1fr)}}
+
+.card{display:grid;gap:22px}
+.ch .no{font-size:15px;color:var(--acc);font-weight:700}
+.ch h1{font-size:clamp(28px,3.8vw,42px);margin-top:6px}
+.tip{font-size:clamp(20px,2.3vw,24px);font-weight:700;line-height:1.45;padding:18px 20px;border-radius:14px;background:var(--hi)}
+.sec{display:grid;gap:12px;padding:22px;border:1px solid var(--line);border-radius:16px}
+.sec>h2{font-size:22px}
+.sec>.lead{color:var(--mute)}
+@media(max-width:520px){.sec{padding:16px}}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ex{padding:16px;border-radius:12px;background:var(--pane);display:grid;gap:8px;align-content:start}
+.ex.good{background:var(--bg);border:2px solid var(--acc)}
+.ex .lb{font-size:14px;font-weight:700;color:var(--mute)}
+.ex.good .lb{color:var(--acc)}
+.ex .say{font-size:18px;font-weight:600}
+.ex .nt{font-size:15px;color:var(--mute)}
+@media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;display:inline-flex;align-items:center;background:var(--bg)}
+.chip:hover{border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip:disabled{opacity:.6;cursor:default}
+.grp{display:grid;gap:6px}
+.grp>b{font-size:15px}
+.pv{display:grid;gap:8px;padding:16px;border-radius:14px;background:var(--pane)}
+.pv>.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.three{display:grid;gap:10px}
+.three label.f{margin-top:8px}
+.fill{display:flex;gap:6px}
+.fill i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.fill i.on{background:var(--acc);border-color:var(--acc)}
+.box{padding:16px;border-radius:12px;background:var(--pane);display:grid;gap:10px}
+.box.rv{background:var(--b-rev)}
+.ais{display:flex;flex-wrap:wrap;gap:8px}
+.cp{white-space:pre-wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:16px;line-height:1.6}
+.cpf{width:100%;min-height:90px;font-size:14px}
+.radios{display:grid;gap:8px}
+.rd{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.rd:has(input:checked){border-color:var(--acc);background:var(--hi)}
+.rd input[type=radio],.rd input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.rd input[type=text]{flex:1;padding:8px 10px}
+.end{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:6px}
+.got{padding:18px 20px;border-radius:14px;background:var(--acc);color:var(--on);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.got b{font-size:18px}
+.got .btn{background:var(--on);color:var(--acc);border-color:var(--on)}
+
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fl{all:unset;box-sizing:border-box;cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:4px;align-content:start;background:var(--bg)}
+.fl b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.fl span{font-size:15px;color:var(--mute)}
+.fl[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:var(--hi)}
+.fl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fl .in{font-size:14px;color:var(--ink);border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.fl.need .in{color:var(--c-what);font-weight:700}
+.fl:disabled{cursor:default}
+@media(max-width:700px){.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bars{display:grid;gap:12px}
+.bar{display:grid;gap:4px;font-size:15px}
+.bar .tr{height:22px;background:light-dark(#e6e8f0,#22263a);border-radius:6px;overflow:hidden}
+.bar .fi{height:100%;background:var(--mute);border-radius:6px}
+.bar.me .fi{background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left}
+ul.nt,ol.nt{margin:0;padding-left:1.4em;display:grid;gap:6px}
+.sbar{max-width:1240px;margin:10px auto 0;padding:0 20px}
+
+.parts{display:grid;gap:8px;align-content:start}
+.part{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 14px;border:1px solid var(--line);border-radius:10px;display:grid;gap:4px;background:var(--bg)}
+.part .st{font-size:14px;font-weight:700;color:var(--mute);min-height:1em}
+.part.keep{border-color:var(--c-what);background:var(--b-what)}.part.keep .st{color:var(--c-what)}
+.part.chg{border-color:var(--c-why);background:var(--b-why)}.part.chg .st{color:var(--c-why)}
+.part:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.part.bad{border-color:var(--c-src);background:var(--b-src)}.part.bad .st{color:var(--c-src)}
+.part.okk .st{color:var(--c-what)}
+.part:disabled{cursor:default}
+.part .why2{font-size:15px;font-weight:700;color:var(--c-src)}
+.rule{padding:14px 16px;border-radius:12px;background:var(--pane);display:grid;gap:8px;align-content:start;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+
+.nb h1{font-size:clamp(30px,4vw,44px)}
+.nb .sec h2{font-size:20px}
+.kv{display:grid;gap:6px}
+.kv .k{font-size:14px;font-weight:700;color:var(--mute)}
+.list{display:grid;gap:10px}
+.item{padding:14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}
+.adv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.adv div{padding:14px;border-radius:12px;background:var(--pane);font-size:15px;color:var(--mute)}
+.adv b{display:block;font-size:16px;color:var(--ink)}
+@media(max-width:760px){.adv{grid-template-columns:minmax(0,1fr)}}
+.confirm{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;border-radius:10px;background:var(--b-src)}
+/* 업무 PC 틀 */
+.top .clock{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top .mt{display:none}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e4002b;color:#fff;font-size:13px;font-weight:700}
+.desk{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+.dm{min-height:calc(100dvh - var(--toph,62px));padding-bottom:110px}
+.mess{position:sticky;top:var(--toph,62px);height:calc(100dvh - var(--toph,62px));display:flex;flex-direction:column;background:var(--pane);border-left:1px solid var(--line)}
+.mess .mh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-weight:700}
+.mess .mh .x{display:none}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.ppl{list-style:none;margin:0;padding:0 8px}
+.ppl button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:10px;cursor:pointer;min-height:56px}
+.ppl button.on{background:var(--bg)}
+.ppl button:focus-visible{outline:3px solid var(--acc)}
+.ppl .nm{font-weight:600;font-size:15px}
+.ppl .lt{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ppl .badge{margin-left:auto}
+.chat{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.bub{max-width:88%;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:15px;line-height:1.55;white-space:pre-wrap}
+.bub.me{align-self:flex-end;background:var(--acc);color:var(--on);border-color:var(--acc)}
+.bub.pin{align-self:flex-end;background:var(--b-rev);color:var(--c-rev);border-color:transparent}
+.bub.old{background:transparent;color:var(--mute)}
+.chat .tm{align-self:center;font-size:13px;color:var(--mute)}
+.talk{padding:10px 12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.talk .btn{width:100%;white-space:normal;text-align:left;justify-content:flex-start}
+.jung{position:fixed;left:max(2vw,12px);bottom:14px;z-index:20;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.jung>*{pointer-events:auto}
+.jung .me{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:700}
+.jung .me .av{width:56px;height:56px;font-size:18px;box-shadow:0 4px 10px var(--shade);border:3px solid var(--bg)}
+.jung .me:focus-visible .av{outline:3px solid var(--acc)}
+.jsay{max-width:min(440px,calc(100vw - 110px));background:var(--bg);border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:12px 14px;box-shadow:0 8px 20px var(--shade);display:grid;gap:10px;margin-bottom:22px;font-size:16px}
+.jsay .sq{background:var(--hi);border-radius:10px;padding:10px 12px;font-weight:600;white-space:pre-wrap;max-height:30vh;overflow:auto}
+.jsay .x{justify-self:end}
+.mon{position:relative;justify-self:center;width:min(100%,540px)}
+.scr{background:var(--bg);border:14px solid #11131f;border-radius:16px;box-shadow:0 18px 0 -6px rgba(0,0,0,.18);overflow:hidden}
+.scr .bar{background:var(--pane);padding:6px 12px;font-size:13px;display:flex;justify-content:space-between;color:var(--mute)}
+.scr .grow{border:0;border-radius:0;box-shadow:none}
+.stand{width:22%;height:26px;margin:0 auto;background:#11131f;clip-path:polygon(25% 0,75% 0,100% 100%,0 100%)}
+.sticky{position:absolute;right:-10px;top:-18px;z-index:1;transform:rotate(5deg);background:#ffe27a;color:#3b2f00;font:26px/1.05 "Nanum Pen Script",cursive;padding:14px 16px 18px;width:132px;box-shadow:0 6px 10px var(--shade)}
+h1,h2,.tip{word-break:keep-all}
+@media(min-width:1101px){.dm>.res{padding-left:max(20px,calc(130px - max(0px,(100% - 980px)/2)))}.dm>.test{padding-left:max(20px,calc(130px - max(0px,(100% - 760px)/2)))}}
+@media(max-width:1100px){
+ .jung{left:0;right:320px;bottom:0;padding:8px 16px;background:var(--pane);border-top:1px solid var(--line);align-items:center}
+ .jung .me{flex-direction:row;gap:10px;font-size:15px}
+ .jung .me .av{width:44px;height:44px;font-size:16px;box-shadow:none;border-width:2px}
+ .jsay{position:absolute;left:12px;bottom:calc(100% + 8px);margin:0;max-width:min(440px,calc(100vw - 24px))}
+}
+@media(max-width:820px){
+ .jung{right:0}
+ .desk{grid-template-columns:minmax(0,1fr)}
+ .mess{position:fixed;inset:0 0 0 auto;height:100dvh;width:min(380px,100vw);z-index:40;transform:translateX(105%);transition:transform .25s ease;box-shadow:-10px 0 30px var(--shade)}
+ .mess.open{transform:none}
+ .mess .mh .x{display:inline-flex}
+ .top .mt{display:inline-flex}
+ .sticky{right:0;width:118px;font-size:23px}
+}
+@media(max-width:640px){.top .clock{display:none}}
+@media(max-width:480px){.top .prog{display:none}}
+@media(prefers-reduced-motion:reduce){.mess{transition:none}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<div id="sbar"></div>
+<div id="app"></div>
+<div class="jung" id="jung"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='oneul-prompt-v1';
+const AIS=[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/new'],['Gemini','https://gemini.google.com/app']];
+function josa(w,a,b){const s=String(w).trim();const c=s.charCodeAt(s.length-1);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28?a:b;return a+'('+b+')'}
+const numJ=n=>['','을','를','을','를','를','을','을'][n]||'을';
+
+const KINDS=[
+ {k:'cur',t:'요즘 궁금한 것',e:'연말정산 뭐부터 챙기지, 부모님 칠순 식당 고르기',ph:'예: 연말정산에서 뭘 챙겨야 하는지 궁금해'},
+ {k:'rep',t:'매번 반복하기 귀찮은 일',e:'주간 보고 정리, 회의록 쓰기, 같은 안내 메일',ph:'예: 매주 주간 보고 정리하는 게 귀찮아'},
+ {k:'bad',t:'AI 답이 아쉬웠던 일',e:'보고서 써 달랬더니 뻔한 말만 나왔다',ph:'예: 보고서를 써 달랬더니 뻔한 말만 나왔어'}];
+
+const HAB={t1:['어디서부터 물을지 막막한 편',1],t2:['짧게 묻는 편',2],t3:['원하는 답의 모양을 말하지 않는 편',3],t4:['자료를 통째로 주는 편',4],t5:['첫 답에서 멈추는 편',5],t6:['답을 그대로 믿는 편',6],t7:['한 대화를 오래 끄는 편',7]};
+const QS=[
+ {q:'AI 창을 열면 보통 어떻게 시작하세요?',o:[['뭘 물어야 할지 몰라서 그냥 닫은 적이 있어요',{t1:2}],['"보고서 써 줘"처럼 한 줄로 물어요',{t2:2}],['검색창처럼 단어만 넣어요 (예: 연말정산)',{t2:2}],['사정을 길게 설명하는 편이에요',{}],['아직 써 본 적이 없어요',{}]]},
+ {q:'파일·링크·사진이 있을 때는요?',o:[['있는 대로 다 올리고 "정리해 줘"라고 해요',{t4:2}],['링크만 주고 "내용 가져와 줘"라고 해요',{t4:2}],['필요한 부분만 골라서 줘요',{}],['자료를 줘 본 적이 없어요',{}]]},
+ {q:'답이 마음에 안 들면요?',o:[['그냥 닫아요. 역시 AI는 별로다 싶어요',{t5:2}],['같은 질문을 다시 보내요',{t5:2}],['어디가 아쉬운지 말하고 고쳐 달라고 해요',{}],['아직 그런 적이 없어요',{}]]},
+ {q:'받은 답은 어떻게 쓰세요?',o:[['거의 그대로 복사해서 써요',{t6:2}],['숫자나 날짜는 따로 확인해요',{}],['어디서 나온 내용인지 물어봐요',{}],['아직 써 본 적이 없어요',{}]]},
+ {q:'원하는 답의 모양(표, 3줄 요약, 메일 말투)을 말하나요?',o:[['거의 말하지 않아요',{t3:2}],['가끔 말해요',{t3:1}],['늘 말해요',{}],['그런 걸 말해도 되는지 몰랐어요',{t3:2}],['아직 써 본 적이 없어요',{}]]},
+ {q:'대화창 하나를 얼마나 오래 쓰세요?',o:[['한 창에서 며칠씩 이것저것 계속 물어요',{t7:2}],['"한도에 걸렸다", "토큰이 부족하다"는 말을 본 적 있어요',{}],['주제가 바뀌면 새 창을 열어요',{}],['잘 모르겠어요',{}]]}];
+
+const CARDS=[
+ {n:1,t:'질문하는 법도 AI에게 물어보세요',tip:'뭘 물어야 할지 모르겠으면, AI가 나한테 묻게 하세요.',
+  why:'AI는 내 사정을 몰라요. 내가 처음부터 다 설명하려면 막히지만, AI가 하나씩 물어보면 대답만 하면 돼요. 그리고 AI가 물어본 것들이 곧 좋은 질문에 들어갈 재료예요.',
+  bad:'회의 줄이는 방법 알려 줘',badN:'누구의 어떤 회의인지 몰라서, 어느 회사에나 맞는 뻔한 답을 받기 쉬워요.',
+  good:'우리 팀 회의 시간을 줄이고 싶은데, 뭐부터 물어봐야 할지 모르겠어. 좋은 답을 주려면 뭘 알아야 하는지 한 번에 하나씩 물어봐 줘.',goodN:'AI가 "회의는 일주일에 몇 번인가요?"처럼 물어 오고, 대답하다 보면 내 상황에 맞는 답에 가까워져요.',
+  ai:false,keep:['막히면 "하나씩 물어봐 줘"라고 하기','AI가 물어본 걸 다음엔 미리 적어 주기','모르는 건 모른다고 말하기']},
+ {n:2,t:'궁금한 주제 → 왜 → 어떤 거',tip:'무엇이 궁금한지, 왜 필요한지, 어떤 걸 받고 싶은지. 이 세 가지만 넣으세요.',
+  why:'AI 답이 뻔하게 느껴질 때는 "왜"가 빠진 경우가 많아요. 왜 필요한지, 지금 상황이 어떤지 알려 주면 AI가 내 사정에 맞춰 답하기 쉬워져요.',
+  bad:'연말정산 알려 줘',badN:'제도 설명을 길게 받기 쉽고, 내가 지금 뭘 챙겨야 하는지는 다시 물어야 해요.',
+  goodL:[['topic','연말정산을 어떻게 준비하는지 궁금해.'],['why','올해 처음으로 회사에서 연말정산을 하는데, 뭘 먼저 챙겨야 할지 모르겠어.'],['what','내가 준비할 것과 회사에 확인할 것을 나눠서 체크리스트로 만들어 줘.']],goodN:'처음 하는 사람도 하나씩 확인하며 준비할 수 있는 목록을 받기 쉬워요.',
+  ai:true,keep:['"왜"를 한 줄 꼭 넣기','지금 상황부터 말하기','누가 볼 건지 말하기','받고 싶은 걸 끝에 쓰기']},
+ {n:3,t:'어떤 답을 받고 싶으세요?',tip:'답의 모양을 정해 주세요. 누가 볼지, 얼마나, 어떤 형식으로, 어떤 말투로.',
+  why:'모양을 말하지 않으면 AI는 길고 무난한 글을 줄 때가 많아요. 받은 뒤에 줄이고 고치는 시간이 더 들 수 있어요.',
+  bad:'회의록 정리해 줘',badN:'회의 내용을 길게 다시 써 줄 수 있어서, 보고하려면 또 손봐야 할 수 있어요.',
+  good:'팀장님께 보고할 거야. 3줄 요약이랑, 할 일 표(담당자, 기한)로 정리해 줘. 보고서 말투로.',goodN:'보고에 쓰기 전 손볼 일이 줄어요. 숫자와 이름은 한 번 확인하고요.',
+  ai:true,keep:['누가 볼 건지 말하기','분량 정해 주기','표·목록 같은 형식 말하기','말투 정해 주기']},
+ {n:4,t:'자료를 다 읽힐 필요가 있을까요?',tip:'자료는 통째로 말고, 필요한 것만 골라서. 무엇을 뽑을지 먼저 말하세요.',
+  why:'AI는 글이나 사진을 작은 조각으로 나눠서 처리해요. 이 조각을 토큰이라고 해요. 자료를 많이 주면 처리할 양이 늘어 한도에 빨리 닿을 수 있고, 필요한 걸 놓치거나 다른 자료와 섞일 수도 있어요.',
+  bad:'(파일 9개를 올리고) 여기 있는 내용 다 가져와 줘',badN:'무엇이 필요한지 몰라서 이것저것 섞인 긴 답을 받기 쉬워요.',
+  good:'교육 신청 여부를 정하려고 해. 첨부한 안내문에서 신청 마감일과 교육비만 찾아서 표로 정리해 줘. 찾은 쪽수도 같이 적고, 안내문에 없는 건 "확인 안 됨"이라고 적어 줘.',goodN:'필요한 두 가지만, 찾은 쪽수와 함께 받을 수 있어요.',
+  ai:true,keep:['필요한 파일·쪽만 골라 주기','뽑을 항목 먼저 말하기','없는 건 "확인 안 됨"으로 적게 하기','링크 대신 필요한 부분을 복사해 붙이기']},
+ {n:5,t:'마음에 안 들면 어디가 아쉬운지 말하세요',tip:'같은 질문을 다시 보내지 말고, 남길 것과 바꿀 것을 말하세요.',
+  why:'"다시 해 줘"만 하면 AI는 어디가 문제였는지 몰라서, 좋았던 부분까지 바꿔 버릴 수 있어요. 좋은 건 그대로 두라고 말하면 고칠 곳 위주로 고쳐 줘요.',
+  bad:'별로야. 다시 해 줘.',badN:'전부 새로 써 와서, 괜찮던 부분까지 사라질 수 있어요.',
+  good:'두 번째 문단은 좋아, 그대로 둬. 첫 문단은 너무 길어서 2줄로 줄이고, 마지막에 일정을 표로 붙여 줘.',goodN:'좋은 부분은 살리고, 아쉬운 곳 위주로 고쳐져요.',
+  ai:false,keep:['좋은 부분은 "그대로 둬"라고 하기','아쉬운 곳을 콕 집어 말하기','어떻게 바꿀지까지 말하기']},
+ {n:6,t:'이 답은 어디서 나온 걸까요?',tip:'숫자·날짜·규정은 근거를 물어보고, 원문과 한 번 맞춰 보세요.',
+  why:'AI는 모르는 것도 그럴듯하게 채워 말할 때가 있고, 중요한 단서를 빼먹기도 해요. 근거를 같이 달라고 하고, 모르면 모른다고 하라고 하면 틀린 걸 잡기 쉬워져요.',
+  bad:'출장비 규정 요약해 줘 → (답을 그대로 보고서에 붙임)',badN:'틀린 숫자가 있어도 알아챌 방법이 없어요.',
+  good:'출장비 규정 요약해 줘. 숫자는 규정 문장 그대로 옮기고, 어느 조항에서 나왔는지 같이 적어 줘. 규정에 없는 건 "규정에 없음"이라고 해 줘.',goodN:'조항 번호가 붙어 있어서 원문과 바로 맞춰 볼 수 있어요.',
+  ai:true,keep:['근거 같이 달라고 하기','숫자·날짜는 원문과 맞춰 보기','모르면 모른다고 하게 하기']},
+ {n:7,t:'대화가 길어졌다면 정리하세요',tip:'대화가 길어지면 지금까지를 정리해 달라고 해서, 정리본을 들고 새 대화에서 이어 가세요.',
+  why:'대화가 길어지면 AI가 앞에서 말한 조건이나 숫자를 놓칠 수 있고, 한도에도 빨리 닿을 수 있어요. 중요한 조건과 숫자가 정리본에 남았는지 확인하고, 새 대화로 옮겨 이어 가 보세요.',
+  bad:'(며칠째 같은 창에서) 아까 그거 있잖아, 그걸로 다시 해 줘.',badN:'"아까 그거"가 무엇인지 AI가 헷갈리기 쉬워요.',
+  good:'지금까지 정한 것, 아직 못 정한 것, 다음에 할 일을 5줄로 정리해 줘. 새 대화에 붙여 넣고 이어 갈 거야.',goodN:'정리본 하나로 새 대화에서 이어 갈 수 있어요. 빠진 조건이 없는지 한 번 확인하고요.',
+  ai:false,keep:['길어지면 정리해 달라고 하기','정리본 들고 새 대화 열기','정한 것·못 정한 것 나눠 적기']}];
+const TAG={topic:'궁금한 주제',why:'왜',rev:'더한 것',data:'자료',what:'어떤 거',shape:'답 모양',src:'확인'};
+
+const SHAPE=[['who','누가 볼지',[['나만','나 혼자 볼 거야'],['팀장님','팀장님께 보고할 거야'],['거래처','거래처에 보낼 거야'],['팀 전체','팀 전체에 공유할 거야']]],
+ ['len','얼마나',[['3줄','3줄로'],['한 쪽','한 쪽 안으로'],['자세히','자세히']]],
+ ['fmt','형식',[['표','표로'],['목록','목록으로'],['메일','바로 보낼 수 있는 메일로'],['단계별','단계별로']]],
+ ['tone','말투',[['보고서','보고서 말투로'],['부드럽게','부드러운 말투로'],['쉽게','쉬운 말로']]]];
+const WHYC=['지금 상황은 ','누가 볼 거냐면 ','언제까지 필요하냐면 ','이미 해 본 건 '];
+const WHATC=['…로 정리해 줘','예시를 하나 보여 줘','내가 고를 수 있게 2~3가지로 알려 줘','따라 할 수 있게 단계별로 알려 줘'];
+
+const FILES=[
+ {k:'f1',n:'교육 안내문.pdf',s:'12쪽',p:12,i:0,need:1,in:'2쪽에 신청 마감(12월 20일)과 교육비(35만 원)'},
+ {k:'f2',n:'교육비 지원 규정.pdf',s:'40쪽',p:40,i:0,in:'회사 지원 한도만 있고 이 교육 비용은 없음'},
+ {k:'f3',n:'신청서 양식.hwp',s:'2쪽',p:2,i:0,in:'빈 양식'},
+ {k:'f4',n:'강사 사진.jpg',s:'사진 1장',p:0,i:1,in:'강사 얼굴'},
+ {k:'f5',n:'교육장 약도.png',s:'사진 1장',p:0,i:1,in:'가는 길'},
+ {k:'f6',n:'작년 수강 후기',s:'링크',p:0,i:0,l:1,in:'열어 봐야 앎. AI가 못 열 수도 있음'},
+ {k:'f7',n:'교육기관 홈페이지',s:'링크',p:0,i:0,l:1,in:'작년 가격(30만 원)이 아직 걸려 있음'},
+ {k:'f8',n:'메신저 대화 캡처',s:'사진 5장',p:0,i:5,in:'"이거 신청해 볼까?" 잡담'},
+ {k:'f9',n:'지난 회의 메모 사진',s:'사진 1장',p:0,i:1,in:'교육과 관계없는 회의 내용'}];
+const WANT=['신청 마감일','교육비','교육 장소','강사 경력','작년 후기'];
+function wantMsg(w){const need=['신청 마감일','교육비'],miss=need.filter(x=>!w.includes(x)),ext=w.filter(x=>!need.includes(x));if(!w.length)return '아무것도 고르지 않으면 AI가 무엇을 뽑을지 짐작해야 해요. 신청 마감일과 교육비, 두 가지면 돼요.';let t=miss.length?`${miss.join('·')}${josa(miss[miss.length-1],'이','가')} 빠졌어요. 신청할지 정하려면 꼭 필요해요.`:'꼭 필요한 두 가지를 골랐어요.';if(ext.length)t+=` ${ext.join('·')}${josa(ext[ext.length-1],'은','는')} 이번 결정엔 없어도 돼요. 뽑을 게 많을수록 답도 길어져요.`;return t}
+
+const C5=[{k:'a',l:'첫인사',t:'안녕하십니까. 연말을 맞아 한 해 동안 애써 주신 모든 분께 깊은 감사의 말씀을 드리며, 다가오는 새해에도 변함없는 관심과 성원을 부탁드립니다.'},
+ {k:'b',l:'일시·장소',t:'올해 송년회는 12월 27일(금) 저녁 6시 30분, 본사 3층 대회의실에서 엽니다.'},
+ {k:'c',l:'회신 기한',t:'참석 여부는 12월 20일까지 회신 부탁드립니다.'},
+ {k:'d',l:'마무리 인사',t:'즐거운 시간이 되도록 다양한 프로그램을 준비하였으니 많은 참석 부탁드리며, 건강하고 행복한 연말 보내시기 바랍니다.'}];
+const HOW=[['줄이기','한 줄로 줄여 줘'],['빼기','빼 줘'],['쉽게','쉬운 말로 바꿔 줘'],['구체적으로','무엇을 하는지 구체적으로 써 줘']];
+
+const RULE=['제5조(일비) 국내 출장 일비는 1일 2만 5천 원으로 한다.','제6조(숙박비) 숙박비는 1박 7만 원 이내에서 실제 쓴 금액을 지급한다.','제7조(식비) 식비는 1일 3만 원으로 한다. 다만, 숙박하지 않는 당일 출장은 2만 원으로 한다.','제9조(신청) 출장비는 출장을 마친 날부터 7일 이내에 신청한다.'];
+const ANS=[{t:'일비는 하루 2만 5천 원이에요.',ok:1,w:'제5조와 같아요.'},{t:'숙박비는 1박에 7만 원까지, 실제 쓴 만큼 받아요.',ok:1,w:'제6조와 같아요.'},{t:'식비는 하루 3만 원이에요.',ok:0,w:'당일 출장은 2만 원이라는 말이 빠졌어요 (제7조 다만).'},{t:'출장비는 출장이 끝나고 14일 안에 신청하면 돼요.',ok:0,w:'원문은 7일이에요 (제9조).'}];
+const SRC=['근거가 된 문장도 같이 적어 줘.','숫자와 날짜는 원문 그대로 옮겨 줘.','확실하지 않은 건 "확실하지 않음"이라고 해 줘.','자료에 없는 건 지어내지 말고 "없음"이라고 해 줘.'];
+
+const C7=['정한 것','아직 못 정한 것','다음에 할 일','중요한 숫자·날짜','내가 말한 조건'];
+const C7L=['5줄로','10줄 안으로','항목마다 한 줄씩'];
+const C7B='아래는 지난 대화를 정리한 거야. 이걸 바탕으로 이어서 도와줘.\n\n— 여기에 정리본 붙이기 —';
+const CHK=['궁금한 주제가 들어 있나요?','왜 필요한지(지금 상황) 말했나요?','어떤 걸 받고 싶은지 말했나요?','답의 모양(분량·형식·말투)을 말했나요?','자료는 필요한 것만 골라 줬나요?','근거나 "모르면 모른다고"를 부탁했나요?'];
+const ADV=[['어제 하던 일 이어 가기','작업기록'],['왜 그렇게 정했는지 남기기','결정기록'],['매번 같은 설명 줄이기','.md 파일, AGENTS.md'],['토큰 덜 쓰기','인수인계문'],['여러 AI에게 일 나누기','오케스트레이션'],['AI에게 일 맡기기','서브에이전트']];
+
+function fresh(){return{v:1,view:'start',card:1,kind:'',first:'',skipped:false,tested:false,hq:0,ans:[],top:[],order:[1,2,3,4,5,6,7],done:{},step:{},
+ q:{topic:'',why:'',what:'',rev:[]},shape:{who:'',len:'',fmt:'',tone:'',own:''},data:{src:'',part:'',pick:'',none:false},srcC:[],
+ c1:{topic:'',asked:''},cmp:'',c4:{sel:[],want:[],shown:false},c5:{m:{},how:{},good:'',bad:'',fix:''},c6:{mk:[],shown:false},c7:{ch:[],len:'5줄로'},
+ aiv:{},aivAt:{},picks:{},own:{},eff:{},last:null,rq:[],rvdr:{},got:0,who:'jung',mopen:false,jlog:[],jread:0,say:false,prev:'',orig:'',rvd:'',edit:false,qname:'',extra:[],nf:{mode:'fill',topic:'',why:'',what:'',free:'',chk:[],name:''}}}
+let S=fresh(),storeOK=true,confirmReset=false,delAsk=-1,flash='';
+function sbarUpd(){const b=document.getElementById('sbar');if(!b)return;const h=storeOK?'':'<p class="warn sbar" role="alert">이 화면에서는 쓴 내용이 저장되지 않아요. 수첩의 "수첩 모두 복사"로 옮겨 두세요.</p>';if(b.innerHTML!==h)b.innerHTML=h}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false}sbarUpd()}
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function merge(a,b){if(!isObj(b))return a;for(const k in b){const x=a[k],y=b[k];if(y===undefined)continue;if(isObj(x)){if(isObj(y)){if(Object.keys(x).length)merge(x,y);else a[k]=y}}else if(Array.isArray(x)){if(Array.isArray(y))a[k]=y}else if(x===null||x===undefined||typeof x===typeof y)a[k]=y}return a}
+function load(data){let s=data&&data.S;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){storeOK=false}}if(s&&s.v===1)S=merge(fresh(),s);delete S.m2;S.mopen=false;S.say=false}
+const doneOK=n=>n===4?S.c4.want.length>0&&S.c4.sel.length>0:!!ready(n)&&(n!==2||cmpOK());
+function recheck(){for(const k in S.done)if(!doneOK(+k))delete S.done[k]}
+
+/* 질문 만들기 */
+function g(k){const grp=SHAPE.find(x=>x[0]===k)[2].find(x=>x[0]===S.shape[k]);return grp?grp[1]:''}
+function shapeDup(k){const v=S.shape[k],w=S.q.what;return !!v&&(k==='fmt'?new RegExp('(?<![가-힣])'+v+'(로|으로|를|을|\\s*형식|\\s*형태)').test(w):k==='len'&&new RegExp('(?<![0-9가-힣])'+v.replace(/ /g,'\\s*')).test(w))}
+function shapeLine(){const a=[];if(S.shape.who)a.push(g('who')+'.');const p=['len','fmt','tone'].filter(k=>!shapeDup(k)).map(g).filter(Boolean);if(p.length)a.push('답은 '+p.join(', ')+' 정리해 줘.');const o=S.shape.own.trim();if(o)a.push(/[.!?요]$/.test(o)?o:o+'.');return a.join(' ')}
+function dataLine(){const d=S.data;const src=d.src.trim(),part=d.part.trim(),pick=d.pick.trim();if(d.none||!src)return '';
+ let t;if(part&&pick)t=`첨부한 ${src} 중 ${part}만 보고, ${pick}${josa(pick,'을','를')} 찾아 줘.`;else if(pick)t=`첨부한 ${src}에서 ${pick}만 찾아 줘.`;else if(part)t=`첨부한 ${src} 중 ${part}만 봐 줘.`;else t=`첨부한 ${src}에서 필요한 부분만 봐 줘.`;
+ return t+' 자료에 없는 건 "확인 안 됨"이라고 적어 줘.'}
+function lines(){const q=S.q,L=[];if(q.topic.trim())L.push(['topic',q.topic.trim()]);if(q.why.trim())L.push(['why',q.why.trim()]);q.rev.forEach(r=>r.trim()&&L.push(['rev',r.trim()]));
+ const d=dataLine();if(d)L.push(['data',d]);if(q.what.trim())L.push(['what',q.what.trim()]);const s=shapeLine();if(s)L.push(['shape',s]);if(S.srcC.length)L.push(['src',SRC.filter(x=>S.srcC.includes(x)).join(' ')]);return L}
+const qText=()=>lines().map(l=>l[1]).join('\n');
+const lnHTML=(L,newK)=>L.map(([k,t],i)=>`<p class="ln ${k}${k===newK&&(k!=='rev'||i===L.map(x=>x[0]).lastIndexOf('rev'))?' new':''}"><span class="tg">${TAG[k]}</span><span>${esc(t)}</span></p>`).join('');
+function preview(newK=flash,title){const L=lines();return `<div class="pv" id="pv" aria-live="polite"><div class="hd"><span>${title||'내 질문'}</span><button class="btn sm" data-act="copy" data-k="q">복사</button></div>${L.length?`<div class="q">${lnHTML(L,newK)}</div>`:`<p class="empty">아직 비어 있어요. ${S.view==='card'&&S.card===2?'위 칸을':'카드 2에서 세 칸을'} 채우면 여기서 질문이 자라요.</p>`}</div>`}
+function c1Text(){const t=S.c1.topic.trim();return t?`나는 '${t}'에 대해 AI한테 물어보고 싶은데, 뭘 물어야 할지 잘 모르겠어. 좋은 답을 주려면 뭘 알아야 하는지, 한 번에 하나씩 물어봐 줘.`:'요즘 내가 AI한테 물어보거나 맡겨 볼 만한 일을 같이 찾고 싶어. 내 일과 관심사를 한 번에 하나씩 물어봐 줘.'}
+const CRIT='아래는 내가 쓴 질문이야. 아직 답은 하지 마.\n1. 내가 원하는 걸 네가 이해한 대로 한 줄로 말해 줘.\n2. 더 정확한 답을 위해 필요한 걸 하나씩 물어봐 줘.\n3. 내가 대답하면 고친 질문을 보여 주고, 무엇을 왜 바꿨는지 짧게 알려 줘.\n\n[내 질문]\n';
+const critText=()=>CRIT+(qText()||'(여기에 내 질문)');
+function c5Text(){const m=S.c5.m,keep=C5.filter(p=>m[p.k]==='keep').map(p=>p.l),chg=C5.filter(p=>m[p.k]==='chg'),a=[];
+ if(keep.length)a.push(keep.join(', ')+josa(keep[keep.length-1],'은','는')+' 그대로 둬.');
+ chg.forEach(p=>{const h=HOW.find(x=>x[0]===S.c5.how[p.k]);a.push(p.l+josa(p.l,'은','는')+' '+(h?h[1]:'고쳐 줘')+'.')});return a.join(' ')}
+function c5Mine(){const gd=S.c5.good.trim(),b=S.c5.bad.trim(),f=S.c5.fix.trim().replace(/[.\s]+$/,'');if(!b||!f)return '';return (gd?gd+josa(gd,'은','는')+' 그대로 두고, ':'')+b+josa(b,'은','는')+' '+f+'.'}
+const C5H='아쉬운 부분과 바꿀 방법을 채우면 여기서 문장이 돼요.';
+function c7Text(){const c=C7.filter(x=>S.c7.ch.includes(x)),L=S.c7.len,e=' 새 대화에 붙여 넣고 이어 갈 거야.';if(c.length>1)return `지금까지 이야기한 걸 정리해 줘. ${c.join(', ')}${josa(c[c.length-1],'을','를')} 나눠서 ${L} 적어 줘.`+e;if(c.length)return `지금까지 이야기한 것 중 ${c[0]}${josa(c[0],'을','를')} ${L} 정리해 줘.`+e;return `지금까지 이야기한 걸 ${L} 정리해 줘.`+e}
+function nfText(){const n=S.nf;if(n.mode==='free')return n.free.trim();return [n.topic,n.why,n.what].map(x=>x.trim()).filter(Boolean).join('\n')}
+function rvCur(n){const A=[...(S.rq||[])].reverse().concat([S.last]);if(A.some(x=>x&&x.at===n))return null;return A.find(x=>x&&!x.done&&!x.off&&x.skip!==n&&x.card!==n)||null}
+function reviewHelp(){const R=rvCur(S.card);return `내 질문에 '${R?R.t:''}' 요령을 적용해 보고 싶어. 뭘 더 쓰면 좋을지 하나만 물어봐 줘.\n\n[내 질문]\n${qText()}`}
+const aiList=()=>Object.keys(S.aiv).filter(n=>S.aiv[n]&&S.aiv[n].trim()).sort((a,b)=>(S.aivAt[b]||0)-(S.aivAt[a]||0));
+function lastAI(){const k=aiList()[0];return k?S.aiv[k].trim():''}
+function noteText(){const a=['[내 프롬프트 수첩]'];if(S.top.length&&S.tested)a.push('\n■ 습관 찾기에서 추천받은 요령\n'+S.top.map(n=>`- 카드 ${n} ${CARDS[n-1].t}`).join('\n'));if(S.orig||S.first)a.push(`\n■ 처음 한 줄\n${S.orig||S.first}`);const q=qText();if(q)a.push(`\n■ ${S.qname.trim()||'내가 만든 질문'}\n${q}`);if(S.cmp)a.push(`(처음 질문과 비교: ${S.cmp})`);aiList().forEach(n=>a.push(`\n■ AI가 다듬은 질문 · 카드 ${n}\n${S.aiv[n].trim()}`));
+ a.push(`\n■ 뭘 물을지 막막할 때\n${c1Text()}`);const f=c5Mine()||c5Text();if(S.done[5]&&f)a.push(`\n■ 답이 아쉬울 때\n${f}`);if(S.done[7])a.push(`\n■ 대화가 길어졌을 때\n${c7Text()}\n\n(새 대화 첫 말)\n${C7B}`);
+ const pk=S.order.filter(n=>S.picks[n]);if(pk.length)a.push('\n■ 다음에도 쓸 요령\n'+pk.map(n=>`- ${S.picks[n]}${S.eff[n]?' (써 보니 효과 있었음)':''}`).join('\n'));S.extra.forEach(x=>a.push(`\n■ ${x.name||'새 질문'}\n${x.text}`));return a.join('\n')}
+const COPY={q:qText,c1:c1Text,crit:critText,c5:c5Text,c5m:c5Mine,c7:c7Text,c7b:()=>C7B,first:()=>S.orig||S.first||S.q.topic,nf:nfText,rv:reviewHelp,note:noteText,aiv:lastAI,nfcrit:()=>CRIT+nfText()};
+
+/* 화면 */
+const doneN=()=>Object.keys(S.done).length;
+const qCount=()=>(S.q.topic.trim()?1:0)+S.extra.length;
+const nextCard=()=>S.order.find(n=>!S.done[n]);
+const aiLinks=()=>`<div class="ais">${AIS.map(([n,u])=>`<a class="btn sm" href="${u}" target="_blank" rel="noopener">${n} 열기</a>`).join('')}</div>`;
+const cbtn=(k,o)=>`<button class="btn sm${o&&o.pri?' pri':''}" data-act="copy" data-k="${k}">${o&&o.t||'복사'}</button>`;
+const narrow=matchMedia('(max-width:820px)');
+function setPick(n,v){if(S.picks[n]===v)return;S.picks[n]=v;S.eff[n]=false;[S.last,...(S.rq||[])].forEach(x=>{if(x&&x.card===+n&&!x.done){x.t=v;x.off=false}})}
+function clearPick(n){delete S.picks[n];S.eff[n]=false;[S.last,...(S.rq||[])].forEach(x=>{if(x&&x.card===+n&&!x.done)x.off=true})}
+function dropRes(){const i=S.jlog.findIndex(x=>x.k==='result');if(i>=0){S.jlog.splice(i,1);if(S.jread>i)S.jread--}}
+function finUpd(){const b=document.querySelector('[data-act=finish]');if(!b||S.view!=='card')return;const ok=canFin(S.card);b.disabled=!ok;const m=$('#fmsg');if(m){m.hidden=ok;m.textContent=finMsg(S.card)}}
+function clk(){const d=new Date(),h=d.getHours();return `${'일월화수목금토'[d.getDay()]} ${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`}
+const JM={test:'습관 찾기는 정답이 없어요. 평소 하던 대로 고르면 돼요.',
+ c1:'모르는 건 "잘 모르겠어"라고 답해도 돼요. 그러면 AI가 보기를 주거나 다르게 물어 줄 때가 많아요.',
+ c2:'"왜"는 길 필요 없어요. 누가 볼 건지, 지금 얼마나 걸리는지 한 줄이면 돼요.',
+ c3:'같은 내용도 팀장님용이랑 거래처용은 말투가 달라요. 받는 사람만 바꿔서 한 번 더 받아 봐요.',
+ c4:'회사 자료는 올리기 전에, 밖에 내보내도 되는 자료인지 먼저 확인해요.',
+ c5:'고칠 게 여러 개면 한 번에 하나씩 말해도 돼요. 어디가 바뀌었는지 보기 쉬워요.',
+ c6:'근거로 든 조항이 진짜 있는지도 봐요. 조항 번호까지 그럴듯하게 지어낼 때가 있어요.',
+ c7:'새 창에서 첫 답이 엉뚱하면, 정리본에 빠진 게 있다는 뜻일 때가 많아요.',
+ all:'일곱 장 다 봤네요. 수첩 복사해서 메모장에 붙여 두면 회사에서도 꺼내 쓰기 편해요.'};
+function top(){
+ const show=S.view!=='start'&&S.view!=='test';
+ const dk=S.view!=='start',un=S.jlog.length-S.jread;
+ $('#top').innerHTML=`<div class="in"><button class="brand" data-act="home">질문 연습장</button><span class="sub">기초 · AI한테 묻는 법</span><span class="sp"></span>${dk?`<span class="clock" id="clk">${clk()}</span>`:''}${show?`<span class="prog">카드 ${doneN()}/7<span class="pq"> · 내 질문 ${qCount()}</span></span><button class="btn sm" data-act="go" data-v="note">수첩</button>`:''}</div>`;
+ document.documentElement.style.setProperty('--toph',$('#top').offsetHeight+'px');
+}
+function render(focus){
+ recheck();
+ const dk=S.view!=='start',jr0=S.jread;
+ const body=S.view==='start'?startV():`<div class="desk"><div class="dm">${S.view==='test'?testV():S.view==='result'?resultV():`<div class="wrap"><nav class="rail" aria-label="카드 목록">${railV()}</nav><main>${S.view==='note'?noteV():cardV(S.card)}</main></div>`}</div></div>`;
+ top();
+ $('#app').innerHTML=body;
+ {const r=$('.rail'),o=$('.rail .rc.on');if(r&&o){const a=o.getBoundingClientRect(),b=r.getBoundingClientRect();if(r.scrollWidth>r.clientWidth)r.scrollLeft+=a.left-b.left-12;else if(a.bottom>b.bottom)r.scrollTop+=a.bottom-b.bottom+4}}
+ const ms=$('#mess');if(ms)ms.inert=narrow.matches&&!S.mopen;
+ sbarUpd();
+ if(focus){const el=document.querySelector(`[data-fid="${focus}"]`);if(el)el.focus({preventScroll:true})}
+ flash='';
+}
+function startV(){
+ const k=KINDS.find(x=>x.k===S.kind);const started=S.tested||S.ans.length||doneN();
+ return `<section class="hero"><div class="in"><div>
+ <a href="../try-ai/">← 나는 어떻게 일하고 있는가</a><h1>내 질문 다듬기</h1>
+ <p class="lead">직접 해 본 일을 떠올리면서 요청할 내용을 한 문장씩 다듬어 보세요.</p>
+ ${started?`<div class="row" style="margin-top:22px"><button class="btn pri" data-act="resume">이어서 하기</button>${confirmReset?`<span class="confirm"><b>쓴 것 모두 지울까요?</b><button class="btn sm" data-act="reset">지우기</button><button class="btn sm" data-act="noreset" data-fid="noreset">그만두기</button></span>`:'<button class="btn" data-act="askreset">처음부터</button>'}</div>`:''}
+ ${started?'':`<div class="kinds" role="group" aria-label="출발점">${KINDS.map(x=>`<button class="kind" data-act="kind" data-k="${x.k}" data-fid="kind-${x.k}" aria-pressed="${S.kind===x.k}"><b>${x.t}</b><span>${x.e}</span></button>`).join('')}</div>
+ <div class="first"><label class="f" for="first">한 줄로 적어 보세요 <small>회사 이름이나 고객 정보는 빼고 적어요.</small></label>
+ <input type="text" id="first" data-f="first" value="${esc(S.first)}" placeholder="${esc(k?k.ph:'예: 매주 주간 보고 정리하는 게 귀찮아')}">
+ <div class="row"><button class="btn pri" data-act="begin">이걸로 시작</button><button class="btn" data-act="skip1">아직 모르겠어요</button></div></div>`}
+ </div>
+ <div class="mon" aria-hidden="true"><div class="scr"><div class="bar"><span>새 대화</span><span>${clk()}</span></div><div class="grow"><p class="hd">질문은 이렇게 자라요</p><p class="old">보고서 써 줘</p><div class="q">
+ <p class="ln topic l1"><span class="tg">궁금한 주제</span><span>주간 보고서 쓰는 걸 도와줘.</span></p>
+ <p class="ln why l2"><span class="tg">왜</span><span>매주 금요일마다 1시간씩 걸려서 줄이고 싶어.</span></p>
+ <p class="ln what l3"><span class="tg">어떤 거</span><span>이번 주 한 일만 넣으면 되는 틀을 만들어 줘.</span></p>
+ <p class="ln shape l4"><span class="tg">답 모양</span><span>팀장님께 보고할 거야. 답은 3줄로, 표로 정리해 줘.</span></p></div></div></div><div class="stand"></div><div class="sticky">"왜"를<br>한 줄!</div></div>
+ </div></section>
+ <section class="path" aria-label="공부 순서"><div><b>한 줄 쓰기</b><span>요즘 궁금한 것, 귀찮은 일</span></div><div><b>내 습관 찾기</b><span>6문항, 나한테 필요한 요령 2개</span></div><div><b>요령 카드 7장</b><span>배우고, 내 질문에 바로 써 보기</span></div><div><b>내 프롬프트 수첩</b><span>회사에서 꺼내 쓰는 내 질문</span></div></section>`;
+}
+function testV(){
+ const i=S.hq,Q=QS[i];
+ return `<section class="test"><div class="dots" role="img" aria-label="${QS.length}문항 중 ${i+1}번째">${QS.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+ <p class="mute">내 습관 찾기 · ${i+1}/${QS.length} · 평소와 가장 가까운 것 하나</p><h2>${Q.q}</h2>
+ <div class="opts">${Q.o.map(([t],j)=>`<button class="opt" data-act="ans" data-i="${j}" data-fid="ans-${j}" aria-pressed="${S.ans[i]===j}">${t}</button>`).join('')}</div>
+ <div class="row">${i?'<button class="btn" data-act="qback">이전 문항</button>':''}<button class="btn" data-act="skiptest">건너뛰고 카드 1부터</button></div></section>`;
+}
+function score(){const sc={t1:0,t2:0,t3:0,t4:0,t5:0,t6:0,t7:0};S.ans.forEach((a,i)=>{if(a==null||!QS[i]||!QS[i].o[a])return;const w=QS[i].o[a][1];for(const k in w)sc[k]+=w[k]});return sc}
+function finishTest(){const sc=score();const top=Object.keys(sc).filter(k=>sc[k]>0).sort((a,b)=>sc[b]-sc[a]||HAB[a][1]-HAB[b][1]).slice(0,2).map(k=>HAB[k][1]);
+ for(const d of [3,6])if(top.length<2&&!top.includes(d))top.push(d);S.top=top;S.tested=true;
+ const cs=n=>sc[Object.keys(HAB).find(k=>HAB[k][1]===n)];S.order=[1,2,...[3,4,5,6,7].sort((x,y)=>(S.top.includes(y)-S.top.includes(x))||cs(y)-cs(x)||x-y)];dropRes();S.view='result'}
+function resultV(){
+ const sc=score(),any=Object.values(sc).some(v=>v>0),newb=S.ans.filter((j,i)=>QS[i]&&/아직|본 적이 없어요|잘 모르겠어요/.test((QS[i].o[j]||[''])[0])).length>=3,hk=n=>Object.keys(HAB).find(k=>HAB[k][1]===n),nx=nextCard()||1;
+ return `<section class="res"><p class="mute">내 습관 찾기 결과</p><h1>${any?'나한테 먼저 필요한 요령 두 가지':newb?'처음이라면 이 두 가지부터 봐요':'이미 잘 쓰고 계세요. 그래도 많이들 놓치는 두 가지부터 볼까요?'}</h1>
+ <div class="picks">${S.top.map(n=>{const c=CARDS[n-1],h=hk(n);return `<div class="pk"><span class="hb">${sc[h]>0?'나는 '+HAB[h][0]:'많이들 놓치는 요령'} → 카드 ${n}</span><h3>${c.t}</h3><p>${c.tip}</p></div>`}).join('')}</div>
+ <div><h2 style="font-size:22px;margin-bottom:8px">공부 순서</h2><p class="mute" style="margin-bottom:10px">카드 1·2는 누구나 먼저 봐요. 그다음은 나한테 필요한 순서예요. 아무 카드나 먼저 열어도 돼요.</p>
+ <div class="ord">${S.order.map(n=>`<div><span class="no">카드 ${n}</span><b>${CARDS[n-1].t}</b>${S.top.includes(n)?'<span class="r">나한테 추천</span>':''}</div>`).join('')}</div></div>
+ <div class="row"><button class="btn pri" data-act="card" data-n="${nx}">카드 ${nx}${numJ(nx)} 펼치기</button><button class="btn" data-act="retest">습관 다시 고르기</button></div></section>`;
+}
+const SHORT=['질문 시작','세 가지 넣기','답 모양','자료 고르기','고칠 곳 말하기','출처 확인','정리하고 새 창'];
+function railV(){
+ return `<p class="h">요령 카드</p>${S.order.map(n=>`<button class="rc ${S.view==='card'&&S.card===n?'on':''} ${S.done[n]?'done':''}" data-act="card" data-n="${n}" ${S.view==='card'&&S.card===n?'aria-current="page"':''}><span class="no">${n}</span><span class="tt"><span class="lg">${CARDS[n-1].t}</span><span class="sh">${SHORT[n-1]}</span>${S.top.includes(n)?'<span class="rec">나한테 추천</span>':''}</span></button>`).join('')}
+ <button class="rc note ${S.view==='note'?'on':''}" data-act="go" data-v="note"><span class="no">수</span><span class="tt"><span class="lg">내 프롬프트 수첩</span><span class="sh">수첩</span></span></button>`;
+}
+function exHTML(c){
+ const good=c.goodL?`<div class="q">${lnHTML(c.goodL)}</div>`:`<p class="say">${esc(c.good)}</p>`;
+ return `<div class="vs"><div class="ex"><span class="lb">아쉬운 질문</span><p class="say">${esc(c.bad)}</p><p class="nt">${c.badN}</p></div><div class="ex good"><span class="lb">나아진 질문</span>${good}<p class="nt">${c.goodN}</p></div></div>`;
+}
+function cardV(n){
+ const c=CARDS[n-1],st=S.done[n]?9:(S.step[n]||0),nx=nextCard();
+ let h=`<article class="card"><header class="ch"><p class="no">카드 ${n} / 7${S.top.includes(n)?' · 나한테 추천':''}${S.done[n]?' · 모은 카드':''}</p><h1>${c.t.replace(/ 거$/,'&nbsp;거')}</h1></header>
+ ${S.done[n]&&S.got===n?`<div class="got" role="status"><b>카드 ${n}${numJ(n)} 모았어요. ${doneN()}/7</b>${nx?`<button class="btn sm" data-act="card" data-n="${nx}">다음은 카드 ${nx}</button>`:'<button class="btn sm" data-act="go" data-v="note">수첩 보기</button>'}</div>`:''}
+ <p class="tip">${c.tip}</p>
+ <section class="sec"><h2>왜 그런가요</h2><p>${c.why}</p>${exHTML(c)}${st<1?`<div class="row"><button class="btn pri" data-act="step" data-s="1">내 질문에 해 보기</button></div>`:''}</section>`;
+ if(st>=1)h+=`<section class="sec" id="try"><h2>내 질문에 해 보기</h2>${reviewV(n)}${TRY[n]()}${st<(n===2?1.5:2)?gateRow(n,n===2?1.5:(c.ai?2:3)):''}</section>`;
+ if(n===2&&st>=1.5)h+=cmpV(st);
+ if(c.ai&&st>=2)h+=critV(n,st);
+ if(st>=3)h+=keepV(n);
+ return h+'</article>';
+}
+const realWhy=v=>WHYC.reduce((a,c)=>a.split(c.trim()).join(''),v).replace(/[\s.,…]/g,'').length>=2;
+const realWhat=v=>{const t=v.replace(/\s/g,'');return !!t&&!t.includes('…')&&!t.startsWith('로정리해줘')};
+const cmpOK=()=>!!S.cmp&&S.cmp!=='아직 못 해 봤어요';
+const c5OK=()=>C5.some(p=>S.c5.m[p.k]==='chg'&&S.c5.how[p.k]);
+const canFin=n=>!!S.picks[n]&&ready(n)&&(n!==2||cmpOK());
+const finMsg=n=>!S.picks[n]?'하나를 골라 주세요.':!ready(n)?GATE[n]:(n===2&&!cmpOK())?(S.cmp?'두 질문을 비교해 보고 결과를 고르면 카드 2를 모을 수 있어요.':'비교 결과를 하나 골라 주세요.'):'';
+const ready=n=>!!({1:1,2:S.q.topic.trim()&&realWhy(S.q.why)&&realWhat(S.q.what),3:S.shape.who||S.shape.len||S.shape.fmt||S.shape.tone||S.shape.own.trim(),4:S.c4.shown&&S.c4.want.length,5:c5OK(),6:S.c6.shown,7:S.c7.ch.length}[n]);
+const GATE={2:'세 칸을 내 말로 채우면 다음으로 가요. 말머리 뒤와 "…" 자리도 채워 주세요.',3:'하나 이상 고르거나 직접 써 주세요.',4:'자료와 뽑을 것을 하나 이상씩 고르고 맞춰 보기를 눌러 주세요.',5:'바꿀 덩어리를 하나 이상 \'바꾸기\'로 하고, 바꾸는 법도 골라 주세요.',6:'다르다고 생각하는 문장을 고르고 맞춰 보기를 눌러 주세요.',7:'정리할 것을 하나 이상 골라 주세요.'};
+const gateRow=(n,s)=>`<div class="row" id="gate"><button class="btn pri" data-act="step" data-s="${s}" ${ready(n)?'':'disabled'}>다 했어요</button>${GATE[n]?`<span class="mute" ${ready(n)?'hidden':''}>${GATE[n]}</span>`:''}</div>`;
+function cmpV(st){const T=['고친 질문','처음 질문','비슷했어요','아직 못 해 봤어요'];
+ return `<section class="sec"><h2>비교해 보기</h2><p>두 질문을 각각 <b>새 대화</b>에 넣어 보세요. 같은 대화에 넣으면 앞 질문이 섞여요.</p>
+ <div class="two"><div class="kv"><span class="k">처음 질문</span><div class="cp">${esc(COPY.first())}</div><div class="row">${cbtn('first',{t:'처음 질문 복사'})}</div></div>
+ <div class="kv"><span class="k">고친 질문</span><div class="cp" id="o-q2">${esc(qText())}</div><div class="row">${cbtn('q',{t:'고친 질문 복사',pri:1})}</div></div></div>${aiLinks()}
+ <p><b>어느 쪽 답이 바로 쓸 만했나요?</b></p><div class="radios">${T.map(t=>`<label class="rd"><input type="radio" name="cmp" data-act="cmp" value="${t}" ${S.cmp===t?'checked':''}>${t}</label>`).join('')}</div>
+ ${S.cmp==='처음 질문'||S.cmp==='비슷했어요'?'<p class="mute">그럴 때도 있어요. 간단한 질문은 짧아도 충분해요. 처음 답에서 무엇이 아쉬웠는지 \'왜\' 칸에 한 줄 더 적어 보면 차이가 나기 쉬워요.</p>':''}
+ ${S.cmp==='아직 못 해 봤어요'?'<p class="mute">다음 단계로 가도 돼요. 카드 2는 비교해 보고 결과를 고르면 모을 수 있어요.</p>':''}
+ ${st<2?`<div class="row"><button class="btn pri" data-act="step" data-s="2" ${S.cmp?'':'disabled'}>다음</button>${S.cmp?'':'<span class="mute">하나를 골라 주세요.</span>'}</div>`:''}</section>`}
+function editV(){const q=S.q;return `<div class="box"><label class="f" for="e1">궁금한 주제</label><input type="text" id="e1" data-f="topic" value="${esc(q.topic)}">
+ <label class="f" for="e2">왜</label><textarea id="e2" data-f="why">${esc(q.why)}</textarea>
+ ${q.rev.map((r,i)=>`<label class="f" for="er${i}">더한 것</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="er${i}" data-f="rev" data-i="${i}" value="${esc(r)}"><button class="btn sm" data-act="revdel" data-i="${i}">빼기</button></div>`).join('')}
+ <label class="f" for="e3">어떤 거</label><textarea id="e3" data-f="what">${esc(q.what)}</textarea>
+ <p class="mute">답 모양·자료·확인 줄은 카드 3·4·6에서 바꿔요.</p></div>`}
+function reviewV(n){
+ if(flash==='rev')return `<div class="box rv" role="status"><b>질문에 한 줄 더했어요.</b><div class="q">${lnHTML(lines(),'rev')}</div></div>`;
+ const L=rvCur(n);if(!L||S.done[n]||!S.q.topic.trim()||(n===2&&L.card===1))return '';
+ return `<div class="box rv"><b>카드 ${L.card}에서 고른 요령 · ${esc(L.t)}</b><p>이번엔 이 요령대로 내 질문에 직접 한 줄 더해 볼까요?</p>
+ <input type="text" data-f="rv" id="rvin" value="${esc((S.rvdr||{})[L.card]||'')}" placeholder="예: 팀장님께 월요일 회의 때 보고할 거야." aria-label="더할 한 줄">
+ <div class="row"><button class="btn pri sm" data-act="rvadd">질문에 더하기</button>${cbtn('rv',{t:'막히면 AI에게 물어보기'})}<button class="btn sm" data-act="rvskip">다음에</button></div></div>`}
+function critV(n,st){
+ return `<section class="sec"><h2>AI한테 첨삭받기</h2><p>아래 글을 복사해서 쓰는 AI 창에 붙여 넣으세요. AI가 먼저 물어보면 대답해 주고, 고친 질문을 받아 오세요. 회사 이름이나 고객 정보는 빼고요.</p>
+ <div class="cp" id="o-crit">${esc(critText())}</div><div class="row">${cbtn('crit',{t:'첨삭 부탁 복사',pri:1})}</div>${aiLinks()}
+ <label class="f" for="aiv${n}">AI가 고쳐 준 질문 <small>붙여 두면 수첩에 같이 남아요. 안 붙여도 돼요.</small></label>
+ <textarea id="aiv${n}" data-f="aiv" data-n="${n}">${esc(S.aiv[n]||'')}</textarea>
+ ${st<3?`<div class="row"><button class="btn pri" data-act="step" data-s="3">다음</button></div>`:''}</section>`;
+}
+function keepV(n){const c=CARDS[n-1],p=S.picks[n]||'',isOwn=!!p&&!c.keep.includes(p),ov=S.own[n]||(isOwn?p:'');
+ return `<section class="sec"><h2>다음에도 쓸 것 하나</h2><p class="lead">이 카드에서 배운 것, 또는 AI가 고쳐 준 것 중에서 하나만 골라요. 다음 카드 첫머리에서 한 번 직접 써 봐요.</p>
+ <div class="radios" role="radiogroup" aria-label="다음에도 쓸 것">${c.keep.map(k=>`<label class="rd"><input type="radio" name="kp" data-act="pick" value="${esc(k)}" ${p===k?'checked':''}>${k}</label>`).join('')}
+ <label class="rd"><input type="radio" name="kp" data-act="pickown" ${isOwn?'checked':''} aria-label="직접 쓴 것 고르기"><input type="text" data-f="own" data-n="${n}" value="${esc(ov)}" placeholder="직접 쓰기" aria-label="직접 쓰기"></label></div>
+ <div class="end"><button class="btn" data-act="totop">위로</button>${S.done[n]?'<span class="mute">모은 카드예요. 고른 것을 바꿔도 돼요.</span>':`<button class="btn pri" data-act="finish" ${canFin(n)?'':'disabled'}>카드 끝내기</button><span class="mute" id="fmsg" ${canFin(n)?'hidden':''}>${finMsg(n)}</span>`}</div></section>`;
+}
+const TRY={
+ 1:()=>`<p>처음에 적은 한 줄로, AI가 나한테 하나씩 묻게 하는 말을 만들어요.${S.c1.topic.trim()?'':' 비워 두면 AI가 맡겨 볼 만한 일부터 같이 찾아 줘요.'}</p>
+ <label class="f" for="c1t">물어보고 싶은 것</label><input type="text" id="c1t" data-f="c1t" value="${esc(S.c1.topic)}" placeholder="비워 두면 '맡겨 볼 만한 일 찾기'로 시작해요">
+ <div class="cp" id="o-c1">${esc(c1Text())}</div>
+ <div class="box"><b>처음이라면 이렇게 해요</b><ol class="nt"><li>아래 '복사'를 눌러요.</li><li>쓰는 AI를 하나 열어요. 아래 단추를 눌러도 돼요.</li><li>입력칸에 붙여 넣고 보내요.</li><li>AI가 물어보면 대답해요.</li><li>이 화면으로 돌아와서, AI가 처음 물어본 걸 적어요.</li></ol><p><b>회사 이름, 고객 이름, 실제 금액은 빼고 물어보세요.</b></p></div>
+ <div class="row">${cbtn('c1',{t:'복사',pri:1})}</div>${aiLinks()}
+ <label class="f" for="c1a">AI가 처음 물어본 것 <small>적어 두면 다음 카드에서 '왜' 칸 옆에 보여 줘요. 안 적어도 돼요.</small></label>
+ <textarea id="c1a" data-f="c1a" placeholder="예: 보고서는 누가 읽나요? 지금은 얼마나 걸리나요?">${esc(S.c1.asked)}</textarea>`,
+ 2:()=>{const q=S.q;
+  return `<p>세 칸을 채우면 아래에서 질문이 자라요. 칸 아래 단추를 누르면 말머리가 들어가요.</p>
+ <div class="fill" aria-hidden="true">${[q.topic,q.why,q.what].map(x=>`<i class="${x.trim()?'on':''}"></i>`).join('')}</div>
+ <div class="three">
+ <label class="f" for="qt">궁금한 주제<small>무엇이 궁금한가요?</small></label><input type="text" id="qt" data-f="topic" value="${esc(q.topic)}" placeholder="예: 연말정산을 어떻게 준비하는지 궁금해.">
+ <label class="f" for="qw">왜<small>왜 필요한가요? 지금 상황은요?</small></label>
+ ${S.c1.asked.trim()?`<div class="box"><b>카드 1에서 AI가 물어본 것</b><p style="white-space:pre-line">${esc(S.c1.asked)}</p><p class="mute">이 물음에 대한 대답을 미리 적어 주면, 그게 '왜'예요.</p></div>`:''}
+ <textarea id="qw" data-f="why" placeholder="예: 올해 처음 연말정산을 하는데, 뭘 먼저 챙겨야 할지 모르겠어.">${esc(q.why)}</textarea>
+ <div class="chips">${WHYC.map((t,i)=>`<button class="chip" data-act="ins" data-t="why" data-i="${i}">${t.trim()}…</button>`).join('')}</div>
+ <label class="f" for="qh">어떤 거<small>어떤 걸 받고 싶나요?</small></label>
+ <textarea id="qh" data-f="what" placeholder="예: 준비할 것과 회사에 확인할 것을 나눠서 체크리스트로 만들어 줘.">${esc(q.what)}</textarea>
+ <div class="chips">${WHATC.map((t,i)=>`<button class="chip" data-act="ins" data-t="what" data-i="${i}">${t}</button>`).join('')}</div></div>
+ ${preview()}`},
+ 3:()=>`<p>고를 때마다 질문 아래에 '답 모양' 줄이 붙어요. 다시 누르면 빠져요.</p>
+ ${SHAPE.map(([k,l,o])=>`<div class="grp"><b>${l}</b><div class="chips">${o.map(([t])=>`<button class="chip" data-act="shape" data-k="${k}" data-v="${t}" data-fid="sh-${k}-${t}" aria-pressed="${S.shape[k]===t}">${t}</button>`).join('')}</div></div>`).join('')}
+ <label class="f" for="own3">직접 쓰기 <small>예: 맨 위에 결론부터 써 줘.</small></label><input type="text" id="own3" data-f="shown" value="${esc(S.shape.own)}">
+ ${shapeDup('fmt')||shapeDup('len')?'<p class="mute">\'어떤 거\' 칸에 이미 있는 건 한 번만 넣었어요.</p>':''}${preview()}`,
+ 4:()=>{const c=S.c4,sel=FILES.filter(f=>c.sel.includes(f.k)),sum=a=>({p:a.reduce((s,f)=>s+f.p,0),i:a.reduce((s,f)=>s+f.i,0),l:a.reduce((s,f)=>s+(f.l||0),0)}),A=sum(FILES),M=sum(sel),w=x=>x.p+x.i;
+  const desc=x=>[x.p?x.p+'쪽':'',x.i?'사진 '+x.i+'장':'',x.l?'링크 '+x.l+'개':''].filter(Boolean).join(' + ')||'없음';
+  return `<div class="box"><b>교육 신청할지 정하려고 해요. 알고 싶은 건 신청 마감일과 교육비예요.</b><p>내 컴퓨터에 관련 자료가 9개 있어요. AI에게 줄 것만 눌러서 고르세요.</p></div>
+ <div class="files">${FILES.map(f=>`<button class="fl ${c.shown&&f.need?'need':''}" data-act="file" data-k="${f.k}" data-fid="fl-${f.k}" aria-pressed="${c.sel.includes(f.k)}" ${c.shown?'disabled':''}><b>${f.n}</b><span>${f.s}</span>${c.shown?`<span class="in">${f.in}</span>`:''}</button>`).join('')}</div>
+ <div class="grp"><b>AI에게 뽑아 달라고 할 것</b><div class="chips">${WANT.map(t=>`<button class="chip" data-act="want" data-v="${t}" data-fid="w-${t}" aria-pressed="${c.want.includes(t)}" ${c.shown?'disabled':''}>${t}</button>`).join('')}</div></div>
+ ${c.shown?`<div class="box" role="status"><p><b>자료:</b> ${c.sel.length===1&&c.sel[0]==='f1'?'딱 맞게 골랐어요. 필요한 건 안내문 하나였어요.':c.sel.includes('f1')?'안내문은 잘 골랐어요. 2쪽에 두 가지가 다 있어서, 나머지는 이번엔 없어도 됐어요.':'필요한 건 안내문 하나였어요. 2쪽에 두 가지가 다 있어요.'}</p>
+ <p><b>뽑을 것:</b> ${wantMsg(c.want)}</p>
+ <div class="bars"><div class="bar"><span>전부 줬을 때 · 자료 9개 (${desc(A)})</span><div class="tr"><div class="fi" style="width:100%"></div></div></div>
+ <div class="bar me"><span>내가 고른 것 · 자료 ${sel.length}개 (${desc(M)})</span><div class="tr"><div class="fi" style="width:${Math.round(sel.length/FILES.length*100)}%"></div></div></div></div>
+ <div class="row"><button class="btn sm" data-act="c4again">다시 골라 보기</button></div></div>
+ <p><b>예를 들면 이런 답이 나와요</b></p>
+ <div class="two"><div class="ex"><span class="lb">9개 다 주고 "다 가져와 줘"</span><p>교육은 3일 과정이고, 강사는 이 분야 경력 15년이에요. 작년 후기는 대체로 좋았어요. 교육장은 역에서 걸어서 10분이에요. 교육비는 30만 원이고, 회사 지원 한도는 연 50만 원이에요. 신청은 양식을 작성해 제출하면 돼요.</p><p class="nt">교육비는 홈페이지에 남은 작년 가격이 섞였고, 정작 신청 마감일은 빠졌어요.</p></div>
+ <div class="ex good"><span class="lb">안내문만 주고 "마감일과 교육비만, 찾은 쪽수도"</span><table><tr><th>항목</th><th>내용</th><th>찾은 곳</th></tr><tr><td>신청 마감일</td><td>12월 20일</td><td>안내문 2쪽</td></tr><tr><td>교육비</td><td>35만 원</td><td>안내문 2쪽</td></tr></table><p class="nt">필요한 두 가지만, 찾은 곳과 함께.</p></div></div>
+ <div class="box"><b>자주 하는 오해</b><ul class="nt"><li>링크만 주면 AI가 못 열고 짐작으로 답하기도 해요. 필요한 부분은 복사해 붙여요.</li><li>"짧게 답해 줘"는 답만 줄여요. AI가 읽는 자료 양은 그대로예요.</li><li>자료가 많을수록 처리할 양이 늘어 이용 한도에 빨리 닿을 수 있어요.</li><li>계약서 전체 검토처럼 다 봐야 하는 일이면 전부 주는 게 맞아요.</li></ul></div>
+ <div class="box"><b>내가 평소 주는 자료라면?</b><p>내 질문에 자료가 있다면 세 칸을 채워 보세요. 질문에 '자료' 줄이 붙어요.</p>
+ <label class="f" for="d1">주는 자료</label><input type="text" id="d1" data-f="dsrc" value="${esc(S.data.src)}" placeholder="예: 회의 자료 PDF 3개">
+ <label class="f" for="d2">그중 볼 부분</label><input type="text" id="d2" data-f="dpart" value="${esc(S.data.part)}" placeholder="예: 일정표가 있는 2쪽">
+ <label class="f" for="d3">뽑을 것</label><input type="text" id="d3" data-f="dpick" value="${esc(S.data.pick)}" placeholder="예: 날짜와 담당자">
+ <label class="rd"><input type="checkbox" data-act="dnone" ${S.data.none?'checked':''}>내 질문엔 자료가 없어요</label></div>
+ ${preview()}`:`<div class="row"><button class="btn pri" data-act="c4show" ${c.sel.length&&c.want.length?'':'disabled'}>맞춰 보기</button><span class="mute">자료 ${c.sel.length}개 · 뽑을 것 ${c.want.length}개</span></div>`}`},
+ 5:()=>{const m=S.c5.m;
+  return `<p>"송년회 안내 메일 써 줘"라고 했더니 AI가 이렇게 답했어요. 덩어리를 누를 때마다 <b>남기기 → 바꾸기 → 처음</b>으로 바뀌어요.</p>
+ <div class="parts">${C5.map(p=>`<button class="part ${m[p.k]||''}" data-act="c5m" data-k="${p.k}" data-fid="p-${p.k}"><span class="st">${p.l} · ${m[p.k]==='keep'?'남기기':m[p.k]==='chg'?'바꾸기':'눌러서 고르기'}</span><span>${p.t}</span></button>
+ ${m[p.k]==='chg'?`<div class="chips" style="margin:0 0 6px 14px" aria-label="${p.l} 바꾸는 법">${HOW.map(([t])=>`<button class="chip" data-act="c5h" data-k="${p.k}" data-v="${t}" data-fid="h-${p.k}-${t}" aria-pressed="${S.c5.how[p.k]===t}">${t}</button>`).join('')}</div>`:''}`).join('')}</div>
+ <div class="pv"><div class="hd"><span>AI에게 이어서 할 말</span>${cbtn('c5')}</div><p>${c5Text()?esc(c5Text()):'<span class="mute">덩어리를 눌러 보세요.</span>'}</p></div>
+ <div class="box"><b>내 버전</b><p>최근에 아쉬웠던 AI 답을 떠올려 채워 보세요. 수첩에 '답이 아쉬울 때'로 남아요.</p>
+ <label class="f" for="g5">좋았던 부분</label><input type="text" id="g5" data-f="c5g" value="${esc(S.c5.good)}" placeholder="예: 표">
+ <label class="f" for="b5">아쉬운 부분</label><input type="text" id="b5" data-f="c5b" value="${esc(S.c5.bad)}" placeholder="예: 앞의 설명">
+ <label class="f" for="f5">이렇게 바꿔 줘</label><input type="text" id="f5" data-f="c5f" value="${esc(S.c5.fix)}" placeholder="예: 두 줄로 줄여 줘">
+ <div class="cp" id="o-c5m">${esc(c5Mine()||C5H)}</div><div class="row">${cbtn('c5m')}</div></div>`},
+ 6:()=>{const c=S.c6;
+  return `<p>AI에게 출장비 규정을 요약해 달라고 했어요. 원문과 맞춰 보고, <b>원문과 다른 문장</b>을 눌러 보세요.</p>
+ <div class="two"><div class="rule"><b>원문 · 출장비 규정</b>${RULE.map(r=>`<p>${r}</p>`).join('')}</div>
+ <div class="parts"><b>AI 답</b>${ANS.map((a,i)=>`<button class="part ${c.shown?(a.ok?'okk':'bad'):(c.mk.includes(i)?'chg':'')}" data-act="c6m" data-i="${i}" data-fid="a-${i}" aria-pressed="${c.mk.includes(i)}" ${c.shown?'disabled':''}><span class="st">${c.shown?(a.ok?'원문과 같음':'원문과 다름')+(c.mk.includes(i)?' · 내가 고름':''):(c.mk.includes(i)?'다르다고 고름':'')}</span><span>${a.t}</span>${c.shown?`<span class="${a.ok?'mute':'why2'}">${a.w}</span>`:''}</button>`).join('')}</div></div>
+ ${c.shown?`<div class="box" role="status"><b>숫자가 틀린 건(14일) 눈에 띄지만, 빠진 건(당일 출장 2만 원) 원문을 봐야 보여요.</b><p>그래서 AI에게 처음부터 근거를 같이 달라고 하면 맞춰 보기가 쉬워요. 내 질문에 붙일 말을 골라 보세요.</p>
+ <div class="chips">${SRC.map((t,i)=>`<button class="chip" data-act="src" data-i="${i}" data-fid="s-${i}" aria-pressed="${S.srcC.includes(t)}">${t}</button>`).join('')}</div></div>${preview()}`
+ :`<div class="row"><button class="btn pri" data-act="c6show" ${c.mk.length?'':'disabled'}>맞춰 보기</button><span class="mute">${c.mk.length}개 골랐어요</span></div>`}`},
+ 7:()=>`<p>대화가 길어졌을 때 쓸 말을 만들어 둬요. 정리할 것을 고르세요.</p>
+ <div class="grp"><b>정리할 것</b><div class="chips">${C7.map(t=>`<button class="chip" data-act="c7" data-v="${t}" data-fid="c7-${t}" aria-pressed="${S.c7.ch.includes(t)}">${t}</button>`).join('')}</div></div>
+ <div class="grp"><b>분량</b><div class="chips">${C7L.map(t=>`<button class="chip" data-act="c7l" data-v="${t}" data-fid="c7l-${t}" aria-pressed="${S.c7.len===t}">${t}</button>`).join('')}</div></div>
+ <div class="pv"><div class="hd"><span>긴 대화 끝에 할 말</span>${cbtn('c7')}</div><p>${esc(c7Text())}</p></div>
+ <div class="pv"><div class="hd"><span>새 대화를 열고 첫 말</span>${cbtn('c7b')}</div><p style="white-space:pre-line">${esc(C7B)}</p></div>
+ <p class="mute">이 정리본을 파일로 남겨 두면 그게 '작업기록'이에요. 심화 과정에서 이어서 배워요.</p>`};
+
+function noteV(){
+ const L=lines(),av=lastAI(),pk=S.order.filter(n=>S.picks[n]),nf=S.nf,f5=c5Mine()||c5Text();
+ return `<article class="nb card"><header class="ch"><p class="no">${doneN()===7?'카드 일곱 장을 다 모았어요':'카드 '+doneN()+'/7'}</p><h1>내 프롬프트 수첩</h1></header>
+ <section class="sec"><h2>내가 만든 질문</h2>
+ <label class="f" for="qn">이 질문의 이름 <small>언제 꺼내 쓸지 적어 두면 찾기 쉬워요.</small></label><input type="text" id="qn" data-f="qname" value="${esc(S.qname)}" placeholder="예: 주간 보고 틀 만들 때">
+ ${S.orig||S.first?`<div class="kv"><span class="k">처음 한 줄</span><p>${esc(S.orig||S.first)}</p></div>`:''}
+ <div class="kv"><span class="k">지금</span><div id="nq">${L.length?`<div class="q">${lnHTML(L)}</div>`:'<p class="empty">카드 2에서 질문을 만들면 여기 쌓여요.</p>'}</div></div>
+ ${L.length||S.edit?`<div class="row">${L.length?cbtn('q',{t:'질문 복사',pri:1}):''}<button class="btn sm" data-act="edit" aria-expanded="${S.edit}">${S.edit?'다 고쳤어요':'질문 고치기'}</button></div>`:''}
+ ${S.edit?editV():''}
+ ${aiList().map(k=>`<div class="kv"><span class="k">AI가 다듬은 질문 · 카드 ${k}</span><div class="cp">${esc(S.aiv[k].trim())}</div></div><div class="row"><button class="btn sm" data-act="copyai" data-n="${k}">복사</button></div>`).join('')}
+ ${S.cmp==='아직 못 해 봤어요'?`<div class="row"><span class="mute">처음 질문과 비교는 아직 안 해 봤어요.</span><button class="btn sm" data-act="card" data-n="2">카드 2에서 비교하기</button></div>`:S.cmp?`<p class="mute">처음 질문과 비교해 본 결과: ${esc(S.cmp)}</p>`:''}</section>
+ <section class="sec"><h2>꺼내 쓰는 말</h2>
+ <div class="kv"><span class="k">뭘 물을지 막막할 때</span><div class="cp">${esc(c1Text())}</div></div><div class="row">${cbtn('c1')}</div>
+ ${S.done[5]&&f5?`<div class="kv"><span class="k">답이 아쉬울 때</span><div class="cp">${esc(f5)}</div></div><div class="row">${cbtn(c5Mine()?'c5m':'c5')}</div>`:''}
+ ${S.done[7]?`<div class="kv"><span class="k">대화가 길어졌을 때</span><div class="cp">${esc(c7Text())}</div></div><div class="row">${cbtn('c7')}${cbtn('c7b',{t:'새 대화 첫 말 복사'})}</div>`:''}
+</section>
+ <section class="sec"><h2>나한테 맞는 요령</h2>
+ ${S.tested&&S.top.length?`<div class="kv"><span class="k">습관 찾기에서 추천받은 것</span><ul class="nt">${S.top.map(n=>`<li>카드 ${n} · ${CARDS[n-1].t}</li>`).join('')}</ul></div>`:''}
+ ${pk.length?`<div class="kv"><span class="k">내가 고른 '다음에도 쓸 것'</span><p class="mute">실제로 써 보고 효과가 있었던 건 눌러 두세요.</p><div class="list">${pk.map(n=>`<div class="item"><span>${esc(S.picks[n])} <span class="mute">· 카드 ${n}</span></span><div class="chips"><button class="chip" data-act="eff" data-n="${n}" data-fid="eff-${n}" aria-pressed="${!!S.eff[n]}">써 보니 효과 있었어요</button></div></div>`).join('')}</div></div>`:'<p class="empty">카드를 끝낼 때 고른 요령이 여기 모여요.</p>'}</section>
+ <section class="sec"><h2>새 질문 만들기</h2><p class="lead">처음엔 칸 채우기로, 익숙해지면 자유롭게 써 보세요.</p>
+ <div class="chips" role="group" aria-label="만드는 방식"><button class="chip" data-act="nfmode" data-v="fill" aria-pressed="${nf.mode==='fill'}" data-fid="nf-fill">칸 채우기</button><button class="chip" data-act="nfmode" data-v="free" aria-pressed="${nf.mode==='free'}" data-fid="nf-free">자유롭게 쓰기</button></div>
+ ${nf.mode==='fill'?`<label class="f" for="n1">궁금한 주제</label><input type="text" id="n1" data-f="nf1" value="${esc(nf.topic)}"><label class="f" for="n2">왜</label><textarea id="n2" data-f="nf2">${esc(nf.why)}</textarea><label class="f" for="n3">어떤 거</label><textarea id="n3" data-f="nf3">${esc(nf.what)}</textarea>`
+ :`<label class="f" for="nfr">내 질문</label><textarea id="nfr" data-f="nffree" style="min-height:140px">${esc(nf.free)}</textarea><div class="grp"><b>스스로 점검</b><p class="mute">들어 있으면 눌러 두세요. 다 들어갈 필요는 없어요.</p><div class="chips">${CHK.map((t,i)=>`<button class="chip" data-act="chk" data-i="${i}" data-fid="ck-${i}" aria-pressed="${nf.chk.includes(i)}">${t}</button>`).join('')}</div></div>`}
+ <label class="f" for="nfn">이름</label><input type="text" id="nfn" data-f="nfname" value="${esc(nf.name)}" placeholder="예: 거래처 안내 메일 쓸 때">
+ <div class="row"><button class="btn pri" data-act="nfsave">수첩에 넣기</button>${cbtn('nfcrit',{t:'첨삭 부탁 복사'})}</div>${aiLinks()}
+ ${S.extra.length?`<div class="list">${S.extra.map((x,i)=>`<div class="item"><b>${esc(x.name||'새 질문')}</b><div class="cp">${esc(x.text)}</div><div class="row"><button class="btn sm" data-act="excopy" data-i="${i}">복사</button>${delAsk===i?`<span class="confirm">지울까요?<button class="btn sm" data-act="exdel" data-i="${i}">지우기</button><button class="btn sm" data-act="exno">그만두기</button></span>`:`<button class="btn sm" data-act="exask" data-i="${i}">지우기</button>`}</div></div>`).join('')}</div>`:''}</section>
+ <section class="sec"><h2>수첩 통째로</h2><p>회사 메모장이나 메일로 옮겨 두면 언제든 꺼내 쓸 수 있어요.</p><div class="row">${cbtn('note',{t:'수첩 모두 복사',pri:1})}</div></section>
+ <section class="sec"><h2>배운 걸 실제 일처럼 써 보기</h2><p>거래처에서 금요일 납품 문의 메일이 왔어요. AI 창을 옆에 두고 처리해 보는 실전 과제예요.</p><div class="row"><a class="btn pri" href="practice1.html">실전 과제 1 · 금요일까지는 어렵습니다</a></div></section>
+ <section class="sec"><h2>심화 과정</h2><p class="mute">준비 중이에요.</p><div class="adv">${ADV.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div></section>
+ </article>`;
+}
+
+/* 입력 */
+function liveUpd(){
+ const pv=$('#pv');if(pv){const t=document.createElement('div');t.innerHTML=preview('');pv.replaceWith(t.firstElementChild)}
+ const f=document.querySelector('.fill');if(f){const q=S.q;f.innerHTML=[q.topic,q.why,q.what].map(x=>`<i class="${x.trim()?'on':''}"></i>`).join('')}
+ const o1=$('#o-c1');if(o1)o1.textContent=c1Text();
+ const o5=$('#o-c5m');if(o5)o5.textContent=c5Mine()||C5H;
+ const gt=$('#gate');if(gt&&S.view==='card'){const ok=ready(S.card);gt.querySelector('button').disabled=!ok;const m=gt.querySelector('.mute');if(m)m.hidden=ok}
+ const oc=$('#o-crit');if(oc)oc.textContent=critText();
+ const o2=$('#o-q2');if(o2)o2.textContent=qText();
+ const mq=$('#mq');if(mq)mq.textContent=qText();
+ {const lt=$('.ppl [data-w="me"] .lt');if(lt)lt.textContent=qText().split('\n')[0]||S.orig||S.first||'내 질문이 여기 쌓여요'}
+ finUpd();
+ const nq=$('#nq');if(nq){const L=lines();nq.innerHTML=L.length?`<div class="q">${lnHTML(L)}</div>`:'<p class="empty">카드 2에서 질문을 만들면 여기 쌓여요.</p>'}
+ top();
+}
+document.addEventListener('input',e=>{
+ const t=e.target,f=t.dataset.f;if(!f)return;const v=t.value;
+ const M={first:()=>S.first=v,c1t:()=>S.c1.topic=v,c1a:()=>S.c1.asked=v,topic:()=>S.q.topic=v,why:()=>S.q.why=v,what:()=>S.q.what=v,shown:()=>S.shape.own=v,
+  dsrc:()=>S.data.src=v,dpart:()=>S.data.part=v,dpick:()=>S.data.pick=v,c5g:()=>S.c5.good=v,c5b:()=>S.c5.bad=v,c5f:()=>S.c5.fix=v,aiv:()=>{S.aiv[t.dataset.n]=v;S.aivAt[t.dataset.n]=Date.now()},rev:()=>{S.q.rev[+t.dataset.i]=v},
+  own:()=>{const n=t.dataset.n;S.own[n]=v;const r=t.closest('.rd').querySelector('input[type=radio]');if(v.trim()){r.checked=true;setPick(n,v.trim())}else if(r.checked){clearPick(n);r.checked=false}finUpd()},
+  qname:()=>S.qname=v,nf1:()=>S.nf.topic=v,nf2:()=>S.nf.why=v,nf3:()=>S.nf.what=v,nffree:()=>S.nf.free=v,nfname:()=>S.nf.name=v,rv:()=>{const R=rvCur(S.card);if(R)S.rvdr[R.card]=v}};
+ if(M[f]){M[f]();liveUpd();save()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.say){act('jung',e.target)}else if(S.mopen){act('mclose',e.target)}return}if(e.key!=='Enter'||e.isComposing)return;if(e.target.id==='first'){e.preventDefault();act('begin',e.target)}else if(e.target.id==='rvin'){e.preventDefault();act('rvadd',e.target)}});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a)return;const fin=()=>finUpd();
+ if(a==='pick'){setPick(S.card,t.value);fin();save()}
+ if(a==='pickown'){const v=(S.own[S.card]||'').trim();if(v)setPick(S.card,v);else{t.checked=false;const i=t.parentElement.querySelector('input[type=text]');if(i)i.focus()}fin();save()}
+ if(a==='cmp'){S.cmp=t.value;save();const y=scrollY;render();scrollTo(0,y)}
+ if(a==='dnone'){S.data.none=t.checked;save();liveUpd()}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;act(b.dataset.act,b)});
+function go(v){S.view=v;S.say=false;S.mopen=false;S.got=0;save();render();scrollTo(0,0)}
+function openCard(n){S.card=n;S.say=false;S.mopen=false;S.view='card';if(S.got!==n)S.got=0;save();render();scrollTo(0,0)}
+function keep(fid){save();const y=scrollY;render(fid);scrollTo(0,y)}
+function act(a,b){
+ const d=(b&&b.dataset)||{},n=S.card,fid=d.fid;
+ switch(a){
+ case 'home':if(S.view!=='start')S.prev=S.view;S.view='start';confirmReset=false;save();render();scrollTo(0,0);break;
+ case 'kind':{S.kind=S.kind===d.k?'':d.k;keep(fid);const fi=$('#first');if(fi&&S.kind)fi.focus({preventScroll:true});break}
+ case 'begin':{const v=(($('#first')||{}).value||'').trim();S.first=v;S.skipped=!v;if(v){S.c1.topic=v;S.q.topic=S.q.topic||v;S.orig=v}S.hq=0;go('test');break}
+ case 'skip1':S.skipped=true;S.hq=0;go('test');break;
+ case 'resume':if(!S.tested||S.prev==='test')go('test');else if(S.prev==='note'||S.prev==='result')go(S.prev);else openCard(S.card||1);break;
+ case 'askreset':confirmReset=true;render('noreset');break;
+ case 'noreset':confirmReset=false;render();break;
+ case 'reset':S=fresh();confirmReset=false;save();render();scrollTo(0,0);break;
+ case 'ans':S.ans[S.hq]=+d.i;if(S.hq<QS.length-1){S.hq++;save();render();scrollTo(0,0);const o=$('.opt');if(o)o.focus({preventScroll:true})}else{finishTest();go('result')}break;
+ case 'qback':S.hq=Math.max(0,S.hq-1);save();render();break;
+ case 'skiptest':dropRes();S.top=[];S.tested=true;S.order=[1,2,3,4,5,6,7];openCard(1);break;
+ case 'retest':S.hq=0;S.ans=[];go('test');break;
+ case 'card':openCard(+d.n);break;
+ case 'totop':scrollTo(0,0);break;
+ case 'go':go(d.v);break;
+ case 'step':{const sv=+d.s,cur=S.step[n]||0;if(!S.done[n]){if(cur===1&&sv>1&&!ready(n))break;if(cur===1.5&&sv>=2&&!S.cmp)break}if(n===2&&sv===1){const t1=S.c1.topic.trim(),qt=S.q.topic.trim();if(t1&&(!qt||(cur<1&&qt===S.first.trim())))S.q.topic=t1;if(!S.orig)S.orig=S.first||t1}if(n===2&&sv===1.5&&!S.orig)S.orig=S.q.topic.trim();S.step[n]=sv;save();render();const secs=document.querySelectorAll('.card .sec'),t=secs[secs.length-1];if(t){t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});const h=t.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}break}
+ case 'ins':{const el=$(d.t==='why'?'#qw':'#qh'),txt=(d.t==='why'?WHYC:WHATC)[+d.i];if(!el)break;const pre=el.value&&!/\s$/.test(el.value)?el.value+' ':el.value;el.value=pre+txt;S.q[d.t]=el.value;el.focus();const p=txt.indexOf('…');if(p>=0)el.setSelectionRange(pre.length+p,pre.length+p+1);else el.setSelectionRange(el.value.length,el.value.length);liveUpd();save();break}
+ case 'shape':S.shape[d.k]=S.shape[d.k]===d.v?'':d.v;flash=S.shape[d.k]?'shape':'';keep(fid);break;
+ case 'file':{const s=S.c4.sel,i=s.indexOf(d.k);i<0?s.push(d.k):s.splice(i,1);keep(fid);break}
+ case 'want':{const s=S.c4.want,i=s.indexOf(d.v);i<0?s.push(d.v):s.splice(i,1);keep(fid);break}
+ case 'c4show':if(!S.c4.sel.length||!S.c4.want.length)break;S.c4.shown=true;keep();break;
+ case 'c4again':S.c4.shown=false;keep();break;
+ case 'edit':S.edit=!S.edit;keep();break;
+ case 'revdel':S.q.rev.splice(+d.i,1);keep();break;
+ case 'copyai':copyTxt((S.aiv[d.n]||'').trim(),b);break;
+ case 'eff':S.eff[d.n]=!S.eff[d.n];keep(fid);break;
+ case 'c5m':{const m=S.c5.m;m[d.k]=!m[d.k]?'keep':m[d.k]==='keep'?'chg':'';if(!m[d.k])delete m[d.k];keep(fid);break}
+ case 'c5h':S.c5.how[d.k]=S.c5.how[d.k]===d.v?'':d.v;keep(fid);break;
+ case 'c6m':{const s=S.c6.mk,i=s.indexOf(+d.i);i<0?s.push(+d.i):s.splice(i,1);keep(fid);break}
+ case 'c6show':S.c6.shown=true;keep();break;
+ case 'src':{const t=SRC[+d.i],i=S.srcC.indexOf(t);i<0?S.srcC.push(t):S.srcC.splice(i,1);flash=i<0?'src':'';keep(fid);break}
+ case 'c7':{const i=S.c7.ch.indexOf(d.v);i<0?S.c7.ch.push(d.v):S.c7.ch.splice(i,1);keep(fid);break}
+ case 'c7l':S.c7.len=d.v;keep(fid);break;
+ case 'rvadd':{const el=$('#rvin'),v=(el&&el.value||'').trim();if(!v){if(el)el.focus();break}S.q.rev.push(v);const R=rvCur(n);if(R){R.done=true;R.at=n;delete S.rvdr[R.card]}flash='rev';keep();break}
+ case 'rvskip':{const R=rvCur(n);if(R)R.skip=n;keep();break}
+ case 'finish':{if(!canFin(n)){finUpd();const tr=$('#try');if(!S.picks[n]){const r=$('input[name=kp]');if(r)r.focus()}else if(tr)tr.scrollIntoView({behavior:'smooth'});break}if(n===1&&!S.orig&&S.c1.topic.trim())S.orig=S.c1.topic.trim();if(n===2&&S.c1.asked.trim())[S.last,...(S.rq||[])].forEach(x=>{if(x&&x.card===1&&!x.done){x.done=true;x.at=2}});{const R=rvCur(n);if(R&&S.q.topic.trim()&&!(n===2&&R.card===1)){R.done=true;R.at=n}}S.done[n]=1;const P=S.last;if(P&&!P.done&&P.card!==n)S.rq=[P,...(S.rq||[]).filter(x=>x.card!==P.card&&!x.done)];S.last={card:n,t:S.picks[n],done:false};S.got=n;save();render();scrollTo(0,0);const g2=$('.got .btn');if(g2)g2.focus({preventScroll:true});break}
+ case 'nfmode':S.nf.mode=d.v;keep(fid);break;
+ case 'chk':{const s=S.nf.chk,i=s.indexOf(+d.i);i<0?s.push(+d.i):s.splice(i,1);keep(fid);break}
+ case 'nfsave':{const t=nfText();if(!t){const el=$(S.nf.mode==='fill'?'#n1':'#nfr');if(el)el.focus();break}S.extra.push({name:S.nf.name.trim(),text:t});S.nf={mode:S.nf.mode,topic:'',why:'',what:'',free:'',chk:[],name:''};keep();break}
+ case 'excopy':copyTxt(S.extra[+d.i].text,b);break;
+ case 'exask':delAsk=+d.i;keep();break;
+ case 'exno':delAsk=-1;keep();break;
+ case 'exdel':S.extra.splice(+d.i,1);delAsk=-1;keep();break;
+ case 'copy':{const f=COPY[d.k];if(f)copyTxt(f(),b);break}
+ }
+}
+async function copyTxt(txt,btn){
+ const l=btn.dataset.l||(btn.dataset.l=btn.textContent);
+ if(!String(txt||'').trim()){btn.textContent='아직 복사할 글이 없어요';setTimeout(()=>{btn.textContent=l},2200);return}
+ try{await navigator.clipboard.writeText(txt);btn.textContent='복사됨'}
+ catch(e){const host=btn.closest('.row,.hd')||btn.parentElement;let w=host.nextElementSibling;if(!w||!w.classList.contains('cpw')){w=document.createElement('div');w.className='cpw';w.innerHTML='<p class="mute">자동 복사가 막혀 있어요. 아래 글이 선택돼 있으니 Ctrl+C를 누르세요. 휴대폰은 길게 눌러 복사하세요.</p><textarea class="cpf" readonly aria-label="복사할 글"></textarea>';host.after(w)}const t=w.querySelector('textarea');t.value=txt;t.focus();t.select();btn.textContent='아래 글을 복사하세요'}
+ setTimeout(()=>{btn.textContent=l},2200);
+}
+addEventListener('pagehide',save);
+narrow.addEventListener('change',()=>{S.mopen=false;keep()});
+setInterval(()=>{const c=$('#clk');if(c)c.textContent=clk()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+function start(data){load(data);render()}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
