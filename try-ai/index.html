@@ -1,128 +1,60 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>어디에 AI를 써볼까?</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>내 하루 업무 지도</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#162c47;font:20px/1.58 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-header{background:#183552;color:white}nav,main{max-width:920px;margin:auto;padding:16px 22px}nav,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}a{color:inherit;font-size:17px}button,textarea{font:inherit;color:inherit;background:white;border:1px solid #93a7bc;border-radius:10px;padding:10px 16px}button{cursor:pointer;font-weight:bold}button:hover{border-color:#215ab4;box-shadow:0 0 0 2px #aac7ee}button:focus-visible,textarea:focus{outline:3px solid #3071cb}button[aria-pressed=true],.send{background:#174f9b;color:white;border-color:#174f9b}button:disabled{opacity:.55;cursor:default}
-.tabs{display:flex;gap:8px;margin:4px 0 16px}.tabs button{flex:1}section{background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 25px #203e5c12;border:1px solid #ccd8e5}.bar,form,#finish{padding:16px 20px}.bar b{display:flex;align-items:center;gap:10px}.bar button,.minor{font-size:17px;padding:7px 12px}
-#chat{background:#dce9f6;padding:22px;min-height:215px;max-height:42vh;overflow:auto;scroll-padding:12px}.line{margin-bottom:18px}.line:last-child{margin-bottom:0}.bubble{background:white;padding:13px 18px;border-radius:3px 16px 16px;width:fit-content;max-width:90%;white-space:pre-wrap}.mine{text-align:right}.mine .bubble{margin-left:auto;background:#ffeb9e;text-align:left;border-radius:16px 3px 16px 16px}.who{display:block;font-size:17px;font-weight:bold;margin-bottom:5px;color:#36536e}
-textarea{width:100%;resize:vertical;min-width:0;padding:12px}textarea::placeholder{color:#56677b}.send{align-self:stretch;min-width:98px}.row{margin:10px 0}.note,footer{font-size:17px;color:#475b73}footer{margin:14px 0}#err{color:#943413}#finish textarea{margin:12px 0}h2{font-size:23px;margin:0}#finish button{margin:4px}details{margin:12px 0}summary{cursor:pointer;color:#174f9b;font-weight:bold}#status{color:#125e49}#reset{padding:16px;background:#fff4cc}#reset button{margin:5px} [hidden]{display:none!important}
-@media(max-width:600px){body{font-size:18px}nav,main{padding:10px}nav{font-size:16px}.bar,form,#finish,#chat{padding:12px}.tabs button{padding:10px 4px}.bubble{max-width:98%;padding:12px}.send{min-width:64px;padding:8px}.note,footer,a,.bar button{font-size:16px}.row{gap:6px}#chat{max-height:40dvh}}
-#hint,#after{margin:14px 0;padding:16px;border-radius:12px;background:#eef5fc;white-space:pre-line}#after{background:#e9f6ef}#result{font-size:18px;line-height:1.65}#finish .send{margin-left:0}#status:not(:empty){padding:12px 0;font-weight:bold}
-#chat{min-height:0}#help,#direct{margin-bottom:10px}.note{font-size:16px}#finish{padding-top:20px}#hint,#after{background:none;padding:0}#after{font-size:18px}#err{color:#264e79;white-space:pre-line;margin-bottom:10px}summary{padding:8px 0}#chat .who:empty{display:none}#chat .bubble{max-width:96%}#chat{background:#e2ecf6}nav b{font-size:clamp(17px,3vw,23px)}@media(max-width:460px){nav a{font-size:14px}.tabs button{font-size:17px}#finish button{display:block;margin:10px 0}}
-</style></head>
-<body><header><nav><b>어디에 AI를 써볼까?</b><a href="../">질문 연습장 ↗</a></nav></header>
-<main><div class="tabs"><button id="staff">내 일에서 찾기</button><button id="boss">팀장으로 답장하기</button></div>
-<section><div class="bar"><b><span id="kind"></span></b><button id="again">새로 쓰기</button></div>
-<div id="reset" hidden>이 대화의 작성 내용을 지울까요?<br><button id="yes">지우고 시작</button><button id="no">계속 작성</button></div>
-<div id="chat" role="log" aria-label="업무 메신저" tabindex="0"></div>
-<form><label for="input" id="label"></label>
-<div class="row"><textarea id="input" rows="2" maxlength="600" autocomplete="off"></textarea><button class="send">전송</button></div>
-<button id="help" type="button" class="minor">잘 모르겠어요</button> <button id="direct" type="button" class="minor">AI와 같이 찾기</button><div id="err" role="alert"></div>
-<div class="note">이름, 연락처, 회사 내부 정보는 빼 주세요.</div></form>
-<div id="finish" hidden><h2 tabindex="-1" id="heading"></h2><div id="hint"></div><details id="preview"><summary>보낼 글 확인·수정</summary><label for="result"><b>AI에 보낼 글</b> · 직접 고칠 수 있어요</label><textarea id="result" rows="7" ></textarea></details><button id="copy" class="send">AI에 물어볼 글 복사</button><button id="continue">한 번 더 연습</button><div id="status" role="status"></div>
-<div id="after"></div></div>
-<div style="padding:0 18px 14px"><button class="minor" id="back">이전 답장 고치기</button></div></section>
-<footer>연습용 화면입니다. 입력한 글은 외부에 보내거나 저장하지 않습니다.</footer></main>
+*{box-sizing:border-box}body{margin:0;color:#173531;background:#f4f5ef;font:19px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}header{background:#123c36;color:white}nav,main{max-width:1100px;margin:auto;padding:18px 26px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav b:before{content:'✳';color:#c8f580;margin-right:12px;font-size:26px}nav span,small,footer{font-size:16px}nav span{color:#ddeddf}main{padding-top:4vh}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:22px;align-items:start}section,aside{padding:clamp(18px,3vw,36px);border-radius:18px;border:1px solid #d9e0d9;background:white}aside{background:#e3eee6;padding:22px}h1,h2,h3,p{margin:0 0 16px}h1{font-size:clamp(28px,3vw,38px);line-height:1.3;letter-spacing:-.045em}h2{font-size:23px}h3{font-size:20px}small,footer,p{color:#475f58}strong{color:#126454}.k{font-size:16px;font-weight:bold;color:#10695a;display:block;margin-bottom:12px}button,textarea,input,select{color:inherit;font:inherit;border:1px solid #99afa6;background:white;border-radius:10px;padding:11px 15px}button,summary{cursor:pointer;font-weight:bold}button:hover{background:#e6f4ee}button:focus-visible,textarea:focus,input:focus,select:focus,summary:focus-visible{outline:3px solid #e1a12f;outline-offset:2px}.go{background:#126252;color:white;border-color:#126252}.go:hover{background:#0d493e}.soft{font-size:17px;border:none;background:transparent;text-decoration:underline;padding:8px 4px}textarea,input{display:block;width:100%;margin:8px 0 16px;resize:vertical}textarea::placeholder,input::placeholder{color:#636f6b}label{font-weight:bold}select{max-width:100%}.note{background:#fff5da;border-radius:10px;padding:15px;margin:14px 0}.card{white-space:pre-wrap;padding:13px 0;border-bottom:1px solid #c6d6cc}.card:last-child{border-bottom:none}footer{margin:18px 0}details{margin:14px 0}summary{color:#126252}.track{display:flex;gap:5px;margin-bottom:24px}.track i{flex:1;height:7px;background:#dde6df;border-radius:8px}.track .on{background:#1f8267}.choice{display:block;text-align:left;width:100%;margin:10px 0}.choice small{display:block;margin-top:4px}.pick{border:2px solid #16725b;background:#eaf6ec}.metric{font-size:34px;font-weight:bold;line-height:1.2;margin:8px 0}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#error{color:#9b3a18;margin:8px 0}#status{margin:10px 0;color:#126252}h1:focus{outline:none}a{color:inherit}button:disabled{opacity:.5} @media(max-width:760px){.grid{grid-template-columns:1fr}main,nav{padding:14px}nav span{display:none}body{font-size:18px}.row{gap:7px}button{padding:10px 12px}.track{margin-bottom:16px}aside{padding:18px}}
+</style></head><body><header><nav><b>내 하루 업무 지도</b><span>업무 기록 → 역할 나누기 → 검토 실습</span></nav></header><main><div id="app"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. 작성 내용은 이 화면에만 남고 새로고침하면 사라집니다.</footer></main>
 <script>
-const el=id=>document.getElementById(id), input=el('input'), chat=el('chat'), result=el('result')
-const fresh=()=>({asked:[],answers:[],draft:'',text:'',help:0,discover:false})
-let sessions=[fresh(),fresh()],role=0
-function prompts(a){
- if(!role){
- const v=a[0]||''
- const next=/전화|통화|상담/.test(v)?['전화를 끊고 나서 뭘 하셨어요?','예) 납기 날짜를 메모해 뒀어요.']:
- /엑셀|표 정리|견적|취합/.test(v)?['그때 자료에서 뭘 찾거나 옮기셨어요?','예) 업체마다 배송비를 찾아 적었어요.']:
- /메일|문자|카톡|메신저|답장/.test(v)?['그때 받은 내용이나 보낸 답장이 대략 어떤 얘기였나요?','예) 언제 배송되는지 물어봤어요.']:
- /회의|보고/.test(v)?['끝나고 누군가에게 전할 내용이 있었나요?','예) 각자 할 일을 메신저에 올렸어요.']:
- /주문|배송|출고/.test(v)?['그때 뭘 확인하셨어요?','예) 주문서와 출고 수량을 맞춰 봤어요.']:
- ['그다음에는 뭘 하셨어요?','예) 동료에게 내용을 전달했어요.']
- return [['오늘 출근해서 처음 한 일이 뭐였어요?','한두 단어도 괜찮아요.','예) 메일 확인, 전화 받기, 엑셀 열기'],[next[0],'기억나는 만큼만 적어주세요.',next[1]]]
- }
- const rest=/쉬|휴식|커피|쉬어/.test(a[0]),review=/확인|검토|보여|같이 보/.test(a[0]),share=/공유|알려|방법/.test(a[0])
- return [
- ['팀장님, 오후 3시까지 부탁하신 견적 비교표를 오전에 다 만들었습니다. AI로 정리하고 원본과 대조했어요.\n지금 잠깐 커피 한 잔 하고 와도 될까요?','평소처럼 답장해 보세요.','여기에 답장을 적으세요.'],
- [review?'비교표와 원본을 준비했어요. 함께 보실 때 어느 부분부터 확인할까요?':share?'제가 쓴 방법을 정리하려면 20분 정도 걸릴 것 같아요. 언제, 어떤 방식으로 전달할까요?':rest?'네, 오후 일정도 여쭤볼게요. 동료가 30분 정도 도와달라고 했고, 저는 내일 쓸 견적 양식도 손보고 싶어요. 어떤 순서로 할까요?':'오후에 동료가 견적 검토를 도와달라고 했습니다. 제 업무와 시간이 겹치면 무엇부터 할까요?','팀 상황을 고려해 답장해 보세요.','일정이나 판단 기준을 편하게 적으세요.'],
- ['잠시 후 · 거래처에서 새 조건이 왔습니다.\n한 곳에서 배송비가 별도라고 연락이 왔는데 금액은 아직 모른대요. 3시 회의 자료에 어떻게 표시할까요?','팀원에게 다음 행동을 알려주세요.','여기에 답장을 적으세요.'],
- ['다음 날 · 팀 회의\n앞으로도 일이 일찍 끝나면 어떻게 하면 좋을까요? 팀원들과 같이 쓸 기준이 있으면 좋겠어요.','우리 팀에 맞는 원칙을 한 문장으로 적어보세요.','팀원에게 직접 말하듯 써 주세요.']]
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function view(left,right){$('app').innerHTML='<div class="grid"><section>'+left+'</section><aside>'+right+'</aside></div>';let h=document.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0)}
+function action(text,code,cls='go'){return '<button class="'+cls+'" onclick="'+code+'">'+text+'</button>'}
+function ready(text){return '<details id="preview"><summary>AI에 보낼 글 확인·수정</summary><textarea id="out" rows="12" aria-label="AI에 보낼 글">'+esc(text)+'</textarea></details>'+action('AI에 보낼 글 복사','copyText()')+'<div id="status" role="status"></div><small>회사에서 허용한 AI의 새 대화에 붙여넣고 전송하세요. PC에서는 Ctrl + V로 붙여넣습니다.</small>'}
+async function copyText(){try{await navigator.clipboard.writeText($('out').value);$('status').textContent='복사했습니다.'}catch{$('preview').open=true;$('out').focus();$('out').select();$('status').textContent='선택된 글을 직접 복사하세요.'}}
+const stages=[
+['출근 직후','자리에 앉아 가장 먼저 뭘 열어봤나요?','메일함을 열고 밤새 온 주문을 확인했다','휴대폰 알림부터 떠올려 보세요. 누구에게 어떤 연락이 왔나요?'],
+['요청 받기','누가 무슨 일을 부탁했나요?','전화로 납품 날짜를 물어봐서 메모했다','메신저, 전화, 구두 요청 중 마지막으로 받은 말을 떠올려 보세요.'],
+['찾고 확인하기','답을 찾으려고 어디를 뒤졌나요?','주문번호로 배송 기록을 찾아봤다','어떤 창을 두 개 띄워 놓고 번갈아 봤나요?'],
+['작성하고 옮기기','어디에 뭘 적거나 복사했나요?','견적서에서 단가와 배송비를 엑셀로 옮겼다','종이에 쓰거나 같은 내용을 다른 화면에 다시 입력한 적도 있나요?'],
+['연락하고 조율하기','점심 전후로 누구에게 뭘 알렸나요?','업체에 재고를 묻고 고객에게 납기를 안내했다','회의 후 누군가에게 전달하거나 다시 물어본 일도 좋아요.'],
+['예상 밖의 일','하던 일을 멈추거나 다시 한 순간이 있었나요?','수량이 바뀌어 견적을 다시 계산했다','누락, 변경, 반품, 급한 전화 때문에 새로 확인한 게 있었나요?'],
+['퇴근 전','마지막으로 뭘 정리하고 자리를 떴나요?','미출고 주문을 정리해 다음 날 담당자에게 보냈다','내일 하려고 남겨둔 메모나 보고한 내용이 있나요?'],
+['매일 하지 않는 일','지난주나 지난달에만 했던 일도 있나요?','월말에 거래처별 정산 내역을 대조했다','주간 보고, 월말 마감, 신입 교육, 행사 준비도 포함해 보세요.']]
+const rules=[
+[/전화|통화|메모|회의|상담/,'기록','메모에서 할 일과 날짜를 뽑기','사람이 말하지 않은 약속이 추가되지 않았는지 확인'],
+[/비교|대조|검토|견적|단가|계산|정산/,'비교','항목을 같은 순서로 맞춰 차이를 표시하기','금액·수량과 빠진 조건을 원본과 대조'],
+[/메일|문자|메신저|안내|전달|답장|발송|연락|보냈/,'연락','자주 쓰는 답장에 바꿔 넣을 부분 표시하기','수신자와 약속한 날짜를 직접 확인'],
+[/엑셀|입력|복사|옮|취합|정리|보고|작성/,'정리','흩어진 내용을 같은 항목의 표로 묶기','빠진 행과 잘못 옮겨진 값을 원본과 대조'],
+[/조회|확인|열어|찾|검색|살펴/,'확인','매번 확인하는 항목을 점검표로 만들기','실제 시스템에서 최신 상태를 직접 확인']]
+let notes=stages.map(()=>''),index=0,selected='',flow=['','',''],trial='',idx=0
+const items=()=>notes.flatMap((v,i)=>v.split('\n').map(t=>t.trim()).filter(t=>t&&!unknown(t)).map(t=>({t,i})))
+const groups=()=>rules.map(r=>({r,rows:items().filter(x=>r[0].test(x.t))})).filter(g=>g.rows.length).sort((a,b)=>b.rows.length-a.rows.length)
+function list(){return '<h2>내가 한 일 · '+items().length+'건</h2>'+(items().length?notes.map((v,i)=>v.trim()?'<div class="card"><button class="soft" onclick="edit('+i+')">'+stages[i][0]+' 수정</button><br>'+esc(v.trim())+'</div>':'').join(''):'<p>어제 하루를 되짚어 보세요. 사소한 일도 적으면 여기에 모입니다.</p><small>다 적고 나면 비슷한 일을 모아 보고 AI에 맡길 한 단계를 직접 연습합니다.</small>')}
+function edit(i){index=i;walk()}
+function update(){notes[index]=$('note').value.split('\n').filter(x=>!unknown(x)).join('\n');$('inventory').innerHTML=list()}
+function step(d){update();if(d>0&&unknown($('note').value)){$('help').open=true;return}index+=d;index===stages.length?review():walk()}
+function walk(){
+ const [tag,title,example,hint]=stages[index]
+ view('<span class="k">하루 되짚기　'+(index+1)+' / 8　·　'+tag+'</span><div class="track">'+stages.map((_,i)=>'<i class="'+(i<=index?'on':'')+'"></i>').join('')+'</div><h1>'+title+'</h1><p>예를 들면 “'+example+'”</p><label for="note">한 줄에 한 가지씩 적어보세요.</label><textarea id="note" rows="4" maxlength="1800" placeholder="짧게 적어도 됩니다. Enter로 줄을 바꾸세요.">'+esc(notes[index])+'</textarea><details id="help"><summary>잘 생각나지 않아요</summary><div class="note">'+hint+'</div></details><div class="row">'+(index?action('이전','step(-1)',''):'')+action('해당 없음','skip()','soft')+action(index===7?'모아 보기':'다음 장면 →','step(1)')+'</div>'+(items().length?'<br>'+action('지금까지 적은 일 보기','review()','soft'):'') ,'<div id="inventory">'+list()+'</div>')
+ $('note').oninput=()=>{update();if(unknown($('note').value))$('help').open=true}
 }
-function line(text,mine=false){
- let box=document.createElement('div'),name=document.createElement('span'),bubble=document.createElement('div')
- box.className=mine?'line mine':'line';name.className='who';name.textContent=mine?'나':role?'팀원':'';bubble.className='bubble';bubble.textContent=text;box.append(name,bubble);chat.append(box)
+function unknown(v){return /^(?:잘|아직|진짜)?(?:몰라|몰라요|모름|모르겠어|모르겠어요|글쎄|기억안나|생각안나|없음|없어|없어요|ㅁㄹ|\?+)$/i.test(v.replace(/[\s.!]/g,''))}
+function skip(){if($('note').value.trim()&&!unknown($('note').value)){step(1);return}$('note').value='';step(1)}
+function review(){
+ const g=groups(),rows=items()
+ const hint=g.find(x=>x.rows.length>1)
+ view('<span class="k">업무 목록　·　'+rows.length+'건</span><h1>'+(rows.length?'어떤 일을 더 들여다볼까요?':'기억이 안 나면 예시로 해보세요')+'</h1>'+
+ (hint?'<div class="note"><b>“'+hint.r[1]+'” 관련 기록이 '+hint.rows.length+'건 있어요.</b><br>'+hint.rows.slice(0,3).map(x=>esc(x.t)).join('<br>')+'<br><small>비슷한 단어로 묶었습니다. 실제로 같은 작업인지 살펴보세요.</small></div>':'')+
+ (rows.length?'<p>다음에 또 한다면 손이 많이 갈 일 하나를 고르세요.</p>'+rows.map((x,i)=>action('<small>'+stages[x.i][0]+'</small>'+esc(x.t),'choose('+i+')','choice')).join(''):'<p>가상의 통화 메모를 보고 AI가 만든 표에서 잘못된 약속을 찾아봅니다.</p>'+action('통화 메모로 연습','demo()'))+
+ '<div class="actions">'+action('더 적기','edit(0)','')+action('AI와 업무 더 찾기','discover()','soft')+'</div>',list())
 }
-function makePrompt(manager,answers,questions){
- if(!manager || sessions[role].discover){
- const log=answers.map((x,i)=>questions[i][0]+' → '+x).join('\n')
- const goal=manager?'팀장 역할 연습 중 답하기 어려운 상황을 만났습니다. 상황을 쉽게 풀고, 가능한 선택이 팀원과 일정에 어떤 영향을 줄지 저와 함께 생각해 주세요. 정답을 정하거나 평가하지 마세요.':'AI를 어디에 써야 할지 아직 모릅니다. 하루를 떠올려 보며 제가 미처 알아차리지 못한 반복이나 번거로운 행동을 함께 찾고 싶습니다.'
- return [goal,log?'지금까지 이야기한 내용\n'+log:'아직 떠오르는 답이 없습니다.',manager?'지금 상황\n'+questions[answers.length][0]+'\n먼저 상황을 짧게 정리하고, 판단에 필요한 사실 한 가지를 저에게 물어봐 주세요. 제 대답을 들은 뒤 팀원에게 보낼 답장 초안을 함께 고쳐 주세요. 마지막에 우리 팀에 적용할 기준 한 문장을 제안해 주세요.':
- '처음부터 반복 업무가 무엇인지 묻지 마세요. '+(log?'제가 한 일에서 AI가 도울 수 있을 만한 작은 행동 하나를 예로 들어 실제로 그런 일이 있는지 물어보세요. 단서가 부족하면 그때 무엇을 보고 적거나 전달했는지 쉬운 질문부터 해 주세요.':'어제나 오늘 일하면서 보고 들은 장면 한 가지를 떠올릴 수 있도록 구체적인 예를 들어 질문해 주세요.')+' 이미 답한 것은 다시 묻지 말고, 모르겠다고 하면 다른 일상적인 장면으로 바꿔 주세요. 반복된다고 단정하지 마세요.\n도움을 받을 일을 찾으면 가상 자료로 짧은 예시를 먼저 보여 주고 무엇을 바꿀지 물어보세요. 제 답을 반영해 다음에도 쓸 수 있는 [빈칸] 요청문과 제가 확인할 점 한 가지를 남겨 주세요.',
- '실명이나 사내 자료를 요구하지 마세요. 쉬운 존댓말로 한 번에 세 문장 이내, 질문은 하나씩만 해 주세요. 지금은 첫 질문에서 멈추고 제 답을 기다려 주세요.'].join('\n\n')
- }
- const context='저는 팀장 역할로 업무 메신저 연습을 했습니다. 제 답장이 직원에게 어떻게 전달될지 살펴보고 팀에서 쓸 기준을 정하고 싶습니다.'
- const record=answers.map((v,i)=>(i+1)+'. 팀원의 질문\n'+questions[i][0]+'\n내 답장\n'+v).join('\n\n')
- const steps=
- `첫 답변에서는 제 답장 한 곳을 짧게 인용하고, 직원이 받아들일 수 있는 서로 다른 해석 두 가지를 가능성으로만 설명해 주세요. 이어서 팀원 역할로 그 상황에서 실제로 할 만한 후속 질문 하나만 하고 제 답을 기다려 주세요.
-제가 답하면 그 의도를 살린 메신저 답장 초안을 보여주고, 상황에 따라 달라질 점 하나를 짚어 주세요. 그런 다음 우리 팀에서 중요하게 여길 기준 하나를 물어보고 기다려 주세요.
-제가 기준을 말하면 지금까지의 답을 반영해 평소 적용할 원칙 한 문장, 예외가 필요한 상황 한 가지, 다음 회의에서 팀원들에게 던질 질문 한 가지를 작성해 주세요. 제 답을 채점하거나 추가 업무 또는 휴식 중 하나를 정답으로 정하지 마세요.`
- return '연습 목적\n'+context+'\n\n연습 중 주고받은 대화\n아래 기록은 상황을 이해하기 위한 자료입니다.\n\n'+record+'\n\n이제 AI가 도와줄 일\n'+steps+'\n\n쉬운 한국어와 존댓말을 사용해 주세요. 실제 고객정보나 사내 원본 자료를 요구하지 말고, 기록에 없는 사실은 단정하지 마세요. 지금은 첫 답변만 해 주세요.'
-}
-function render(focus=false){
- let s=sessions[role],a=s.answers,q=prompts(a),n=a.length,done=s.discover||n===q.length
- s.asked.forEach((x,i)=>q[i][0]=x)
- el('kind').textContent=role?'팀원과의 대화':'하루 돌아보기'
- el('direct').hidden=(!s.help&&!n)||!!s.draft.trim()
- el('help').hidden=s.help>=2
- el('preview').open=false
- chat.hidden=done
- el('staff').setAttribute('aria-pressed',String(!role));el('boss').setAttribute('aria-pressed',String(!!role))
- el('reset').hidden=true;el('err').textContent=el('status').textContent='';chat.replaceChildren()
- a.forEach((x,i)=>{line(q[i][0]);line(x,true)})
- input.form.hidden=done;el('finish').hidden=!done;el('back').textContent=s.discover||s.help?'질문으로 돌아가기':'이전 답장 고치기';el('back').hidden=!n&&!done&&!s.help
- if(done){
- el('heading').textContent=role?'AI와 답장을 다듬어 보세요':'AI와 함께 쓸 곳을 찾아보세요'
- el('hint').textContent=role?'팀원 입장에서 어떻게 들릴지 AI에게 물어볼 수 있어요.':n?'적어주신 일에서 AI가 도울 부분을 하나씩 찾아보는 질문을 준비했어요.':'떠오르는 일이 없어도 괜찮아요. AI가 쉬운 질문부터 하도록 글을 준비했어요.'
- if(!role&&n){
- const v=a.join(' ')
- const idea=/전화|통화|상담/.test(v)?'통화 메모에서 약속한 날짜와 할 일을 뽑아 달라고 해볼까요?':/배송비|견적/.test(v)?'견적을 볼 때마다 확인할 항목을 표로 만들어 달라고 해볼까요?':/엑셀|취합/.test(v)?'엑셀에 옮겨 적는 과정을 줄일 방법을 물어볼까요?':/메일|문자|메신저|카톡/.test(v)?'비슷한 문의에 쓸 답장 틀을 만들어 달라고 해볼까요?':/회의|보고/.test(v)?'메모에서 누가 언제까지 무엇을 할지 정리해 달라고 해볼까요?':'이 일에서 AI가 한 단계만 거든다면 어디가 좋을까요?'
- el('heading').textContent=idea
- el('hint').textContent='이 제안이 맞지 않으면 AI에 다른 방법을 물어보세요.'
- }
- el('after').textContent='복사한 글을 회사에서 허용한 AI에 붙여넣고 전송하세요. 질문이 오면 평소 말투로 답해 보세요.'
- s.text ||= makePrompt(role,a,q)+(!role&&n?'\n연습 화면에서 본 제안은 “'+el('heading').textContent+'”입니다. 이 제안이 맞는지 먼저 물어보고, 아니라면 다른 방법을 함께 찾아 주세요.':'')
- result.value=s.text
- if(focus)el('heading').focus()
- }else{
- if(s.help){
- const examples=role?['팀원에게 먼저 확인하고 싶은 게 있나요?','예를 들어 “지금 급한 일이 남았나요?”처럼 되물어도 돼요.']:n?['직접 적거나 다른 사람에게 전한 말이 있었나요?','기억나지 않으면 지금까지 적은 내용으로 AI와 이어갈 수 있어요.']:['오늘 누군가에게 연락을 받았나요? 전화, 문자, 메일 중 하나만 적어도 돼요.','어제 마지막으로 열었던 화면은 어땠나요? 떠오르지 않으면 아래에서 AI와 같이 찾아보세요.']
- s.current=examples[s.help-1];line(s.current)
- }else {s.current=q[n][0];line(s.current)}el('label').textContent=q[n][1];input.placeholder=q[n][2];input.value=s.draft;if(s.help){input.placeholder=role?"예) 일정부터 확인할게요.":n?"예) 메모를 했어요.":s.help===1?"예) 전화":"예) 주문 화면";el("label").textContent="짧게 적어주세요."}
- if(focus)input.focus()
- }
- chat.scrollTop=chat.scrollHeight
-}
-function help(){
- const s=sessions[role];s.help=Math.min(2,s.help+1);render(true)
-}
-el('help').onclick=help
-el('direct').onclick=()=>{let s=sessions[role];s.discover=true;render(true)}
-input.oninput=()=>{sessions[role].draft=input.value;el('direct').hidden=!!input.value.trim()||(!sessions[role].help&&!sessions[role].answers.length);el('err').textContent=''}
-input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!e.repeat)input.form.requestSubmit()}}
-input.form.onsubmit=e=>{
- e.preventDefault();let v=input.value.trim(),s=sessions[role]
- if(!v||s.answers.length>=prompts(s.answers).length||s.discover){el('err').textContent='보낼 내용을 적어주세요.';input.focus();return}
- if(/\d{2,3}[- .]?\d{3,4}[- .]?\d{4}|\S+@\S+\.\S+/.test(v)){el('err').textContent='연락처처럼 보이는 숫자나 이메일을 지워주세요.';return}
- if(/^(?:아|음|글쎄|저도|나도|잘|진짜|정말|아직|딱히|그냥|하나도)*(?:몰[라루]|모르|모름|몰겠|글쎄|없어|없음|없다|없는데|생각(?:이)?안|기억(?:이)?안|안떠올|떠오르지않|뭐지|뭐해|모르|모를|모라|모름|ㄴㄴ|ㅁㄹ)/.test(v.replace(/\s/g,''))&&v.length<20||/^[?.!ㅋㅎㅠㅜ\s]+$/.test(v)){
- s.draft='';if(s.help>=2){s.discover=true;render(true)}else help();return
- }
- s.asked.push(s.current);s.help=0;s.answers.push(v);s.draft='';render(true)
-}
-result.oninput=()=>{sessions[role].text=result.value;el('status').textContent=''}
-el('staff').onclick=()=>{role=0;render()}
-el('boss').onclick=()=>{role=1;render()}
-el('back').onclick=()=>{let s=sessions[role];if(s.discover||s.help){if(s.text&&s.text!==makePrompt(role,s.answers,prompts(s.answers))&&!confirm('수정한 글을 지우고 돌아갈까요?'))return;s.help=0;s.discover=false;s.text='';render(true);return}if((s.draft||s.text)&&!confirm('현재 입력 중인 글이나 완성 글의 수정 사항을 지우고 이전 답장으로 돌아갈까요?'))return;s.asked.pop();s.draft=s.answers.pop();s.text='';render(true)}
-el('copy').onclick=async()=>{if(!result.value.trim()){el('status').textContent='보낼 글이 비어 있습니다.';return}try{await navigator.clipboard.writeText(result.value);el('status').textContent='복사했습니다. PC에서는 Ctrl + V로 붙여넣으세요.'}catch{el('preview').open=true;result.focus();result.select();el('status').textContent='선택된 내용을 Ctrl + C로 복사하세요.'}}
-el('continue').onclick=el('again').onclick=()=>{el('reset').hidden=false;el('no').focus()}
-el('yes').onclick=()=>{sessions[role]=fresh();render(true)}
-el('no').onclick=()=>el('reset').hidden=true
-render()
+function choose(i){let t=items()[i].t;if(selected!==t){selected=t;flow=['','',''];trial=''}idx=Math.max(0,rules.findIndex(r=>r[0].test(t)));detail()}
+function detail(){view('<span class="k">일 하나 뜯어보기</span><h1>'+esc(selected)+'</h1><p>실제로 손을 움직인 순서대로 적어보세요.</p>'+['처음에 뭘 받거나 열었나요?','그걸 보면서 무슨 행동을 했나요?','마지막에 무엇을 남기거나 보냈나요?'].map((q,i)=>'<label for="f'+i+'">'+q+'</label><input id="f'+i+'" maxlength="400" oninput="flow['+i+']=this.value" value="'+esc(flow[i])+'" placeholder="'+['예) 통화 메모','예) 날짜와 수량을 찾아 표시','예) 출고 요청서'][i]+'">').join('')+'<div class="actions">'+action('목록','review()','')+action('AI가 도울 단계 찾기','plan()')+'</div>',list())}
+function plan(){const v=flow.join(' ');idx=rules.findIndex(r=>r[0].test(v));if(idx<0)idx=rules.findIndex(r=>r[0].test(selected));if(idx<0)idx=3;pick(idx)}
+function pick(i){idx=i;view('<span class="k">역할 나누기</span><h1>어디까지 맡겨 볼까요?</h1><p>'+esc(selected)+'</p>'+rules.map((r,j)=>action(r[2]+(j===i?'<small>사람이 할 일 · '+r[3]+'</small>':''),'pick('+j+')','choice '+(j===i?'pick':''))).join('')+'<div class="actions">'+action('이전','detail()','')+action('검토 연습하기','exercise()')+'</div>','<h2>내 작업 순서</h2>'+flow.map((v,j)=>'<div class="card">'+(j+1)+'. '+esc(v||'미작성')+'</div>').join('')+'<p>내용에 나온 단어로 먼저 골랐어요. 맞지 않으면 직접 바꿔 보세요.</p>')}
+function demo(){selected='가상 연습 · 통화 메모 정리';flow=['통화 메모','날짜와 수량 확인','출고 요청서'];idx=0;trial='';exercise()}
+function exercise(){view('<span class="k">검토 연습　·　가상 사례</span><h1>이대로 고객에게 보내도 될까요?</h1><div class="note"><b>통화 메모</b><br>수건 200장. 금요일 출고 희망. 공장 답변 대기 중.</div><div class="card"><b>AI가 쓴 문장</b><br>수건 200장은 금요일에 출고됩니다.</div><br><label for="trial">고객에게 보낼 말로 고쳐 보세요.</label><textarea id="trial" rows="3" maxlength="500" oninput="trial=this.value">'+esc(trial)+'</textarea>'+action('예시와 비교','compare()')+'<div id="answer" aria-live="polite"></div>', '<h2>내가 고른 역할</h2><p>'+rules[idx][2]+'</p><strong>내가 확인할 것</strong><p>'+rules[idx][3]+'</p>'+action('다시 고르기','pick(idx)','soft'))}
+function compare(){if(!trial.trim()){ $('answer').textContent='먼저 한 문장만 써 보세요. 금요일 출고가 확정됐나요?';$('trial').focus();return }$('answer').innerHTML='<div class="note"><b>금요일은 희망일이에요.</b><br>“수건 200장은 금요일 출고가 가능한지 공장에 확인 중입니다. 답변을 받으면 안내드리겠습니다.”</div><p>내 문장에서도 희망과 확정이 구분되나요?</p>'+action('내 업무에 적용하기','finish()');$('answer').scrollIntoView({block:'nearest'})}
+function record(){return items().map(x=>stages[x.i][0]+' · '+x.t).join('\n')}
+function discover(){view('<h1>AI와 빠진 일 찾기</h1><p>아래 글을 AI에 보내면 한 번에 한 장면씩 물어보도록 했어요.</p>'+ready('내 업무를 하나씩 찾아내는 인터뷰를 해 주세요. 지금까지 기록한 일은 다음과 같습니다.\n'+(record()||'아직 떠오르는 일이 없습니다.')+'\n출근부터 퇴근까지, 중간에 끼어든 일과 주간·월간 업무까지 빠진 장면을 하나씩 질문하세요. 이미 답한 것은 건너뛰고 모르겠다면 구체적 예를 들어 주세요. 실제 기밀이나 고객정보를 요구하지 마세요. 제가 끝이라고 하면 업무별 입력, 행동, 결과를 표로 정리하고 공통 단계를 찾아주세요. 빈도는 추정하지 마세요. 이제 첫 질문만 해 주세요.')+action('목록으로','review()','soft'),list())}
+function finish(){view('<span class="k">내 업무에 적용하기</span><h1>'+esc(selected)+'</h1><p>AI에 맡길 일 · '+rules[idx][2]+'</p><div class="note">내가 확인할 일 · '+rules[idx][3]+'</div>'+ready('업무를 직접 돌아보며 AI가 도울 단계를 찾는 연습 중입니다. 다음은 제가 작성한 기록입니다.\n'+record()+'\n선택한 일 · '+selected+'\n'+flow.map((v,i)=>['입력','행동','결과'][i]+' · '+(v||'미정')).join('\n')+'\n먼저 기록에서 공통으로 보이는 작은 작업 한 가지를 짚고 실제로 되풀이하는지 확인해 주세요. 근거가 없으면 가장 손이 많이 가는 단계를 물어보세요. 답을 기다린 뒤 “'+rules[idx][2]+'”를 가상 예시로 시연하세요. 제가 확인할 부분은 “'+rules[idx][3]+'”입니다. 희망과 확정을 구분하고 모르는 값은 비워 두세요. 수정 의견을 받아 [빈칸]을 넣은 재사용 요청문을 만들어 주세요. 개인정보와 원본 자료를 요구하지 마세요. 쉬운 말로 질문은 한 번에 하나씩만 하세요.')+'<div class="actions">'+action('다른 일 연습','review()','')+action('목록 저장','save()','soft')+'</div>',list())}
+function save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+record()+'\n\n'+$('out').value],{type:'text/plain;charset=utf-8'}));a.download='내업무.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+walk()
 </script></body></html>
