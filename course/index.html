@@ -707,7 +707,7 @@ const TRY={
 function noteV(){
  const L=lines(),av=lastAI(),pk=S.order.filter(n=>S.picks[n]),nf=S.nf,f5=c5Mine()||c5Text();
  return `<article class="nb card"><header class="ch"><p class="no">${doneN()===7?'카드 일곱 장을 다 모았어요':'카드 '+doneN()+'/7'}</p><h1>학습 기록</h1></header>
- <section class="sec"><h2>내가 만든 질문</h2><p>모은 카드는 활동 진행률입니다. 최근 실습 결과는 따로 확인하세요.</p><b>${checkStatus()}</b><div class="row"><button class="btn sm" data-act="card" data-n="4">자료 선별 복습</button><button class="btn sm" data-act="card" data-n="6">원문 검증 복습</button></div><p>업무용 수첩에도 남기려면 질문을 복사한 뒤 <a href="../practice/" target="_blank" rel="noopener">질문 연습장 ↗</a>의 첫 칸에 붙여 넣고 ‘수첩에 저장’을 누르세요.</p>
+ <section class="sec"><h2>내가 만든 질문</h2><p>모은 카드는 활동 진행률입니다. 최근 실습 결과는 따로 확인하세요.</p><b>${checkStatus()}</b><div class="row"><button class="btn sm" data-act="card" data-n="4">자료 선별 복습</button><button class="btn sm" data-act="card" data-n="6">원문 검증 복습</button></div><p>업무용 수첩에도 남기려면 질문을 복사한 뒤 <a href="../practice/" target="_blank" rel="noopener">새 질문 쓰기 ↗</a>의 첫 칸에 붙여 넣고 ‘수첩에 저장’을 누르세요.</p>
  <label class="f" for="qn">이 질문의 이름 <small>언제 꺼내 쓸지 적어 두면 찾기 쉬워요.</small></label><input type="text" id="qn" data-f="qname" value="${esc(S.qname)}" placeholder="예: 주간 보고 틀 만들 때">
  ${S.orig||S.first?`<div class="kv"><span class="k">처음 한 줄</span><p>${esc(S.orig||S.first)}</p></div>`:''}
  <div class="kv"><span class="k">지금</span><div id="nq">${L.length?`<div class="q">${lnHTML(L)}</div>`:'<p class="empty">카드 2에서 질문을 만들면 여기 쌓여요.</p>'}</div></div>

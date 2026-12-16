@@ -96,7 +96,7 @@ function reviewAnswers(title,rows,notice,page,steps=[]){
     if(result.invalid){status.textContent='입력값을 확인해 주세요. 각 답변은 4,000자, 업무 단계는 150개까지 가능합니다.';return}
     throw Error()
    }
-   status.textContent='제출을 확인했습니다. '+({mindset:'이제 업무 흐름도에서 한 가지 일을 골라 보세요.',course:'학습 기록에서 질문을 복사해 연습장에 남겨 보세요.',practice:'질문을 보관하려면 수첩에도 따로 저장하세요.',executive:'회의에서 확인할 근거와 다음 행동을 정해 보세요.'}[page]||'다른 업무는 각각 따로 제출해 주세요. 기록은 내려받아 보관할 수 있어요.')
+   status.textContent='제출을 확인했습니다. '+({mindset:'이제 업무 흐름도에서 한 가지 일을 골라 보세요.',course:'학습 기록의 질문을 내 수첩에 남겨 보세요.',practice:'질문을 보관하려면 수첩에도 따로 저장하세요.',executive:'회의에서 확인할 근거와 다음 행동을 정해 보세요.'}[page]||'다른 업무는 각각 따로 제출해 주세요. 기록은 내려받아 보관할 수 있어요.')
    send.hidden=true
   }catch{status.textContent='저장 여부를 확인하지 못했어요. 이 창에서 내용을 바꾸지 말고 잠시 후 다시 제출해 주세요.'}
   finally{clearTimeout(timer);controls.forEach(x=>x.disabled=send.hidden&&x!==back)}

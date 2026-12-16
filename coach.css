@@ -66,3 +66,16 @@ body:has(#mentor[data-mode=guide]) header{padding:24px 30px;grid-template-column
 #mentor #recall{padding:12px;background:#f1f6ee;border-radius:12px}
 #mentor #workPlan{border:2px solid #20735f}
 #mentor #lessonTip button{margin-top:12px}
+#mentor[data-mode=guide]:not(.started){display:block;max-width:780px;margin:32px auto;background:#fff}
+#mentor[data-mode=guide]:not(.started) .workmap{display:none}
+#mentor[data-mode=guide]:not(.started) .conversation{padding:clamp(18px,4vw,46px)}
+#mentor[data-mode=guide]:not(.started) :is(h1,.sub){text-align:center}
+#mentor[data-mode=guide]:not(.started) h1{margin-top:12px}
+#mentor[data-mode=guide]:not(.started) .coachTop:first-child{display:none}
+#mentor .sendNotice{display:block;margin-top:10px}
+#mentor #questionPanel{border:1px solid #b9d5c8;background:white;border-radius:14px;padding:16px}
+#mentor #questionDraft{border:1px solid #93aea2;border-radius:10px;padding:10px;font-size:16px}
+#mentor .questionActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#mentor .questionActions button{font-size:14px}
+#mentor #promptNotice{font-size:14px;color:var(--leaf)}
+@media(max-width:750px){#mentor[data-mode=guide]:not(.started){margin:14px auto}#mentor[data-mode=guide]:not(.started) h1{font-size:26px}#mentor .composeBox #sendChat{font-size:15px;padding:10px 14px}}
