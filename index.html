@@ -1,31 +1,29 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; img-src 'self' data:"><link rel="stylesheet" href="./coach.css?v=4"><script defer src="./conversation.js?v=3"></script><script defer src="./coach.js?v=4"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; img-src 'self' data:"><link rel="stylesheet" href="./coach.css?v=4"><script defer src="./conversation.js?v=3"></script><script defer src="./coach.js?v=5"></script>
 <title>오늘도 하나 해결했습니다 · AI 업무 교육</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#183e36;font:16px/1.6 system-ui,sans-serif;word-break:keep-all}main{width:min(1060px,92%);margin:auto;padding:24px 0 54px}nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:4px solid #e69a30;outline-offset:4px}small{display:block;color:#49655d;font-size:15px}footer{margin-top:24px;color:#49655d;font-size:14px}
 @media(max-width:680px){nav{font-size:14px}}
 .destinations,.route{display:flex;gap:18px;align-items:center}.destinations a{text-decoration:none;font-weight:600}.destinations a:hover,.route a:hover{text-decoration:underline}
-.route{margin-top:26px;gap:0;background:#e5ede6;border-radius:16px;padding:5px}.route a{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;padding:12px 3px;text-decoration:none;border-radius:12px;font-weight:650}.route a[aria-current]{background:#10483e;color:white}.route b{background:#fff;color:#10483e;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px}.route a[aria-current] b{background:#ffdc8d}.routes{display:grid;grid-template-columns:1fr 1fr;gap:14px}.routes details{border:1px solid #cedcd5;border-radius:16px;padding:20px;background:white}.routes summary{cursor:pointer;font-weight:bold;font-size:19px}.routes small{margin-left:20px;font-weight:400}.routes a{display:block;padding:10px 0}.routes p{font-size:14px}.routes details[open]{border-color:#5c907d}
-@media(max-width:680px){.routes{grid-template-columns:1fr}.route{margin-top:14px}.route a{font-size:14px;letter-spacing:-.055em;gap:4px}.route b{width:18px;height:18px;font-size:12px}.destinations{gap:15px}nav{gap:8px}main{padding-top:14px}}
+.route{margin-top:26px;gap:0;background:#e5ede6;border-radius:16px;padding:5px}.route a{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;padding:12px 3px;text-decoration:none;border-radius:12px;font-weight:650}.route a[aria-current]{background:#10483e;color:white}.route b{background:#fff;color:#10483e;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px}.route a[aria-current] b{background:#ffdc8d}.routes details{border:1px solid #cedcd5;border-radius:16px;padding:20px;background:white}.routes summary{cursor:pointer;font-weight:bold;font-size:19px}.routes small{margin-left:20px;font-weight:400}.routes a{display:block;padding:10px 0}.routes p{font-size:14px}.routes details[open]{border-color:#5c907d}
+@media(max-width:680px){.route{margin-top:14px}.route a{font-size:14px;letter-spacing:-.055em;gap:4px}.route b{width:18px;height:18px;font-size:12px}.destinations{gap:10px}nav{gap:8px}main{padding-top:14px}}
 </style><script src="./handoff.js"></script></head><body><main>
-<nav><b>오늘도 하나 해결했습니다</b><div class="destinations"><a href="#lessons">더 배우기</a><a href="./practice/#book" target="_blank" rel="noopener">내 수첩 ↗</a><a href="#manager">관리자</a></div></nav>
+<nav><b>오늘도 하나 해결했습니다</b><div class="destinations"><a href="#lessons">더 배우기</a><a href="./practice/#book" target="_blank" rel="noopener">내 수첩 ↗</a><a href="./executive/" target="_blank" rel="noopener">관리자 ↗</a></div></nav>
 <div class="route" aria-label="업무 개선 순서"><a href="#mentor" aria-current="step"><b>1</b>내 일 설명</a><a href="#editFlow" id="planLink"><b>2</b>방법 정하기</a><a href="./practice/#result" target="_blank" rel="noopener"><b>3</b>써 본 뒤 기록</a></div>
 <div id="mentor" data-mode="guide"></div>
 <div class="routes">
 <details id="lessons"><summary>더 배우기 <small>AI 첫걸음 · 기초 카드 7장</small></summary>
 <a href="./mindset/">AI, 어떻게 생각하세요? · 12분</a>
 <a href="./course/">습관 진단과 기초 학습 · 20~30분</a>
-<a href="./practice/">질문 연습장과 수첩</a>
+<a href="./practice/">질문 연습장</a>
 <p>모든 과정을 차례로 보고 싶다면 인식 전환 → 업무 흐름도 → 기초 학습 → 질문 연습 → 결과 기록 순으로 진행하세요. 전체 학습 예상 시간은 67~77분이며 대화 시간에 따라 달라집니다.</p></details>
-<details id="manager"><summary>관리자 과정 <small>팀 토론 · 개선 회의 준비</small></summary>
-<a href="./mindset/#team">1. 팀의 기준 정하기 · 10분</a>
-<a href="./executive/">2. 개선할 업무와 확인 기준 정하기</a>
-</details></div>
+</div>
 <script>
 function revealSection(){
- const box=document.getElementById(location.hash.slice(1))
- if(box?.tagName==='DETAILS'){box.open=true;box.scrollIntoView({block:'nearest'})}
+ if(location.hash==='#manager'){location.replace('./executive/');return}
+ const box=document.getElementById('lessons')
+ if(location.hash==='#lessons'){box.open=true;box.scrollIntoView({block:'nearest'})}
 }
 window.addEventListener('hashchange',revealSection)
 document.querySelectorAll('.destinations a[href^="#"]').forEach(a=>a.onclick=()=>document.getElementById(a.hash.slice(1)).open=true)

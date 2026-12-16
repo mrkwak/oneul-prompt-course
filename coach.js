@@ -5,7 +5,6 @@
  const maxChars=guide?300:16000
  const cards=['','AI가 먼저 질문하게 하기','질문에 상황과 목적 더하기','답변의 형식 정하기','필요한 자료만 고르기','답변을 구체적으로 고치기','원문과 대조하기','긴 대화 정리하기']
  const tips=['','막막할 때는 AI에게 한 번에 하나씩 질문해 달라고 해보세요.','무엇을, 왜, 어떤 상황에서 하는지 알려 주세요.','누가 읽을지, 얼마나 길게, 어떤 형식으로 받을지 정하세요.','필요한 부분과 뽑아낼 항목을 먼저 정하세요.','남길 부분과 바꾸고 싶은 부분을 따로 말해 보세요.','날짜와 수량은 원문에서 다시 확인하세요.','결정한 것과 남은 일을 나눠 정리해 달라고 해보세요.']
- const root=guide?'./':'../'
  host.innerHTML=`
  <div class="conversation">
   <div class="coachTop"><b><span aria-hidden="true">✳</span> ${guide?'AI 업무 코치':'AI 질문 연습'}</b>
@@ -14,7 +13,7 @@
   <p class="sub">${guide?'최근 한 일을 한 줄로 적어 보세요. 오늘은 바꿔 볼 방법 하나만 정하면 됩니다.':'보낼 내용을 확인하세요. 답을 받은 뒤 같은 대화에서 수정도 요청할 수 있어요.'}</p>
   ${guide?'<div class="startOptions"><button type="button" id="unsure">뭘 적을지 모르겠어요</button><a href="./try-ai/" id="manual" target="_blank" rel="noopener">AI 없이 직접 작성 ↗</a></div><p id="recall" hidden>방금 끝낸 일에서 처음 열었던 화면이나 자주 확인한 항목을 떠올려 보세요. 이름과 실제 자료는 빼 주세요.</p>':''}
   <div id="thread" role="log" aria-label="나와 AI의 대화" tabindex="0"></div>
-  ${guide?'<div id="nextActions" hidden><button id="jumpDraft" class="accent">방법 정하기 ↓</button><button id="jumpTip">추천 요령 ↓</button></div>':''}
+  ${guide?'<div id="nextActions" hidden><button id="jumpDraft" class="accent">방법 정하기 ↓</button></div>':''}
   <div id="composer">
    <label for="say" id="sayLabel">${guide?'내가 하는 일':'보낼 질문'}</label>
    <div class="composeBox"><textarea id="say" rows="3" autocomplete="off" placeholder="${guide?'무슨 일을 했는지부터 적어 주세요.':'질문을 입력하세요.'}"></textarea>
@@ -24,7 +23,7 @@
    <details><summary>전송 범위와 보관 안내</summary>보낼 때마다 입력 내용, 이전 대화 요약과 최근 문답 최대 12쌍이 Google Apps Script를 거쳐 OpenAI에 전달됩니다. OpenAI는 악용 방지를 위해 일반적으로 최대 30일간 내용을 보관할 수 있습니다. 대화 원문은 설문 시트로 보내지 않습니다. 수첩에 직접 저장한 문답만 이 브라우저에 남습니다.</details>
   </div>
   <p id="chatStatus" role="status"></p>
-  <div class="coachTop"><small id="round">AI 응답 0회</small><a href="${root}practice/#book" target="_blank" rel="noopener">내 수첩 ↗</a></div>
+  <div class="coachTop"><small id="round">AI 응답 0회</small>${guide?'':'<a href="../practice/#book" target="_blank" rel="noopener">내 수첩 ↗</a>'}</div>
  </div>
  ${guide?`<div class="workmap">
   <div class="coachTop"><b>내 업무 흐름</b><span id="draftTag">초안</span></div>
@@ -50,10 +49,11 @@
    <textarea id="stepText" rows="5" placeholder="한 줄에 한 단계씩 입력"></textarea>
    <small>한 줄에 한 단계씩 적으세요. 방법과 업무 정보는 흐름도 탭에 임시 저장됩니다. 설문은 따로 제출합니다.</small>
    <button class="accent" id="toFlow">업무 흐름도에서 방법 확정하기 ↗</button>
-   <button id="toPractice">이 순서로 질문 연습하기 ↗</button>
    <p id="mapError" role="alert"></p>
   </div>
-  <div id="lessonTip" hidden><b>지금 필요한 요령</b><p></p><a target="_blank" rel="noopener"></a><button id="withTopic" hidden>업무 이름으로 추천 카드 연습 ↗</button><small id="tipStatus" role="status"></small></div>
+  <details id="lessonTip" hidden><summary>추천 요령과 추가 연습</summary><p></p><a target="_blank" rel="noopener"></a><button id="withTopic" hidden>업무 이름으로 추천 카드 연습 ↗</button><small id="tipStatus" role="status"></small>
+   <button id="toPractice" hidden>이 순서로 질문 연습하기 ↗</button>
+  </details>
 
  </div>`:''}`
  const el=id=>host.querySelector('#'+id)
@@ -81,7 +81,8 @@
   if(guide){
    changed.clear()
    for(const field of Object.values(fields))el(field).value=''
-   el('nextActions').hidden=true
+   el('lessonTip').open=false;el('tipStatus').textContent=''
+   el('nextActions').hidden=el('toPractice').hidden=true
    el('latest').hidden=el('editFlow').hidden=el('lessonTip').hidden=true
    el('latestText').textContent=''
    el('mapHint').textContent='첫 답변이 오면 여기에 업무 순서가 나타나요.'
@@ -143,7 +144,7 @@
    if(!changed.has(k)&&typeof data.work?.[k]==='string'&&(k!=='plan'||data.ready))el(field).value=data.work[k]
   }
   if(data.ready){
-   el('nextActions').hidden=el('editFlow').hidden=false
+   el('nextActions').hidden=el('editFlow').hidden=el('toPractice').hidden=false
    if(!data.steps.length)el('contextBox').open=true
   }
   el('mapHint').textContent=edited?'직접 수정한 순서를 유지했어요.':data.ready?'정리한 순서를 확인하거나 계속 설명해 주세요.':data.steps.length?'필요할 때 ‘여기까지 정리’를 눌러 보세요.':'어떤 행동부터 시작했는지 알려 주세요.'
@@ -205,7 +206,6 @@
    input.focus({preventScroll:true});status.scrollIntoView({block:'center'})
   })
   el('jumpDraft').onclick=()=>{el('editFlow').scrollIntoView({block:'start'});el('workPlan').focus({preventScroll:true})}
-  el('jumpTip').onclick=()=>el('lessonTip').scrollIntoView({block:'center'})
   for(const [k,field] of Object.entries(fields))el(field).oninput=()=>changed.add(k)
   const steps=()=>el('stepText').value.split('\n').map(s=>s.trim()).filter(Boolean)
   el('stepText').oninput=()=>{edited=true;draw(steps())}

@@ -33,7 +33,6 @@ aside p,.label{color:var(--green);font-weight:800;font-size:16px;letter-spacing:
 aside button{width:100%;background:none;border:0;border-radius:0;display:flex;align-items:center;gap:14px;padding:14px 10px}
 aside span{color:var(--hint);font-size:15px;font-variant-numeric:tabular-nums}
 aside [aria-current=step]{background:#deebe3;border-left:4px solid var(--green);color:#004f40}
-#team{border-top:1px solid var(--line);margin-top:22px}
 h1,h2{letter-spacing:-.045em;line-height:1.3;margin:0 0 16px}
 h1{font-size:clamp(30px,3.3vw,44px);outline:none}
 h2{font-size:23px;margin-top:30px}
@@ -78,7 +77,6 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
  #steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
  aside button{flex-direction:column;gap:2px;font-size:15px;text-align:center;padding:8px 2px;border-radius:6px}
  aside [aria-current=step]{border:0;box-shadow:inset 0 -3px var(--green)}
- #team{margin-top:8px;flex-direction:row;justify-content:center;gap:8px;min-height:42px}
  nav{gap:8px 18px}nav strong{width:100%}nav a{font-size:15px}
 }
 @media(max-width:600px){
@@ -89,7 +87,13 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
  th,td{padding:9px 5px;font-size:16px}.example,.feedback,.pair>div{padding:16px}
 }
 </style>
-<script src="../handoff.js"></script></head>
+<script>
+function openLegacyTeamLink(){
+ if(location.hash==='#team')location.replace('../executive/')
+}
+openLegacyTeamLink()
+window.addEventListener('hashchange',openLegacyTeamLink)
+</script></head>
 <body>
 <header><nav aria-label="다른 과정"><strong>AI, 어떻게 생각하세요?</strong>
 <a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../try-ai/" target="_blank" rel="noopener noreferrer">업무 흐름도 ↗</a>
@@ -104,7 +108,6 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <button><span>03</span>내 역할</button>
 <button><span>04</span>남는 시간</button>
 </div>
-<button id="team"><span>선택</span>팀 토론 · 10분</button>
 </aside>
 <div>
 <section>
@@ -241,26 +244,7 @@ document.getElementById('toCoach').onclick=()=>{
 <p id="recap"></p>
 <div class="row"><button data-page="2">← 내 계획 다듬기</button><button class="copyPlan">내 계획 복사</button></div>
 <p id="missing" class="hint"></p><button id="reviewMindset">익명 응답 검토·제출</button>
-<h2>이제 내 업무에 적용해 보세요</h2><p>방금 생각한 일을 하나 고르고 처음 한 행동부터 적어 보세요. 개인 계획은 자동으로 옮기지 않습니다.</p><a href="../try-ai/" target="_blank" rel="noopener">내 업무 흐름도 시작하기 ↗</a><div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a><button class="primary" data-page="4">팀 토론 보기 · 선택 →</button></div>
-</section>
-<section hidden>
-<p class="label">선택 활동　·　함께 10분</p>
-<h1 tabindex="-1">다음에도 끝난 시간을 솔직하게 말할 수 있을까요?</h1>
-<p>개인 활동에서 고른 답은 공유하지 않아도 돼요. 팀장과 동료가 같은 상황을 놓고 함께 이야기해 보세요.</p>
-<h2>2분 · 두 반응을 비교해 보세요.</h2>
-<p>오후 3시 마감인 일을 오전 11시에 검토까지 마치고 보고했습니다.</p>
-<div class="pair"><div><b>첫 번째 반응</b>“벌써 끝났어요? 그럼 이 자료도 오늘까지 부탁해요.”</div><div><b>두 번째 반응</b>“어떤 방법이 효과가 있었나요? 다음 일의 우선순위도 같이 정해 봅시다.”</div></div>
-<p>이번에 급한 일이 더 생겼다면 어떻게 달라질까요? 비슷한 일이 매번 반복된다면 어떨까요?</p>
-<h2>5분 · 우리 팀의 기준을 이야기해 보세요.</h2>
-<ol><li>일찍 끝내고 잠깐 쉬려면 어떤 기준을 확인해야 할까요?</li><li>추가 업무와 기존 업무의 우선순위는 누가 정할까요?</li><li>더 나은 방법을 찾고 동료에게 공유하는 시간은 어떻게 인정할까요?</li><li>AI를 어디에 썼고 무엇을 확인했는지 어느 정도까지 알리면 좋을까요?</li></ol>
-<h2>3분 · 합의할 수 있는 한 문장을 만드세요.</h2>
-<p class="example">토론용 예시　“예정보다 일찍 끝나면 검토 결과를 먼저 공유하고, 남는 시간은 팀의 휴식 기준과 업무 우선순위를 함께 확인해 정한다.”</p>
-<p>회사 방침과 맞는지 확인하세요. 팀에서 정할 수 없는 부분은 누구에게 물어볼지 정해 두세요.</p>
-<label for="teamLine">우리 팀에서 합의한 한 문장 · 선택</label>
-<textarea id="teamLine" rows="2" maxlength="300" placeholder="실명과 내부 자료는 빼 주세요."></textarea>
-<button id="sendTeam">이 문장을 워크북의 판단 기준으로 옮기기 ↗</button>
-<p id="teamStatus" role="status">직접 옮길 때만 새 탭에 채웁니다. 제출은 별도로 선택합니다.</p>
-<div class="controls"><button id="back">개인 활동으로 돌아가기</button><a href="../executive/" target="_blank" rel="noopener noreferrer">임원용 워크북 ↗</a></div>
+<h2>이제 내 업무에 적용해 보세요</h2><p>방금 생각한 일을 하나 고르고 처음 한 행동부터 적어 보세요. 개인 계획은 자동으로 옮기지 않습니다.</p><a href="../try-ai/" target="_blank" rel="noopener">내 업무 흐름도 시작하기 ↗</a><div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a></div>
 </section>
 <div id="status" role="status"></div>
 <textarea id="manual" aria-label="직접 복사할 내용" readonly hidden rows="5"></textarea>
@@ -274,7 +258,6 @@ const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
 const sections=all('section');
 const menu=all('aside button');
-let personal=0;
 function clearMessage(){
  $('#status').textContent='';
  $('#manual').hidden=true;
@@ -282,7 +265,6 @@ function clearMessage(){
 }
 function show(index){
  clearMessage();
- if(index<4)personal=index;
  sections.forEach((section,i)=>section.hidden=i!==index);
  menu.forEach((button,i)=>i===index?button.setAttribute('aria-current','step'):button.removeAttribute('aria-current'));
  const work=$('#myWork').value.trim();
@@ -293,7 +275,6 @@ function show(index){
 }
 menu.forEach((button,i)=>button.onclick=()=>show(i));
 all('[data-page]').forEach(button=>button.onclick=()=>show(Number(button.dataset.page)));
-$('#back').onclick=()=>show(personal);
 function choices(group,answers){
  const buttons=Array.from(group.querySelectorAll('button'));
  buttons.forEach((button,i)=>{
@@ -311,7 +292,7 @@ choices(sections[0].querySelector('.choices'),[
  '내가 답을 아는 작은 일로 시험해 보세요. 숫자와 날짜를 원문과 맞춰 보면 어느 부분을 직접 확인해야 할지 보여요.',
  '한 번이면 직접 처리하는 게 나을 수 있어요. 같은 작업이 반복될 때 쓸 빈 양식 하나를 만들어 달라고 하면 어떨까요?',
  '첫 답에서 빠진 조건 하나를 찾아보세요. 다음에는 그 조건을 먼저 말할 수 있다면 내 판단 기준이 하나 생긴 거예요.',
- '어떤 도구를 허용하는지, 사용 사실을 언제 밝혀야 하는지 팀 기준부터 확인하세요. 기준이 없다면 마지막 팀 토론에서 함께 물어볼 수 있어요.'
+ '어떤 도구를 허용하는지, 사용 사실을 언제 밝혀야 하는지 팀 기준부터 확인하세요. 기준이 없다면 사용 전에 담당자에게 확인하세요.'
 ]);
 choices(sections[3].querySelector('.choices'),[
  '무엇을 마쳤고 어떤 조건을 확인했는지 함께 알려 보세요. AI 사용을 알리는 기준이 있다면 그 기준도 따르세요.',
@@ -389,9 +370,6 @@ function missingChoice(){
 }
 document.addEventListener('click',missingChoice)
 missingChoice()
-document.getElementById('sendTeam').onclick=()=>passLine('../executive/','team',document.getElementById('teamLine').value.trim(),document.getElementById('teamStatus'))
-if(location.hash==='#team')show(4)
-window.addEventListener('hashchange',()=>{if(location.hash==='#team')show(4)})
 $('#reviewMindset').onclick=()=>{
  const answers=all('.choices').map(group=>[group.getAttribute('aria-label'),group.querySelector('[aria-pressed=true]')?.textContent])
  reviewAnswers('익명 응답 검토·제출',answers,'선택한 두 항목만 표시합니다. 이름, 부서, 직접 적은 질문과 계획은 제외합니다.','mindset')
