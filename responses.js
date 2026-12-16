@@ -4,6 +4,30 @@ const responseIds=new Map()
 function maskAnswer(value){
  return String(value??'').trim().replace(/(?:https?:\/\/|www\.)\S+|[\w.+-]+@[\w.-]+\.[a-z]+|(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?|0\d{1,2}[- .]?\d{3,4}[- .]?\d{4}|주문\s*번호\s*[:#-]?\s*[a-z0-9-]+/gi,'[제외]')
 }
+function workRef(){
+ return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>String.fromCharCode(65+v%26)).join('')
+}
+function validTimes(x){
+ if([x.minutes,x.after].some(v=>v!==''&&v!=null&&(!Number.isFinite(+v)||+v<0||+v>100000))){
+  alert('시간은 0~100000분 사이로 적어 주세요.');return false
+ }
+ return true
+}
+function effectFields(x,target){
+ const time=(key,label)=>'<label for="'+key+'">'+label+' (분) · 선택</label><input type="number" min="0" step="any" id="'+key+'" value="'+esc(x[key]||'')+'" oninput="'+target+'.'+key+'=this.value">'
+ const area=(key,label)=>'<label for="'+key+'">'+label+' · 선택</label><textarea id="'+key+'" rows="2" maxlength="500" oninput="'+target+'.'+key+'=this.value">'+esc(x[key]||'')+'</textarea>'
+ return '<h2>무엇이 달라졌나요?</h2><p>같은 분량의 업무로 비교하세요. 검토와 수정 시간도 포함해 주세요.</p>'+
+ time('minutes','적용 전')+time('after','적용 후')+area('savedWork','줄어든 작업')+area('problem','남은 문제')+
+ '<label for="again">다시 사용할까요?</label><select id="again" onchange="'+target+'.again=this.value">'+['','예','조건을 바꿔서','아니요','아직 모름'].map(v=>'<option value="'+v+'" '+(x.again===v?'selected':'')+'>'+(v||'선택 안 함')+'</option>').join('')+'</select>'
+}
+function workResult(x,stage){
+ const before=x.minutes||'',after=x.after||''
+ const delta=before&&after?Math.round((before-after)*100)/100:''
+ return [stage+' · 업무번호 '+(x.ref||'미연결'),'적용 전(분) '+(before||'미기록'),'적용 후(분) '+(after||'미기록'),
+ delta!==''?'절약(분) '+delta:'절약(분) 미계산',x.workName&&'대상 업무 '+x.workName,
+ x.savedWork&&'줄어든 작업 '+x.savedWork,x.problem&&'남은 문제 '+x.problem,x.again&&'재사용 '+x.again,
+ x.result&&'결과 '+x.result].filter(Boolean).join('\n')
+}
 function reviewAnswers(title,rows,notice,page,steps=[]){
  const anonymous=page==='mindset'
  const dialog=document.createElement('dialog')
@@ -42,6 +66,7 @@ function reviewAnswers(title,rows,notice,page,steps=[]){
  if(!values.some(Boolean)||(anonymous&&values.some(x=>!x))||(page==='practice'&&!values[1])){
   status.textContent=anonymous?'두 항목을 모두 선택한 후 제출할 수 있어요.':page==='practice'?'써 본 결과를 먼저 작성해 주세요.':'먼저 답변을 작성해 주세요.'
   send.disabled=true
+  if(anonymous){back.textContent=values[0]?'두 번째 선택으로 돌아가기':'첫 번째 선택으로 돌아가기';dialog.addEventListener('close',()=>show(values[0]?3:0),{once:true})}
  }
  back.onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(back.disabled)e.preventDefault()}
@@ -71,7 +96,7 @@ function reviewAnswers(title,rows,notice,page,steps=[]){
     if(result.invalid){status.textContent='입력값을 확인해 주세요. 각 답변은 4,000자, 업무 단계는 150개까지 가능합니다.';return}
     throw Error()
    }
-   status.textContent='제출을 확인했습니다.'
+   status.textContent='제출을 확인했습니다. '+({mindset:'이제 업무 흐름도에서 한 가지 일을 골라 보세요.',course:'학습 기록에서 질문을 복사해 연습장에 남겨 보세요.',practice:'질문을 보관하려면 수첩에도 따로 저장하세요.',executive:'회의에서 확인할 근거와 다음 행동을 정해 보세요.'}[page]||'다른 업무는 각각 따로 제출해 주세요. 기록은 내려받아 보관할 수 있어요.')
    send.hidden=true
   }catch{status.textContent='저장 여부를 확인하지 못했어요. 이 창에서 내용을 바꾸지 말고 잠시 후 다시 제출해 주세요.'}
   finally{clearTimeout(timer);controls.forEach(x=>x.disabled=send.hidden&&x!==back)}

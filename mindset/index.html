@@ -84,7 +84,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 </head>
 <body>
 <header><nav aria-label="다른 과정"><strong>AI, 어떻게 생각하세요?</strong>
-<a href="../try-ai/" target="_blank" rel="noopener noreferrer">업무 흐름도 ↗</a>
+<a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../try-ai/" target="_blank" rel="noopener noreferrer">업무 흐름도 ↗</a>
 <a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 ↗</a>
 <a href="../practice/" target="_blank" rel="noopener noreferrer">질문 연습장 ↗</a></nav></header>
 <main>
@@ -113,7 +113,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <button>AI를 쓴다고 말하기가 눈치 보여요.</button>
 </div>
 <p class="feedback" role="status"></p>
-<div class="controls"><span class="hint">선택 없이 넘어가도 돼요.</span><button class="primary" data-page="1">견적 비교해 보기 →</button></div>
+<div class="controls"><span class="hint">그냥 넘어가도 돼요. 익명 제출을 원하면 여기와 마지막 단계에서 하나씩 골라 주세요.</span><button class="primary" data-page="1">견적 비교해 보기 →</button></div>
 </section>
 <section hidden>
 <p class="label">02 / 04　·　4분</p>
@@ -177,8 +177,8 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <h2>다음번에 딱 한 가지 바꿔 본다면?</h2>
 <p id="recap"></p>
 <div class="row"><button data-page="2">← 내 계획 다듬기</button><button class="copyPlan">내 계획 복사</button></div>
-<button id="reviewMindset">익명 응답 검토·제출</button>
-<div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a><button class="primary" data-page="4">팀 토론 보기 · 선택 →</button></div>
+<p id="missing" class="hint"></p><button id="reviewMindset">익명 응답 검토·제출</button>
+<h2>이제 내 업무에 적용해 보세요</h2><p>방금 생각한 일을 하나 고르고 처음 한 행동부터 적어 보세요. 개인 계획은 자동으로 옮기지 않습니다.</p><a href="../try-ai/" target="_blank" rel="noopener">내 업무 흐름도 시작하기 ↗</a><div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a><button class="primary" data-page="4">팀 토론 보기 · 선택 →</button></div>
 </section>
 <section hidden>
 <p class="label">선택 활동　·　함께 10분</p>
@@ -200,7 +200,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 </div>
 </main>
 <footer>입력한 내용은 새로고침하면 사라져요. 남기고 싶은 계획은 복사해 두세요. ↗ 표시는 새 탭에서 열려요.</footer>
-<script src="../responses.js?v=2"></script>
+<script src="../responses.js?v=3"></script>
 <script>
 const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
@@ -251,7 +251,12 @@ choices(sections[3].querySelector('.choices'),[
  '바꾼 방법과 놓치기 쉬운 조건을 한 줄씩 남겨 보세요. 공유용 자료를 따로 만들어야 한다면 그 시간도 일정에 포함해야겠죠.',
  '혹시 일찍 알리면 일만 더 늘어날까 봐 걱정되나요? 그런 걱정을 줄이려면 팀장이 완료 보고를 받았을 때 어떻게 반응하면 좋을까요?'
 ]);
+const mine=document.createElement('p')
+$('#answers').prepend(mine)
+function syncRetry(){mine.textContent=$('#retry').value.trim()?'내가 쓴 질문 · '+$('#retry').value.trim():''}
+$('#retry').addEventListener('input',syncRetry)
 $('#reveal').onclick=()=>{
+ syncRetry()
  const box=$('#answers');
  box.hidden=!box.hidden;
  $('#reveal').setAttribute('aria-expanded',String(!box.hidden));
@@ -293,6 +298,14 @@ all('.copyPlan').forEach(button=>button.onclick=()=>{
  const plan=['delegate','verify','action'].filter(id=>$('#'+id).value.trim()).map(id=>$('label[for="'+id+'"]').textContent+' — '+$('#'+id).value.trim());
  copy(plan.join('\n'),button);
 });
+function missingChoice(){
+ const missing=all('.choices').findIndex(group=>!group.querySelector('[aria-pressed=true]'))
+ $('#missing').textContent=missing<0?'익명 제출할 두 항목을 선택했어요.':missing===0?'익명 제출을 원하면 첫 단계에서 망설인 이유를 골라 주세요.':'위에서 일찍 끝났을 때의 선택을 골라 주세요.'
+}
+document.addEventListener('click',missingChoice)
+missingChoice()
+if(location.hash==='#team')show(4)
+window.addEventListener('hashchange',()=>{if(location.hash==='#team')show(4)})
 $('#reviewMindset').onclick=()=>{
  const answers=all('.choices').map(group=>[group.getAttribute('aria-label'),group.querySelector('[aria-pressed=true]')?.textContent])
  reviewAnswers('익명 응답 검토·제출',answers,'선택한 두 항목만 표시합니다. 이름, 부서, 직접 적은 질문과 계획은 제외합니다.','mindset')

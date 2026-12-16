@@ -305,7 +305,7 @@ h1,h2,h3,.top .brand{font-family:inherit;font-weight:750;letter-spacing:-.035em}
 <div id="sbar"></div>
 <div id="app"></div>
 <div class="jung" id="jung"></div>
-<script src="../responses.js?v=2"></script>
+<script src="../responses.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -432,7 +432,8 @@ function load(){
  if(current)S=current;
  else previous=readProgress('oneul-prompt-v1');
 }
-const doneOK=n=>n===4?S.c4.want.length>0&&S.c4.sel.length>0:!!ready(n)&&(n!==2||cmpOK());
+// 이미 모은 카드는 복습을 시작해도 유지한다.
+const doneOK=n=>[4,6].includes(n)&&S.done[n]?true:n===4?S.c4.want.length>0&&S.c4.sel.length>0:!!ready(n)&&(n!==2||cmpOK());
 function recheck(){for(const k in S.done)if(!doneOK(+k))delete S.done[k]}
 
 /* 질문 만들기 */
@@ -490,7 +491,7 @@ const JM={test:'습관 찾기는 정답이 없어요. 평소 하던 대로 고�
 function top(){
  const show=S.view!=='start'&&S.view!=='test';
  const dk=S.view!=='start',un=S.jlog.length-S.jread;
- $('#top').innerHTML=`<div class="in"><button class="brand" data-act="home">AI 기초 학습</button><span class="sub">질문 쓰기와 답변 확인</span><span class="sp"></span>${dk?`<span class="clock" id="clk">${clk()}</span>`:''}${show?`<span class="prog">카드 ${doneN()}/7<span class="pq"> · 내 질문 ${qCount()}</span></span><button class="btn sm" data-act="go" data-v="note">학습 기록</button>`:''}</div>`;
+ $('#top').innerHTML=`<div class="in"><button class="brand" data-act="home">AI 기초 학습</button><a href="../" target="_blank" rel="noopener" style="font-size:13px;color:inherit">전체 과정 ↗</a><span class="sp"></span>${dk?`<span class="clock" id="clk">${clk()}</span>`:''}${show?`<span class="prog">카드 ${doneN()}/7<span class="pq"> · 내 질문 ${qCount()}</span></span><button class="btn sm" data-act="go" data-v="note">학습 기록</button>`:''}</div>`;
  document.documentElement.style.setProperty('--toph',$('#top').offsetHeight+'px');
 }
 function render(focus){
@@ -510,7 +511,7 @@ function startV(){
  return `<section class="hero"><div class="in"><div>
  <a href="../mindset/" target="_blank" rel="noopener" aria-label="AI, 어떻게 생각하세요? (새 탭)">AI, 어떻게 생각하세요? ↗</a>
  <h1>내 질문 다듬기</h1>
- <p class="lead">평소 AI에게 묻던 질문을 적어 보세요. 여섯 가지 질문에 답하면 나에게 필요한 학습 카드 두 장을 추천해 드려요.</p>
+ <p class="lead">예상 20~30분 · 평소 AI에게 묻던 질문을 적어 보세요. 여섯 가지 질문에 답하면 나에게 필요한 학습 카드 두 장을 추천해 드려요.</p>
  <p class="mute">입력한 내용은 이 브라우저에 저장돼요. 실명, 연락처, 사내 자료는 넣지 마세요.</p>
  ${previous?`<div class="box"><b>이 브라우저에 예전 학습 기록이 있어요.</b><p>이어서 하면 기록을 한 번 복사해요. 원래 기록과 질문 수첩은 그대로 남아요. 새로 시작하면 이 안내는 다시 나오지 않아요.</p><div class="row"><button class="btn pri" data-act="import">예전 기록으로 이어서 하기</button><button class="btn" data-act="newcourse">새로 시작하기</button></div></div>`:''}
  ${previous?'':started?`<div class="row" style="margin-top:22px"><button class="btn pri" data-act="resume">이어서 하기</button>${confirmReset?`<span class="confirm"><b>이 과정의 학습 기록만 지울까요?</b><button class="btn sm" data-act="reset">지우기</button><button class="btn sm" data-act="noreset" data-fid="noreset">그만두기</button></span>`:'<button class="btn" data-act="askreset">처음부터</button>'}</div>`:''}
@@ -538,11 +539,18 @@ function score(){const sc={t1:0,t2:0,t3:0,t4:0,t5:0,t6:0,t7:0};S.ans.forEach((a,
 function finishTest(){const sc=score();const top=Object.keys(sc).filter(k=>sc[k]>0).sort((a,b)=>sc[b]-sc[a]||HAB[a][1]-HAB[b][1]).slice(0,2).map(k=>HAB[k][1]);
  for(const d of [3,6])if(top.length<2&&!top.includes(d))top.push(d);S.top=top;S.tested=true;
  const cs=n=>sc[Object.keys(HAB).find(k=>HAB[k][1]===n)];S.order=[1,2,...[3,4,5,6,7].sort((x,y)=>(S.top.includes(y)-S.top.includes(x))||cs(y)-cs(x)||x-y)];dropRes();S.view='result'}
+function checkStatus(){
+ const a=S.c4,b=S.c6
+ const files=a.sel.length===1&&a.sel[0]==='f1'&&a.want.length===2&&['교육비','신청 마감일'].every(v=>a.want.includes(v))
+ const source=ANS.every((v,i)=>b.mk.includes(i)===!v.ok)
+ const status=(shown,correct)=>!shown?'미확인':correct?'정답':'다시 연습'
+ return '자료 선별 '+status(a.shown,files)+' · 원문 검증 '+status(b.shown,source)
+}
 function reviewCourse(){
  const rows=QS.map((q,i)=>[q.q,q.o[S.ans[i]]?.[0]])
  const cards=keys=>keys.map(n=>n+'번 '+CARDS[n-1].t).join('\n')
- rows.push(['추천 카드',cards(S.top)],['완료 카드',cards(Object.keys(S.done))],['비교 결과',S.cmp],['효과를 본 카드',cards(Object.keys(S.eff).filter(n=>S.eff[n]))])
- reviewAnswers('학습 응답 검토·제출',rows,'진단 선택과 학습 결과만 보여 드려요. 개인 질문, 첨삭 내용, 수첩은 제외합니다.','course')
+ rows.push(['추천 카드',cards(S.top)],['학습 진행과 이해 확인',(doneN()?'학습 '+doneN()+'/7':'진단 단계')+'\n'+checkStatus()+'\n'+cards(Object.keys(S.done))],['비교 결과',S.cmp],['효과를 본 카드',cards(Object.keys(S.eff).filter(n=>S.eff[n]))])
+ reviewAnswers('학습 응답 검토·제출',rows,'진단 선택, 진행률, 자료 선별·원문 검증 결과를 보여 드려요. 개인 질문, 첨삭 내용, 수첩은 제외합니다.','course')
 }
 function resultV(){
  const sc=score(),any=Object.values(sc).some(v=>v>0),newb=S.ans.filter((j,i)=>QS[i]&&/아직|본 적이 없어요|잘 모르겠어요/.test((QS[i].o[j]||[''])[0])).length>=3,hk=n=>Object.keys(HAB).find(k=>HAB[k][1]===n),nx=nextCard()||1;
@@ -588,7 +596,7 @@ function cmpV(st){const T=['고친 질문','처음 질문','비슷했어요','�
  <div class="kv"><span class="k">고친 질문</span><div class="cp" id="o-q2">${esc(qText())}</div><div class="row">${cbtn('q',{t:'고친 질문 복사',pri:1})}</div></div></div>${aiLinks()}
  <p><b>어느 쪽 답이 바로 쓸 만했나요?</b></p><div class="radios">${T.map(t=>`<label class="rd"><input type="radio" name="cmp" data-act="cmp" value="${t}" ${S.cmp===t?'checked':''}>${t}</label>`).join('')}</div>
  ${S.cmp==='처음 질문'||S.cmp==='비슷했어요'?'<p class="mute">그럴 때도 있어요. 간단한 질문은 짧아도 충분해요. 처음 답에서 무엇이 아쉬웠는지 \'왜\' 칸에 한 줄 더 적어 보면 차이가 나기 쉬워요.</p>':''}
- ${S.cmp==='아직 못 해 봤어요'?'<p class="mute">다음 단계로 가도 돼요. 카드 2는 비교해 보고 결과를 고르면 모을 수 있어요.</p>':''}
+ ${S.cmp==='아직 못 해 봤어요'?'<p class="mute">외부 AI 없이 아래 예시로 연습할 수 있어요. 카드 2는 내 질문을 직접 비교하고 결과를 고르면 모을 수 있어요.</p><div class="two"><div class="kv"><b>처음 · 회의 정리해 줘</b><p>배송 일정과 담당자를 논의했습니다.</p></div><div class="kv"><b>수정 · 담당자와 기한만 표로 줘</b><p>물류팀 | 금요일까지 도착일 확인</p></div></div><p>예시에서 누가 언제까지 무엇을 할지 바로 알 수 있는 쪽은 어느 쪽인가요?</p>':''}
  ${st<2?`<div class="row"><button class="btn pri" data-act="step" data-s="2" ${S.cmp?'':'disabled'}>다음</button>${S.cmp?'':'<span class="mute">하나를 골라 주세요.</span>'}</div>`:''}</section>`}
 function editV(){const q=S.q;return `<div class="box"><label class="f" for="e1">궁금한 주제</label><input type="text" id="e1" data-f="topic" value="${esc(q.topic)}">
  <label class="f" for="e2">왜</label><textarea id="e2" data-f="why">${esc(q.why)}</textarea>
@@ -645,7 +653,7 @@ const TRY={
  <div class="files">${FILES.map(f=>`<button class="fl ${c.shown&&f.need?'need':''}" data-act="file" data-k="${f.k}" data-fid="fl-${f.k}" aria-pressed="${c.sel.includes(f.k)}" ${c.shown?'disabled':''}><b>${f.n}</b><span>${f.s}</span>${c.shown?`<span class="in">${f.in}</span>`:''}</button>`).join('')}</div>
  <div class="grp"><b>AI에게 뽑아 달라고 할 것</b><div class="chips">${WANT.map(t=>`<button class="chip" data-act="want" data-v="${t}" data-fid="w-${t}" aria-pressed="${c.want.includes(t)}" ${c.shown?'disabled':''}>${t}</button>`).join('')}</div></div>
  ${c.shown?`<div class="box" role="status"><p><b>자료:</b> ${c.sel.length===1&&c.sel[0]==='f1'?'딱 맞게 골랐어요. 필요한 건 안내문 하나였어요.':c.sel.includes('f1')?'안내문은 잘 골랐어요. 2쪽에 두 가지가 다 있어서, 나머지는 이번엔 없어도 됐어요.':'필요한 건 안내문 하나였어요. 2쪽에 두 가지가 다 있어요.'}</p>
- <p><b>뽑을 것:</b> ${wantMsg(c.want)}</p>
+ <p><b>${checkStatus()}</b></p><p><b>뽑을 것:</b> ${wantMsg(c.want)}</p>
  <div class="bars"><div class="bar"><span>전부 줬을 때 · 자료 9개 (${desc(A)})</span><div class="tr"><div class="fi" style="width:100%"></div></div></div>
  <div class="bar me"><span>내가 고른 것 · 자료 ${sel.length}개 (${desc(M)})</span><div class="tr"><div class="fi" style="width:${Math.round(sel.length/FILES.length*100)}%"></div></div></div></div>
  <div class="row"><button class="btn sm" data-act="c4again">다시 골라 보기</button></div></div>
@@ -660,7 +668,7 @@ const TRY={
  <label class="rd"><input type="checkbox" data-act="dnone" ${S.data.none?'checked':''}>내 질문엔 자료가 없어요</label></div>
  ${preview()}`:`<div class="row"><button class="btn pri" data-act="c4show" ${c.sel.length&&c.want.length?'':'disabled'}>맞춰 보기</button><span class="mute">자료 ${c.sel.length}개 · 뽑을 것 ${c.want.length}개</span></div>`}`},
  5:()=>{const m=S.c5.m;
-  return `<p>"송년회 안내 메일 써 줘"라고 했더니 AI가 이렇게 답했어요. 덩어리를 누를 때마다 <b>남기기 → 바꾸기 → 처음</b>으로 바뀌어요.</p>
+  return `<p>"송년회 안내 메일 써 줘"라고 했더니 AI가 이렇게 답했어요. 한 번 누르면 남기고, 두 번 누르면 바꿀 방법을 고를 수 있어요. 누를 때마다 <b>남기기 → 바꾸기 → 처음</b>으로 바뀌어요.</p>
  <div class="parts">${C5.map(p=>`<button class="part ${m[p.k]||''}" data-act="c5m" data-k="${p.k}" data-fid="p-${p.k}"><span class="st">${p.l} · ${m[p.k]==='keep'?'남기기':m[p.k]==='chg'?'바꾸기':'눌러서 고르기'}</span><span>${p.t}</span></button>
  ${m[p.k]==='chg'?`<div class="chips" style="margin:0 0 6px 14px" aria-label="${p.l} 바꾸는 법">${HOW.map(([t])=>`<button class="chip" data-act="c5h" data-k="${p.k}" data-v="${t}" data-fid="h-${p.k}-${t}" aria-pressed="${S.c5.how[p.k]===t}">${t}</button>`).join('')}</div>`:''}`).join('')}</div>
  <div class="pv"><div class="hd"><span>AI에게 이어서 할 말</span>${cbtn('c5')}</div><p>${c5Text()?esc(c5Text()):'<span class="mute">덩어리를 눌러 보세요.</span>'}</p></div>
@@ -673,7 +681,7 @@ const TRY={
   return `<p>AI에게 출장비 규정을 요약해 달라고 했어요. 원문과 맞춰 보고, <b>원문과 다른 문장</b>을 눌러 보세요.</p>
  <div class="two"><div class="rule"><b>원문 · 출장비 규정</b>${RULE.map(r=>`<p>${r}</p>`).join('')}</div>
  <div class="parts"><b>AI 답</b>${ANS.map((a,i)=>`<button class="part ${c.shown?(a.ok?'okk':'bad'):(c.mk.includes(i)?'chg':'')}" data-act="c6m" data-i="${i}" data-fid="a-${i}" aria-pressed="${c.mk.includes(i)}" ${c.shown?'disabled':''}><span class="st">${c.shown?(a.ok?'원문과 같음':'원문과 다름')+(c.mk.includes(i)?' · 내가 고름':''):(c.mk.includes(i)?'다르다고 고름':'')}</span><span>${a.t}</span>${c.shown?`<span class="${a.ok?'mute':'why2'}">${a.w}</span>`:''}</button>`).join('')}</div></div>
- ${c.shown?`<div class="box" role="status"><b>숫자가 틀린 건(14일) 눈에 띄지만, 빠진 건(당일 출장 2만 원) 원문을 봐야 보여요.</b><p>그래서 AI에게 처음부터 근거를 같이 달라고 하면 맞춰 보기가 쉬워요. 내 질문에 붙일 말을 골라 보세요.</p>
+ ${c.shown?`<div class="box" role="status"><p><b>${checkStatus()}</b></p><button class="btn sm" data-act="c6again">원문 검증 다시 풀기</button><br><b>숫자가 틀린 건(14일) 눈에 띄지만, 빠진 건(당일 출장 2만 원) 원문을 봐야 보여요.</b><p>그래서 AI에게 처음부터 근거를 같이 달라고 하면 맞춰 보기가 쉬워요. 내 질문에 붙일 말을 골라 보세요.</p>
  <div class="chips">${SRC.map((t,i)=>`<button class="chip" data-act="src" data-i="${i}" data-fid="s-${i}" aria-pressed="${S.srcC.includes(t)}">${t}</button>`).join('')}</div></div>${preview()}`
  :`<div class="row"><button class="btn pri" data-act="c6show" ${c.mk.length?'':'disabled'}>맞춰 보기</button><span class="mute">${c.mk.length}개 골랐어요</span></div>`}`},
  7:()=>`<p>대화가 길어졌을 때 쓸 말을 만들어 둬요. 정리할 것을 고르세요.</p>
@@ -681,12 +689,12 @@ const TRY={
  <div class="grp"><b>분량</b><div class="chips">${C7L.map(t=>`<button class="chip" data-act="c7l" data-v="${t}" data-fid="c7l-${t}" aria-pressed="${S.c7.len===t}">${t}</button>`).join('')}</div></div>
  <div class="pv"><div class="hd"><span>긴 대화 끝에 할 말</span>${cbtn('c7')}</div><p>${esc(c7Text())}</p></div>
  <div class="pv"><div class="hd"><span>새 대화를 열고 첫 말</span>${cbtn('c7b')}</div><p style="white-space:pre-line">${esc(C7B)}</p></div>
- <p class="mute">이 정리본을 파일로 남겨 두면 그게 '작업기록'이에요. 다음 대화에서 필요할 때 꺼내 쓰세요.</p>`};
+ <p class="mute"><a href="../practice/#continue" target="_blank" rel="noopener">새 대화로 이어가기 연습 ↗</a> · 정리한 내용 중 결정과 다음 행동을 골라 붙여 넣으세요.</p><p class="mute">이 정리본을 파일로 남겨 두면 그게 '작업기록'이에요. 다음 대화에서 필요할 때 꺼내 쓰세요.</p>`};
 
 function noteV(){
  const L=lines(),av=lastAI(),pk=S.order.filter(n=>S.picks[n]),nf=S.nf,f5=c5Mine()||c5Text();
  return `<article class="nb card"><header class="ch"><p class="no">${doneN()===7?'카드 일곱 장을 다 모았어요':'카드 '+doneN()+'/7'}</p><h1>학습 기록</h1></header>
- <section class="sec"><h2>내가 만든 질문</h2><p>업무용 수첩에도 남기려면 질문을 복사한 뒤 <a href="../practice/" target="_blank" rel="noopener">질문 연습장 ↗</a>의 첫 칸에 붙여 넣고 ‘수첩에 저장’을 누르세요.</p>
+ <section class="sec"><h2>내가 만든 질문</h2><p>모은 카드는 활동 진행률입니다. 최근 실습 결과는 따로 확인하세요.</p><b>${checkStatus()}</b><div class="row"><button class="btn sm" data-act="card" data-n="4">자료 선별 복습</button><button class="btn sm" data-act="card" data-n="6">원문 검증 복습</button></div><p>업무용 수첩에도 남기려면 질문을 복사한 뒤 <a href="../practice/" target="_blank" rel="noopener">질문 연습장 ↗</a>의 첫 칸에 붙여 넣고 ‘수첩에 저장’을 누르세요.</p>
  <label class="f" for="qn">이 질문의 이름 <small>언제 꺼내 쓸지 적어 두면 찾기 쉬워요.</small></label><input type="text" id="qn" data-f="qname" value="${esc(S.qname)}" placeholder="예: 주간 보고 틀 만들 때">
  ${S.orig||S.first?`<div class="kv"><span class="k">처음 한 줄</span><p>${esc(S.orig||S.first)}</p></div>`:''}
  <div class="kv"><span class="k">지금</span><div id="nq">${L.length?`<div class="q">${lnHTML(L)}</div>`:'<p class="empty">카드 2에서 질문을 만들면 여기 쌓여요.</p>'}</div></div>
@@ -711,7 +719,7 @@ function noteV(){
  ${S.extra.length?`<div class="list">${S.extra.map((x,i)=>`<div class="item"><b>${esc(x.name||'새 질문')}</b><div class="cp">${esc(x.text)}</div><div class="row"><button class="btn sm" data-act="excopy" data-i="${i}">복사</button>${delAsk===i?`<span class="confirm">지울까요?<button class="btn sm" data-act="exdel" data-i="${i}">지우기</button><button class="btn sm" data-act="exno">그만두기</button></span>`:`<button class="btn sm" data-act="exask" data-i="${i}">지우기</button>`}</div></div>`).join('')}</div>`:''}</section>
  <button class="btn" data-act="reviewCourse">학습 응답 검토·제출</button>
  <section class="sec"><h2>학습 기록 보관하기</h2><p>회사 메모장이나 메일로 옮겨 두면 언제든 꺼내 쓸 수 있어요.</p><div class="row">${cbtn('note',{t:'학습 기록 모두 복사',pri:1})}</div></section>
- <section class="sec"><h2>다음에 더 알아볼 주제</h2><div class="adv">${ADV.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div></section>
+ <section class="sec"><h2>실제 업무에서 써 보셨나요?</h2><p><a href="../practice/#result" target="_blank" rel="noopener">적용 결과와 전후 시간 기록하기 ↗</a></p><h2>다음에 더 알아볼 주제</h2><div class="adv">${ADV.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div></section>
  </article>`;
 }
 
@@ -789,6 +797,7 @@ function act(a,b){
  case 'c5m':{const m=S.c5.m;m[d.k]=!m[d.k]?'keep':m[d.k]==='keep'?'chg':'';if(!m[d.k])delete m[d.k];keep(fid);break}
  case 'c5h':S.c5.how[d.k]=S.c5.how[d.k]===d.v?'':d.v;keep(fid);break;
  case 'c6m':{const s=S.c6.mk,i=s.indexOf(+d.i);i<0?s.push(+d.i):s.splice(i,1);keep(fid);break}
+ case 'c6again':S.c6.shown=false;S.c6.mk=[];keep();break;
  case 'c6show':S.c6.shown=true;keep();break;
  case 'src':{const t=SRC[+d.i],i=S.srcC.indexOf(t);i<0?S.srcC.push(t):S.srcC.splice(i,1);flash=i<0?'src':'';keep(fid);break}
  case 'c7':{const i=S.c7.ch.indexOf(d.v);i<0?S.c7.ch.push(d.v):S.c7.ch.splice(i,1);keep(fid);break}
