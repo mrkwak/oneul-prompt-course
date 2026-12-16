@@ -1,34 +1,26 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>견적팀 운영 시뮬레이션</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>업무 개선 회의 준비</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#173531;background:#f4f5ef;font:19px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}header{background:#123c36;color:white}nav,main{max-width:1100px;margin:auto;padding:18px 26px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav b:before{content:'✳';color:#c8f580;margin-right:12px;font-size:26px}nav span,small,footer{font-size:16px}nav span{color:#ddeddf}main{padding-top:4vh}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:22px;align-items:start}section,aside{padding:clamp(18px,3vw,36px);border-radius:18px;border:1px solid #d9e0d9;background:white}aside{background:#e3eee6;padding:22px}h1,h2,h3,p{margin:0 0 16px}h1{font-size:clamp(28px,3vw,38px);line-height:1.3;letter-spacing:-.045em}h2{font-size:23px}h3{font-size:20px}small,footer,p{color:#475f58}strong{color:#126454}.k{font-size:16px;font-weight:bold;color:#10695a;display:block;margin-bottom:12px}button,textarea,input,select{color:inherit;font:inherit;border:1px solid #99afa6;background:white;border-radius:10px;padding:11px 15px}button,summary{cursor:pointer;font-weight:bold}button:hover{background:#e6f4ee}button:focus-visible,textarea:focus,input:focus,select:focus,summary:focus-visible{outline:3px solid #e1a12f;outline-offset:2px}.go{background:#126252;color:white;border-color:#126252}.go:hover{background:#0d493e}.soft{font-size:17px;border:none;background:transparent;text-decoration:underline;padding:8px 4px}textarea,input{display:block;width:100%;margin:8px 0 16px;resize:vertical}textarea::placeholder,input::placeholder{color:#636f6b}label{font-weight:bold}select{max-width:100%}.note{background:#fff5da;border-radius:10px;padding:15px;margin:14px 0}.card{white-space:pre-wrap;padding:13px 0;border-bottom:1px solid #c6d6cc}.card:last-child{border-bottom:none}footer{margin:18px 0}details{margin:14px 0}summary{color:#126252}.track{display:flex;gap:5px;margin-bottom:24px}.track i{flex:1;height:7px;background:#dde6df;border-radius:8px}.track .on{background:#1f8267}.choice{display:block;text-align:left;width:100%;margin:10px 0}.choice small{display:block;margin-top:4px}.pick{border:2px solid #16725b;background:#eaf6ec}.metric{font-size:34px;font-weight:bold;line-height:1.2;margin:8px 0}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#error{color:#9b3a18;margin:8px 0}#status{margin:10px 0;color:#126252}h1:focus{outline:none}a{color:inherit}button:disabled{opacity:.5} @media(max-width:760px){.grid{grid-template-columns:1fr}main,nav{padding:14px}nav span{display:none}body{font-size:18px}.row{gap:7px}button{padding:10px 12px}.track{margin-bottom:16px}aside{padding:18px}}
-</style></head><body><header><nav><b>견적팀 운영 시뮬레이션</b><span>임원용 · 모든 수치는 교육용 가정입니다</span></nav></header><main><div id="app"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. 작성 내용은 이 화면에만 남고 새로고침하면 사라집니다.</footer></main>
+</style></head><body><header><nav><b>업무 개선 회의 준비</b><span>임원용 · 실제 업무 돌아보기</span></nav></header><main><div id="app"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. 작성 내용은 이 화면에만 남고 새로고침하면 사라집니다.</footer></main>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function view(left,right){$('app').innerHTML='<div class="grid"><section>'+left+'</section><aside>'+right+'</aside></div>';let h=document.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0)}
 function action(text,code,cls='go'){return '<button class="'+cls+'" onclick="'+code+'">'+text+'</button>'}
 function ready(text){return '<details id="preview"><summary>AI에 보낼 글 확인·수정</summary><textarea id="out" rows="12" aria-label="AI에 보낼 글">'+esc(text)+'</textarea></details>'+action('AI에 보낼 글 복사','copyText()')+'<div id="status" role="status"></div><small>회사에서 허용한 AI의 새 대화에 붙여넣고 전송하세요. PC에서는 Ctrl + V로 붙여넣습니다.</small>'}
 async function copyText(){try{await navigator.clipboard.writeText($('out').value);$('status').textContent='복사했습니다.'}catch{$('preview').open=true;$('out').focus();$('out').select();$('status').textContent='선택된 글을 직접 복사하세요.'}}
-const choices=[
- ['접수에 AI 도입','요청 내용을 정리하는 시간을 줄입니다.',[4,12,6]],
- ['견적 초안에 AI 도입','단가표와 조건을 정리합니다. 검토할 항목이 늘어납니다.',[8,6,8]],
- ['검토 인력 재배치','접수에서 검토로 한 명을 옮깁니다.',[8,12,6]],
- ['표준 견적 양식 도입','예외 주문은 별도 검토합니다. 모의 계산에서는 표준 주문만 다룹니다.',[8,9,5]]]
-let route=0,move=0,why='',final='',volume=80
-function calc(r,m){
- let mins=r<0?[8,12,6]:choices[r][2],people=r===2?[1,2,2]:[2,2,1]
- if(m===1){people[0]--;people[1]++}
- if(m===2){people[0]--;people[2]++}
- if(m===3){people[1]--;people[2]++}
- let cap=mins.map((v,i)=>Math.floor(people[i]*360/v)),done=Math.min(volume,...cap)
- return {mins,people,cap,done,left:volume-done,neck:cap.indexOf(Math.min(...cap))}
-}
-const names=['접수','견적 작성','최종 검토']
-function table(r,m){let c=calc(r,m);return '<h2>하루 처리 한도</h2>'+names.map((n,i)=>'<div class="card"><b>'+n+'　'+c.cap[i]+'건</b><br><small>'+c.people[i]+'명 × 360분 ÷ 건당 '+c.mins[i]+'분</small><div style="background:#c3d5ca;margin-top:8px"><div style="height:9px;background:'+(c.cap[i]===Math.min(...c.cap)?'#a35227':'#19765d')+';width:'+c.cap[i]/Math.max(...c.cap)*100+'%"></div></div></div>').join('')+'<p>각 단계의 처리 한도 중 가장 작은 값이 전체 한도입니다.</p>'}
-function start(){volume=80;view('<span class="k">임원 워크숍　·　가상 사례 1 / 3</span><h1>하루 80건이 들어오는데 60건만 나갑니다.</h1><p>견적팀은 5명입니다. 이번 달에 한 가지 변화만 시도할 수 있습니다. 무엇을 고르시겠습니까?</p>'+choices.map((x,i)=>action(x[0]+'<small>'+x[1]+' 건당 시간은 '+x[2].join(' / ')+'분입니다.</small>','selectRoute('+i+')','choice '+(route===i?'pick':''))).join('')+'<label for="why">그 판단의 근거는 무엇인가요?</label><textarea id="why" rows="2" maxlength="500" oninput="why=this.value">'+esc(why)+'</textarea>'+action('결과 확인','first()'),table(-1,0))}
-function selectRoute(i){route=i;start()}
-function first(){let c=calc(route,0);view('<span class="k">결정 결과　·　2 / 3</span><h1>'+choices[route][0]+' 후 하루 '+c.done+'건</h1><p>기존 60건에서 '+(c.done===60?'처리량은 그대로입니다.':c.done<60?(60-c.done)+'건 줄었습니다.':(c.done-60)+'건 늘었습니다.')+' '+names.filter((_,i)=>c.cap[i]===Math.min(...c.cap)).join('·')+' 단계가 전체 처리량을 제한합니다.</p><div class="note">다음 달 행사철에는 하루 100건이 예상됩니다. 추가 채용 없이 직무 교육을 마친 한 명을 옮길 수 있습니다.</div>'+['그대로 유지','접수 → 견적 작성','접수 → 최종 검토','견적 작성 → 최종 검토'].map((n,i)=>i&&((route===2&&i<3))?'':action(n,'second('+i+')','choice')).join('')+action('첫 결정 바꾸기','start()','soft'),table(route,0))}
-function second(i){if(move!==i)final='';move=i;volume=100;let c=calc(route,move)
- view('<span class="k">경영 회의　·　3 / 3</span><h1>100건 중 '+c.done+'건 처리, '+c.left+'건 이월</h1><p>인력 이동 전과 비교하면 하루 '+(c.done-calc(route,0).done)+'건 차이입니다.</p><div class="note">한 단계가 빨라져도 다음 단계에서 대기할 수 있습니다. 검토 시간을 줄였을 때 생길 오류와 비용은 아직 측정하지 않았습니다.</div><label for="final">2주간 무엇을 측정하고 어떤 경우에 중단할까요?</label><textarea id="final" rows="3" maxlength="600" placeholder="예) 처리 건수와 재견적률을 함께 비교한다." oninput="final=this.value">'+esc(final)+'</textarea>'+action('회의 안건 만들기','brief()')+' '+action('배치 다시 선택','volume=80;first()','soft'),table(route,move))}
-function brief(){let c=calc(route,move);view('<h1>견적팀 2주 실험안</h1><p>'+choices[route][0]+' · 접수 / 작성 / 검토 '+c.people.join(' / ')+'명</p><div class="note">'+esc(final||'측정 기준 미정')+'</div>'+ready('임원 교육용 가상 사례입니다. 하루 100건의 견적 요청, 1인당 360분, 접수·작성·검토 순서로 진행합니다. 선택한 안은 '+choices[route][0]+', 인원은 '+c.people.join('/')+'명, 건당 시간은 '+c.mins.join('/')+'분입니다. 예상 완결 한도는 '+c.done+'건입니다. 판단 근거: '+(why||'미정')+' 측정 기준: '+(final||'미정')+' 실제 효과는 미확인입니다. 이 결정에서 검증이 필요한 가정을 하나만 질문하고 답을 기다리세요. 그 뒤 처리량과 오류, 비용, 직원 부담을 함께 확인하는 2주 실험안을 작성하세요. 임의로 수치나 비용을 만들지 마세요.')+'<br>'+action('다른 전략 비교',"final=why='';start()",'soft'),table(route,move))}
-start()
+const sections=[
+['최근의 결정','최근 직접 확인한 지연이나 재작업이 있었나요?','어떤 일이 있었는지 한 건만 적어주세요.','기억이 나지 않으면 최근 결재나 회의에서 다시 확인해 달라고 한 일을 떠올려 보세요.'],
+['업무 흐름','그 일이 끝나기까지 어떤 단계를 거쳤나요?','일이 멈추거나 되돌아간 곳을 적어주세요.','어느 단계에서 누구의 확인을 기다렸나요? 직무만 적어주세요.'],
+['확인한 근거','무엇을 보고 그렇게 판단하셨나요?','근거가 아직 없으면 비워 두고 넘어가세요.','원문을 올리지 말고 어떤 기록을 봤는지만 적어도 됩니다.'],
+['개선 방향','같은 일이 생기면 무엇을 바꿔보고 싶으세요?','없애거나 줄일 일, AI에 맡길 일 모두 좋습니다.','최종 판단을 누가 해야 하는지도 생각해 보세요.'],
+['판단 기준','바꾼 방법을 계속 쓸지 어떻게 판단하시겠어요?','확인할 지표나 현장에서 살펴볼 변화를 적어주세요.','속도 외에 오류, 비용, 직원 부담도 함께 살펴보세요.']]
+let values=sections.map(()=>''),i=0
+function summary(){return '<h2>회의 메모</h2>'+sections.map((q,j)=>'<div class="card"><button class="soft" onclick="openStep('+j+')">'+q[0]+'</button><br>'+esc(values[j].trim()||'미작성')+'</div>').join('')}
+function openStep(n){i=n;let [tag,title,label,hint]=sections[n];view('<span class="k">'+tag+'　'+(n+1)+' / 5</span><h1>'+title+'</h1><p>'+label+'</p><textarea id="note" aria-label="'+tag+'" rows="4" maxlength="800" oninput="writeNote()">'+esc(values[n])+'</textarea><details><summary>생각할 단서</summary><div class="note">'+hint+'</div></details><div id="error" role="alert"></div><div class="row">'+(n?action('이전','openStep('+(n-1)+')',''):'')+action(n===4?'회의 안건 정리':'다음 →','advance()')+'</div>','<div id="memo">'+summary()+'</div>')}
+function writeNote(){values[i]=$('note').value;$('memo').innerHTML=summary()}
+function advance(){writeNote();if(i<4)openStep(i+1);else report()}
+function report(){if(!values.some(v=>v.trim())){openStep(0);$('error').textContent='내용이 비어 있습니다. 최근에 직접 보신 일 한 가지부터 적어주세요.';return}
+const text=values.map((v,j)=>sections[j][0]+' — '+(v.trim()||'미확인')).join('\n')
+view('<span class="k">임원 회의 준비</span><h1>무엇을 더 확인해야 할까요?</h1><div class="note">'+(values[2].trim()?'적은 근거가 원인까지 설명하는지 현장에서 확인하세요.':'아직 근거를 적지 않았습니다. 원인을 단정하기 전에 어떤 기록을 볼지 정하세요.')+'</div><p>메모를 바탕으로 AI가 먼저 질문하고, 답변을 받은 뒤 회의 안건을 정리하도록 했습니다.</p>'+ready('실제 업무에서 개선할 부분을 찾고 있습니다. 아래는 제가 기록한 회의 메모입니다.\n'+text+'\n관찰한 사실과 제 해석을 구분하고, 확인되지 않은 내용을 임의로 채우지 마세요. 첫 답변은 결정에 가장 필요한 짧은 질문 하나만 하고 기다리세요. 제 답을 들은 뒤 업무 절차 변경과 AI 활용 중 적절한 방법을 검토하세요. AI를 도입할 이유가 약하면 그렇게 설명하세요. 현장에서 확인할 자료, 사람이 맡을 판단, 시행 전후 비교 기준과 중단 기준을 한 장짜리 회의 안건으로 정리해 주세요. 가상 사례나 임의 수치, 예상 절감액은 만들지 마세요. 실명이나 기밀 자료를 요구하지 마세요.')+'<br>'+action('메모 수정','openStep(0)','soft'),summary())}
+openStep(0)
 </script></body></html>
