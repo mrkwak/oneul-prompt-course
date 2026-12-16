@@ -1,5 +1,5 @@
 // 다음 방문에 필요한 최소 항목만 사용자가 선택해 이 브라우저에 보관한다.
-function followupPanel(target,work,practice){
+function followupPanel(target,work,practice,source){
  const prefix='oneul-return-v1-'
  const panel=document.createElement('details')
  panel.className='sample'
@@ -8,8 +8,9 @@ function followupPanel(target,work,practice){
  name.value=work.workName||work.name||''
  const include=panel.querySelector('input[type=checkbox]')
  include.checked=!!work.rememberPlan
- const planField=document.getElementById(practice?'planRecall':'change')
- planField.addEventListener('input',()=>{include.checked=false;work.rememberPlan=false})
+ const planField=source||document.getElementById(practice?'planRecall':'change')
+ if(!source)planField.addEventListener('input',()=>{include.checked=false;work.rememberPlan=false})
+ let previous
  const list=document.createElement('div')
  const entries=[]
  try{
@@ -34,7 +35,8 @@ function followupPanel(target,work,practice){
    drop.textContent='기억 지우기';drop.className='danger'
    drop.onclick=()=>{
     if(!confirm(row.name+'의 이 기기용 기억만 지울까요?'))return
-    try{localStorage.removeItem(row.key);entries.splice(entries.indexOf(row),1);render()}
+    try{localStorage.removeItem(row.key);entries.splice(entries.indexOf(row),1);render()
+     if(previous)previous.querySelector('summary').textContent='지난 업무 불러오기 · '+entries.length+'건'}
     catch{status.textContent='지우지 못했습니다.'}
    }
    line.append(drop);list.append(line)
@@ -54,18 +56,25 @@ function followupPanel(target,work,practice){
    localStorage.setItem(key,JSON.stringify(row))
    work.rememberPlan=!!row.plan
    work.returnKey=key
-   if(practice){work.workName=row.name;document.getElementById('workName').value=row.name}
+   if(practice){if(previous){previous.remove();panel.append(list);previous=null}work.workName=row.name;document.getElementById('workName').value=row.name}
    const prior=entries.find(x=>x.key===key)
    if(prior)entries[entries.indexOf(prior)]={key,...row};else entries.unshift({key,...row})
    render();status.textContent=(row.plan?'방법까지 기억했어요.':'이름과 적용 전 시간을 기억했어요.')+' 다음에는 메인의 ‘써 본 뒤 기록’을 여세요.'
   }catch{status.textContent='저장하지 못했습니다. 업무 이름과 시간을 따로 남겨 주세요.'}
  }
+ if(source){
+  panel.querySelector('p').textContent='업무 이름·기존 시간'+(work.minutes?'('+work.minutes+'분)':'')+'·번호만 저장해요. 공용 기기는 피하세요.'
+ }
  panel.append(list);render()
- if(practice&&entries.length&&!work.workName&&!work.flowRef){panel.open=true;panel.querySelector('summary').textContent='지난 업무 불러오기 · '+entries.length+'건';panel.querySelector('summary').after(list)}
  target.prepend(panel)
+ if(practice&&entries.length&&!work.workName&&!work.flowRef){
+  previous=document.createElement('details')
+  previous.innerHTML='<summary>지난 업무 불러오기 · '+entries.length+'건</summary>'
+  previous.open=true;previous.append(list);target.prepend(previous)
+ }
  if(practice&&!entries.length&&!work.workName&&!work.flowRef){
   const empty=document.createElement('p')
-  empty.innerHTML='이 기기에 기억한 업무가 없어요. <a href="../" target="_blank" rel="noopener">오늘 업무부터 시작 ↗</a>하거나 이미 해본 일이 있다면 아래에 바로 기록하세요.'
+  empty.innerHTML='기억한 업무가 없어요. <a href="../" target="_blank" rel="noopener">오늘 업무부터 시작 ↗</a>하거나 아래에 기록하세요.'
   target.prepend(empty)
  }
 }

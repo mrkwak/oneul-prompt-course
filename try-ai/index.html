@@ -307,6 +307,7 @@ if(/^#guide-[a-f0-9-]{36}$/.test(location.hash)&&window.BroadcastChannel&&!hasWo
   const list=Array.isArray(data)?data:data?.list,w=data?.work
   if(hasWork()||!Array.isArray(list)||!list.length||list.length>30||
      !list.every(t=>typeof t==='string'&&t.trim()&&t.length<=350))return
+  if(typeof data.planRef==='string'&&/^[A-Z]{12}$/.test(data.planRef))j.ref=data.planRef
   if(w){
    for(const k of ['name','why','keep','wish','ai'])if(typeof w[k]==='string')j[k]=w[k].slice(0,k==='name'?60:300)
    if(typeof w.plan==='string')j.change=w.plan.slice(0,300)

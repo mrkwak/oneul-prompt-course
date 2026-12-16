@@ -35,8 +35,8 @@ label{cursor:default}label[for],.check{cursor:pointer}button:focus-visible,selec
 nav .links{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
 @media(max-width:760px){nav{flex-wrap:wrap;gap:10px}nav b{width:100%}nav .links a{font-size:15px;white-space:nowrap}}
 </style></head><body><header><nav><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>내 수첩</b><div class="links"><a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../course/" target="_blank" rel="noopener" aria-label="AI 기초 학습 (새 탭)">AI 기초 학습 ↗</a><a href="../try-ai/" target="_blank" rel="noopener">업무 흐름도 ↗</a></div></nav></header><main><dialog id="askDialog" aria-label="AI 질문 연습"><div id="mentor" data-mode="practice"></div></dialog><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. AI 대화는 별도 동의 후 직접 보낼 때만 OpenAI로 전송됩니다. 수첩과 직접 기억하기를 선택한 업무 정보는 이 기기에 남습니다.</footer></main>
-<script src="../followup.js?v=2"></script>
-<script src="../responses.js?v=3"></script>
+<script src="../followup.js?v=3"></script>
+<script src="../responses.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let keyNav=false;document.addEventListener('keydown',e=>{if(e.key==='Tab')keyNav=true});document.addEventListener('pointerdown',()=>keyNav=false)
@@ -138,27 +138,51 @@ function openPracticeChat(){
 function copyNow(){if(ok())copyBody(message())}
 function resultPanel(){
  const x=current(),box=$('savebox')
- box.innerHTML='<h2>방법을 써 보니 어땠나요?</h2><p>아직 못 해봤다면 오늘은 여기까지예요. 이 탭을 닫고 실제로 써 본 다음 돌아오세요.</p><p>수첩에 저장하지 않아도 제출할 수 있어요. 질문 원문은 보내지 않습니다. 전후 시간과 세부 항목은 시트 제출용이며, 수첩에는 ‘써 본 결과’만 함께 저장됩니다.</p>'+
- '<label for="method">어떤 방식으로 시도했나요?</label><select id="method" required onchange="current().method=this.value"><option value="">직접 선택해 주세요</option>'+[...modes.map(x=>x[0]),'AI 업무 코치','직접 방법을 바꿈','기타'].map(label=>'<option '+(x.method===label?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
+ box.innerHTML='<h2>써 본 뒤 기록</h2><p>시도한 방식과 결과를 적어 주세요. 제출은 선택입니다.</p>'+
+  '<label for="method">어떤 방식으로 시도했나요?</label><select id="method" required onchange="current().method=this.value"><option value="">직접 선택해 주세요</option>'+[...modes.map(x=>x[0]),'AI 업무 코치','직접 방법을 바꿈','기타'].map(label=>'<option '+(x.method===label?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
  '<label for="planRecall">시도할 방법 · 제출에서 제외</label><textarea id="planRecall" rows="2" maxlength="700" oninput="current().change=this.value">'+esc(x.change)+'</textarea>'+
  '<label for="workName">업무 이름 · 선택</label><input id="workName" maxlength="60" value="'+esc(x.workName)+'" oninput="current().workName=this.value">'+
  (x.flowRef?'<label><input type="checkbox" style="width:auto" '+(x.ref?'checked':'')+' onchange="current().ref=this.checked?current().flowRef: &quot;&quot;"> 가져온 업무 번호와 연결</label>':'')+
  '<label for="effect">써 본 결과</label><textarea rows="3" id="effect" maxlength="700" oninput="current().effect=this.value">'+esc(x.effect)+'</textarea>'+
- effectFields(x,'current()')+action('활용 결과 검토·제출','reviewPractice()')+action('질문으로 돌아가기',"$('savebox').hidden=true",'soft')
+ effectFields(x,'current()')+'<p id="diffTime" role="status"></p><small>제출해도 이 기기에 자동 저장되지 않아요. 질문 원문은 보내지 않습니다.</small>'+action('결과 복사','copyResult()','soft')+'<p role="status" id="copyResultStatus"></p>'+action('활용 결과 검토·제출','reviewPractice()')+action('질문으로 돌아가기',"$('savebox').hidden=true",'soft')
  followupPanel(box,x,true)
+ function delta(){
+  const n=Math.round((x.minutes-x.after)*100)/100
+  $('diffTime').textContent=x.minutes&&x.after?x.minutes+'분 → '+x.after+'분 · '+(n===0?'변화 없음':Math.abs(n)+'분 '+(n>0?'단축':'증가')):''
+ }
+ $('after').after($('diffTime'))
+ for(const id of ['minutes','after'])$(id).addEventListener('input',delta)
+ delta()
  box.hidden=false;box.scrollIntoView({block:'start'})
 }
+function resultText(x){
+ return [x.method,x.change,workResult({...x,result:x.effect},'활용')].filter(Boolean).join('\n')
+}
+async function copyResult(){
+ const x=current(),text=resultText(x),status=$('copyResultStatus')
+ try{await navigator.clipboard.writeText(text);x.protectedResult=text;status.textContent='복사했어요.'}
+ catch{const area=document.createElement('textarea');area.value=text;status.textContent='직접 복사해 주세요.';status.append(area);area.select()}
+}
+function unsavedResult(x){return x.resultDirty&&x.protectedResult!==resultText(x)}
+window.addEventListener('beforeunload',e=>{
+ if(drafts.some(unsavedResult)){e.preventDefault();e.returnValue=''}
+})
+for(const event of ['input','change'])document.addEventListener(event,e=>{
+ if(e.target.closest('#savebox')&&['effect','method','planRecall','workName','minutes','after','savedWork','problem','again'].includes(e.target.id))current().resultDirty=true
+})
 function reviewPractice(){
  const x=current()
+ if(!$('method'))resultPanel()
  if(!x.method){$('method').focus();$('method').reportValidity();return}
  if(!x.effect.trim()){resultPanel();$('effect').focus();$('effect').placeholder='먼저 써 본 결과를 적어 주세요.';return}
  if(!validTimes(x))return
- reviewAnswers('AI 활용 결과 검토·제출',[['질문 방식',x.method],['써 본 결과',workResult({...x,result:x.effect},'활용')]],'질문 방식과 직접 기록한 활용 결과를 확인하세요. 질문 원문과 다른 수첩 항목은 제외합니다.','practice')
+ const snapshot=resultText(x)
+ reviewAnswers('AI 활용 결과 검토·제출',[['질문 방식',x.method],['써 본 결과',workResult({...x,result:x.effect},'활용')]],'질문 방식과 직접 기록한 활용 결과를 확인하세요. 질문 원문과 다른 수첩 항목은 제외합니다.','practice',[],()=>{x.protectedResult=snapshot})
 }
 function savePanel(){
  if(!ok())return
  const x=current(),e=$('savebox')
- e.innerHTML='<label for="title">제목</label><input id="title" maxlength="100" value="'+esc(x.name||x.p[0].trim().split('\n')[0].slice(0,40))+'" oninput="current().name=this.value"><label for="cat">업무 분류 <small>선택</small></label><input id="cat" placeholder="예) 견적, 배송, 고객 응대" maxlength="50" value="'+esc(x.cat)+'" oninput="current().cat=this.value"><label for="effect">써 본 결과 <small>선택</small></label><textarea id="effect" maxlength="700" rows="2" placeholder="무엇이 좋아졌나요?" oninput="current().effect=this.value">'+esc(x.effect)+'</textarea><small>수첩은 이 브라우저에 저장됩니다. 활용 결과는 선택해서 제출할 수 있습니다.</small><div class="actions">'+action(x.id?'변경 저장':'저장','storeNote(false)')+(x.id?action('다른 이름으로 저장','storeNote(true)','soft'):'')+action('활용 결과 검토·제출','reviewPractice()','soft')+action('취소',"$('savebox').hidden=true",'soft')+'</div>'
+ e.innerHTML='<label for="title">제목</label><input id="title" maxlength="100" value="'+esc(x.name||x.p[0].trim().split('\n')[0].slice(0,40))+'" oninput="current().name=this.value"><label for="cat">업무 분류 <small>선택</small></label><input id="cat" placeholder="예) 견적, 배송, 고객 응대" maxlength="50" value="'+esc(x.cat)+'" oninput="current().cat=this.value"><label for="effect">써 본 결과 <small>선택</small></label><textarea id="effect" maxlength="700" rows="2" placeholder="무엇이 좋아졌나요?" oninput="current().effect=this.value">'+esc(x.effect)+'</textarea><small>수첩은 이 브라우저에 저장됩니다. 활용 결과는 선택해서 제출할 수 있습니다.</small><div class="actions">'+action(x.id?'변경 저장':'저장','storeNote(false)')+(x.id?action('다른 이름으로 저장','storeNote(true)','soft'):'')+action('결과 기록·제출로 이동','resultPanel()','soft')+action('취소',"$('savebox').hidden=true",'soft')+'</div>'
  e.hidden=false;e.scrollIntoView({block:'nearest'})
 }
 function sync(){try{let list=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(list))throw Error();saved=list;accessible=true}catch{accessible=false}}
@@ -167,7 +191,7 @@ function storeNote(duplicate){
  if(!ok())return;sync()
  const x=current(),id=(!duplicate&&x.id)||crypto.randomUUID(),old=saved.find(v=>v.id===id)
  const item={id,name:$('title').value.trim()||x.p[0].trim().slice(0,36),text:message(),parts:x.p.slice(),cat:x.cat.trim(),effect:x.effect.trim(),star:!!old?.star,mode:m}
- if(write([item,...saved.filter(v=>v.id!==id)])){x.id=id;x.name=item.name;x.cat=item.cat;x.effect=item.effect;query=group='';stars=false;book();$('status').textContent='저장했습니다.'}
+ if(write([item,...saved.filter(v=>v.id!==id)])){x.id=id;x.name=item.name;x.cat=item.cat;x.effect=item.effect;if(![x.minutes,x.after,x.workName,x.method,x.problem,x.savedWork,x.again,x.change].some(Boolean))x.resultDirty=false;query=group='';stars=false;book();$('status').textContent='저장했습니다.'}
 }
 function all(){return [...saved,...legacy.map((x,i)=>({...x,id:mark(i),legacy:true}))]}
 function category(x){return x.cat||(x.legacy?'이전 수첩':'미분류')}
@@ -177,7 +201,7 @@ function book(){
  $('app').innerHTML='<div class="head"><h1 tabindex="-1">저장한 질문</h1>'+ (message()?action('＋ 새 질문 쓰기','newQuestion()','soft'):'') +'</div><div class="tools" '+(all().length?'':'hidden')+'><div class="filter"><label>찾고 싶은 질문 검색<input type="search" id="search" value="'+esc(query)+'" oninput="query=this.value;results()" placeholder="제목이나 내용 입력"></label><label>업무 분류<select onchange="group=this.value;results()"><option value="">모든 업무</option>'+cats.map(v=>'<option '+(v===group?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label class="check"><input type="checkbox" '+(stars?'checked':'')+' onchange="stars=this.checked;results()">즐겨찾기만 보기</label></div></div><div id="status" role="status"></div><div id="results"></div><div class="footrow"><small>이 브라우저의 사이트 데이터를 지우면 저장한 글도 사라집니다.</small>'+(all().length?action(ic('down')+'수첩 내려받기','downloadBook()','text'):'')+'</div>'
  tabs();results();window.scrollTo(0,0)
 }
-function newQuestion(){const prev=m;m=0;if(message()&&!confirm('처음 질문하기에 적어둔 글을 비울까요? 저장된 수첩 내용은 남습니다.')){m=prev;return}drafts[0]=newDraft();compose(0)}
+function newQuestion(){const prev=m;m=0;if((message()||unsavedResult(current()))&&!confirm('처음 질문하기에 적어둔 글을 비울까요? 저장된 수첩 내용은 남습니다.')){m=prev;return}drafts[0]=newDraft();compose(0)}
 function results(){
  let cards=all().map(x=>{
  if(stars&&!x.star||group&&group!==category(x)||![x.name,x.text,x.effect,category(x)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))return ''
@@ -199,7 +223,7 @@ function loadItem(button,dup){
  const x=selectedNote(button)
  if(!x)return
  const k=x.mode??0,prior=drafts[k]
- if(prior.p.some(Boolean)&&!saved.some(y=>y.id===prior.id&&y.name===prior.name&&(y.effect||'')===prior.effect&&(y.cat||'')===prior.cat&&(y.mode===undefined?prior.p[0]===y.text&&!prior.p.slice(1).some(Boolean):JSON.stringify(y.parts)===JSON.stringify(prior.p)))&&!confirm('작성 중인 질문을 선택한 글로 바꿀까요?'))return
+ if((unsavedResult(prior)||prior.p.some(Boolean)&&!saved.some(y=>y.id===prior.id&&y.name===prior.name&&(y.effect||'')===prior.effect&&(y.cat||'')===prior.cat&&(y.mode===undefined?prior.p[0]===y.text&&!prior.p.slice(1).some(Boolean):JSON.stringify(y.parts)===JSON.stringify(prior.p))))&&!confirm('작성 중인 질문과 결과를 선택한 글로 바꿀까요?'))return
  drafts[k]={...newDraft(),from:dup?'원본은 그대로 남습니다. 내용을 고친 뒤 새 질문으로 저장하세요.':'원본을 수정하고 있습니다.',id:dup?null:x.id,p:x.mode===undefined?[x.text,'','','']:x.parts.slice(),name:x.name+(dup&&!x.legacy?' 사본':''),cat:x.cat||'',effect:dup?'':x.effect||''};compose(k)
 }
 function favorite(button){const x=selectedNote(button);if(!x)return;const id=x.id;if(write(saved.map(v=>v.id===id?{...v,star:!v.star}:v)))results()}

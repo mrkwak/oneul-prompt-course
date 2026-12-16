@@ -79,3 +79,14 @@ body:has(#mentor[data-mode=guide]) header{padding:24px 30px;grid-template-column
 #mentor .questionActions button{font-size:14px}
 #mentor #promptNotice{font-size:14px;color:var(--leaf)}
 @media(max-width:750px){#mentor[data-mode=guide]:not(.started){margin:14px auto}#mentor[data-mode=guide]:not(.started) h1{font-size:26px}#mentor .composeBox #sendChat{font-size:15px;padding:10px 14px}}
+#mentor[data-mode=guide].started :is(h1,.sub){display:none}
+#mentor[data-mode=guide] .workmap details{margin:12px 0}
+#mentor[data-mode=guide] .workmap summary{cursor:pointer;font-size:15px;font-weight:650;padding:6px 0}
+#mentor #acceptPlan{width:100%;margin:10px 0}
+#mentor #planStatus:not(:empty){background:#ddf1df;color:#124837;border-radius:12px;padding:14px;font-weight:650}
+#mentor #rememberHere input[type=checkbox]{display:inline-block;min-height:auto}
+#mentor[data-mode=guide].started:has(#editFlow:not([hidden])) :is(.startOptions,#recall){display:none}
+#mentor #rememberHere button{margin:6px 0}
+#mentor #workPlan{font-size:17px;line-height:1.5;min-height:116px}
+#mentor #questionPanel:not([open]){padding:6px 12px}
+#mentor .workmap:has(#editFlow:not([hidden])) #flowPreview{display:none}
