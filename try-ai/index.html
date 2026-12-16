@@ -24,9 +24,22 @@ const blank=k=>({k,t:'',yes:'',no:'',link:''})
 const job=()=>({name:'',steps:[],draft:blank(0),f:'',why:'',keep:'',change:'',result:'',prompt:'',base:''})
 let jobs=[job()],j=jobs[0],editing=-1,d,mode=0
 function example(t){return '<div class="sample"><b>작성 예시</b>'+t+'</div>'}
+function toPractice(single){
+ if(!window.BroadcastChannel){alert('이 브라우저에서는 탭 연결을 지원하지 않습니다. 업무 기록을 복사해 주세요.');return}
+ if(single&&!valid())return
+ const name=j.name.trim()||'내 업무',one=single?value():null
+ const ctx=single?lineText({name,steps:[one]}).replace('1. ',(editing+1)+'. '):record(j)
+ const parts=[single?'이 단계에서 수고를 줄일 방법을 찾아 주세요.':'업무 순서에서 중복되거나 줄일 수 있는 일을 찾아 주세요.',ctx,'먼저 꼭 필요한 질문 한 가지만 하고 답을 기다려 주세요. 이후 직접 해볼 방법과 확인할 점을 알려 주세요.',[j.keep,'기록에 없는 내용을 지어내거나 고객정보와 내부 주소를 요청하지 마세요.'].filter(Boolean).join('\n')]
+ const id='flow-'+crypto.randomUUID(),ch=new BroadcastChannel(id)
+ ch.onmessage=e=>{if(e.data==='ready'){ch.postMessage({parts,cat:name,name:name+(single?' · '+(editing+1)+'단계':' · 전체 흐름')});ch.close()}}
+ setTimeout(()=>ch.close(),60000)
+ window.open('../practice/#'+id,'_blank','noopener')
+}
 function screen(body,focusStep=false){
  view(body,'<div class="sticky"><div class="row"><b>내 업무 흐름도</b><span class="pill" id="count"></span></div><p class="tip">단계를 누르면 내용을 고치거나 순서를 바꿀 수 있어요.</p></div><div id="map"></div>')
  $('app').insertAdjacentHTML('afterbegin','<div class="row topline"><div class="toolbar" style="margin:0">'+jobs.map((x,i)=>action(esc(x.name||'업무 '+(i+1)),'switchJob('+i+')',x===j?'go':'soft')).join('')+action('＋ 업무 추가','addJob()','soft')+'</div>'+action('업무 기록 내려받기','downloadAll()','text')+'</div>')
+ if(j.steps.length)$('map').insertAdjacentHTML('beforebegin','<div style="margin-bottom:18px">'+action('전체 흐름으로 질문 쓰기 ↗','toPractice(false)','soft')+'<p class="tip">한 단계만 쓰려면 아래에서 해당 단계를 누르세요.</p></div>')
+ if(editing>=0&&mode===1)document.querySelector('section').insertAdjacentHTML('afterbegin','<div style="margin-bottom:15px">'+action('이 단계로 질문 쓰기 ↗','toPractice(true)')+'</div>')
  paint(focusStep)
 }
 function switchJob(i){if(!leave())return;j=jobs[i];editing=-1;j.steps.length||j.name||j.draft.t?editor():home()}
