@@ -49,8 +49,8 @@ nav .links{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
 #app .problem{background:#eef5f0;padding:16px;border-radius:14px;margin:20px 0}
 #app .problem select{width:100%;min-width:0}
 @media(max-width:650px){#app section{padding:16px}#app .stepActions button:not(.node){font-size:16px;padding:10px}#app .topline{margin:0 0 6px}#app .short{flex-wrap:wrap}#app .short input{flex-basis:145px}#app .ask{font-size:25px}#app #step{min-height:85px}}
-</style></head><body><header><nav><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>나는 어떻게 일하고 있는가</b><div class="links"><a href="../mindset/" target="_blank" rel="noopener" aria-label="AI, 어떻게 생각하세요? (새 탭)">AI, 어떻게 생각하세요? ↗</a><a href="../course/" target="_blank" rel="noopener" aria-label="AI 기초 학습 (새 탭)">AI 기초 학습 ↗</a><a href="../practice/" target="_blank" rel="noopener">질문 연습장 · 수첩 ↗</a></div></nav></header><main><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. 작성한 답변은 전송되지 않으며 새로고침하면 사라집니다.</footer></main>
-<script src="../responses.js"></script>
+</style></head><body><header><nav><b><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></svg>나는 어떻게 일하고 있는가</b><div class="links"><a href="../mindset/" target="_blank" rel="noopener" aria-label="AI, 어떻게 생각하세요? (새 탭)">AI, 어떻게 생각하세요? ↗</a><a href="../course/" target="_blank" rel="noopener" aria-label="AI 기초 학습 (새 탭)">AI 기초 학습 ↗</a><a href="../practice/" target="_blank" rel="noopener">질문 연습장 · 수첩 ↗</a></div></nav></header><main><div id="app" aria-live="off"></div><footer>실명·연락처·내부 자료는 입력하지 마세요. 직접 제출한 답변만 전송됩니다. 새로고침하면 화면의 내용은 사라집니다.</footer></main>
+<script src="../responses.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let keyNav=false;document.addEventListener('keydown',e=>{if(e.key==='Tab')keyNav=true});document.addEventListener('pointerdown',()=>keyNav=false)
@@ -196,7 +196,7 @@ function extraInfo(x){
  const n=slowIndex(x)
  return [['번거로운 단계',n<0?'':(n+1)+'. '+x.steps[n].t],['불편 유형',x.issue],['소요 시간(분)',x.minutes],['개선 희망',x.wish],['AI에게 맡길 일',x.ai]].filter(a=>a[1]).map(a=>'\n'+a.join(' — ')).join('')
 }
-function reflect(){mode=2;screen('<span class="k">02　업무 돌아보기</span><h1>이 업무는 얼마나 자주 하시나요?</h1>'+'<label for="freq">언제 하는 일인가요?</label> <select id="freq" onchange="j.f=this.value">'+['','하루 여러 번','매일','주 몇 번','월 몇 번','주기적으로','요청이 올 때','처음 해봄','아직 모름'].map(t=>'<option value="'+t+'" '+(j.f===t?'selected':'')+'>'+(t||'선택하기')+'</option>').join('')+'</select><br><br>'+field('why','이 순서대로 일하는 이유가 있나요?')+field('keep','바뀌어도 직접 확인해야 할 부분')+friction()+'<div class="actions">'+action('AI와 개선 방법 찾기 →','analysisPage()')+action('업무 응답 검토','reviewJob()','soft')+action('단계 추가','resume()','soft')+'</div>')}
+function reflect(){mode=2;screen('<span class="k">02　업무 돌아보기</span><h1>이 업무는 얼마나 자주 하시나요?</h1>'+'<label for="freq">언제 하는 일인가요?</label> <select id="freq" onchange="j.f=this.value">'+['','하루 여러 번','매일','주 몇 번','월 몇 번','주기적으로','요청이 올 때','처음 해봄','아직 모름'].map(t=>'<option value="'+t+'" '+(j.f===t?'selected':'')+'>'+(t||'선택하기')+'</option>').join('')+'</select><br><br>'+field('why','이 순서대로 일하는 이유가 있나요?')+field('keep','바뀌어도 직접 확인해야 할 부분')+friction()+'<div class="actions">'+action('AI와 개선 방법 찾기 →','analysisPage()')+action('업무 응답 검토·제출','reviewJob()','soft')+action('단계 추가','resume()','soft')+'</div>')}
 function record(x){return lineText(x)+'\n빈도 — '+(x.f||'미확인')+'\n이유 — '+(x.why||'미확인')+'\n직접 확인 — '+(x.keep||'미확인')+extraInfo(x)}
 function analysisPage(){
  mode=3
@@ -204,7 +204,7 @@ function analysisPage(){
  if(j.base!==m){j.base=m;j.prompt=m}
  screen('<span class="k">03　개선 방법 찾기</span><h1>어느 단계를 줄일 수 있을까요?</h1><p>현재 업무의 단계와 질문을 함께 복사합니다. 주소 칸은 제외했습니다.</p>'+example('AI가 더 물어보면 “수량은 바뀔 수 있어서 전송 직전에 확인해요”처럼 답해보세요.')+'<label for="out">AI에 보낼 글</label><textarea rows="6" id="out" oninput="j.prompt=this.value">'+esc(j.prompt)+'</textarea>'+action('요청문 복사','copyBody(j.prompt)')+'<div id="status" role="status"></div><p class="tip">회사에서 허용한 AI에 붙여넣으세요. 이 화면은 열어 두세요.</p><div class="actions">'+action('← 돌아가기','reflect()','soft')+action('적용할 방법 기록 →','applyPage()','soft')+'</div>')
 }
-function applyPage(){mode=4;screen('<span class="k">04　적용</span><h1>다음에는 어떻게 해볼까요?</h1>'+example('두 번 적던 항목을 한 번만 적고 누락이 있는지 비교해 봅니다.')+field('change','직접 시도할 방법')+field('result','해본 결과 · 나중에 작성해도 됩니다')+action('업무 응답 검토','reviewJob()')+action('전체 업무 기록 저장 (.txt)','downloadAll()')+'<div class="actions">'+action('요청문으로 돌아가기','analysisPage()','soft')+action('다음 업무 추가','addJob()','soft')+'</div>')}
+function applyPage(){mode=4;screen('<span class="k">04　적용</span><h1>다음에는 어떻게 해볼까요?</h1>'+example('두 번 적던 항목을 한 번만 적고 누락이 있는지 비교해 봅니다.')+field('change','직접 시도할 방법')+field('result','해본 결과 · 나중에 작성해도 됩니다')+action('업무 응답 검토·제출','reviewJob()')+action('전체 업무 기록 저장 (.txt)','downloadAll()')+'<div class="actions">'+action('요청문으로 돌아가기','analysisPage()','soft')+action('다음 업무 추가','addJob()','soft')+'</div>')}
 function downloadAll(){downloadText('업무 흐름',jobs.map(x=>record(x)+'\n'+x.steps.filter(s=>s.link).map(s=>s.t+' — '+s.link).join('\n')+'\n적용할 방법 — '+x.change+'\n결과 — '+x.result+'\n'+x.prompt+(x.draft.t?'\n작성 중 — '+x.draft.t:'')).join('\n\n'))}
 function reviewJob(){
  const n=slowIndex(j)
@@ -214,7 +214,7 @@ function reviewJob(){
   if(s.k===4)lines.push(['예',s.yes],['아니요',s.no])
  })
  lines.push(['번거로운 단계',n<0?'':(n+1)+'. '+j.steps[n].t],['불편 유형',j.issue],['개선 희망',j.wish],['AI에 맡길 일',j.ai],['시도할 방법',j.change],['적용 결과',j.result])
- reviewAnswers('업무 응답 검토',lines,'현재 업무 한 건만 표시합니다. 사이트 주소와 AI 요청문은 제외했어요.')
+ reviewAnswers('업무 응답 검토·제출',lines,'현재 업무 한 건만 표시합니다. 사이트 주소와 AI 요청문은 제외했어요.','try-ai',j.steps.map((s,i)=>[promptFor(s,i+1),s.t,s.k===4?s.yes:'',s.k===4?s.no:'']))
 }
 home()
 </script></body></html>
