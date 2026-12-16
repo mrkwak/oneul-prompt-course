@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AI, 어떻게 생각하세요?</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#152f30;--green:#006451;--line:#bccdc4;--hint:#4c625d;--paper:#f6f7f2}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#123733;color:white}
+nav,main,footer{width:min(1100px,92%);margin:auto}
+nav,.row,.controls{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+nav{min-height:76px;padding:14px 0}
+nav strong{font-size:22px;margin-right:auto;letter-spacing:-.04em}
+nav strong::before{content:"?";display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border:2px solid #ffce70;border-radius:50%;color:#ffce70}
+a{color:var(--green);font-weight:700;text-underline-offset:5px}
+nav a{color:white;font-size:16px}
+button,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);border-radius:10px;min-height:48px;padding:10px 18px;background:white;font-weight:700;cursor:pointer;text-align:left;line-height:1.45}
+button:hover,button[aria-pressed=true]{border-color:var(--green);background:#e0f1e8;color:#004f40}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--green)}
+button[aria-pressed=true]::after{content:" ✓"}
+:focus-visible{outline:3px solid #bc5800;outline-offset:4px}
+nav :focus-visible{outline-color:#ffce70}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#004d40;color:white}
+main{display:grid;grid-template-columns:245px minmax(0,1fr);gap:clamp(24px,5vw,76px);padding:44px 0}
+aside{align-self:start;position:sticky;top:26px}
+aside p,.label{color:var(--green);font-weight:800;font-size:16px;letter-spacing:.01em;margin:0 0 12px}
+aside button{width:100%;background:none;border:0;border-radius:0;display:flex;align-items:center;gap:14px;padding:14px 10px}
+aside span{color:var(--hint);font-size:15px;font-variant-numeric:tabular-nums}
+aside [aria-current=step]{background:#deebe3;border-left:4px solid var(--green);color:#004f40}
+#team{border-top:1px solid var(--line);margin-top:22px}
+h1,h2{letter-spacing:-.045em;line-height:1.3;margin:0 0 16px}
+h1{font-size:clamp(30px,3.3vw,44px);outline:none}
+h2{font-size:23px;margin-top:30px}
+p{margin:0 0 14px}
+.hint,footer,small{color:var(--hint);font-size:16px}
+.choices,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.choices button{min-height:82px;padding:15px 18px;display:flex;align-items:center;gap:12px}
+.choices button:before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #80978d}
+.choices button[aria-pressed=true]:before{border:5px solid var(--green);width:10px;height:10px;background:white}
+.choices button[aria-pressed=true]:after{content:none}
+.feedback,.example,.pair>div{padding:20px 22px;background:#e4eee7;border-radius:12px}
+.feedback{border-left:4px solid var(--green);border-radius:0 10px 10px 0}
+.feedback:empty{display:none}
+.example{background:#fff1ce;margin:20px 0}
+.pair>div{background:white;border:1px solid var(--line)}
+.pair>div:last-child{background:#e4eee7}
+.pair b{display:block;margin-bottom:8px}
+.controls{justify-content:space-between;border-top:1px solid var(--line);margin-top:30px;padding-top:22px}
+table{width:100%;border-collapse:collapse;background:white;margin:16px 0}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child{text-align:left}
+thead{background:#deebe3}
+label{display:block;font-weight:700;margin:18px 0 6px}
+textarea{display:block;width:100%;resize:vertical;padding:14px;border:1px solid #81958c;border-radius:9px;background:white}
+textarea::placeholder{color:#64736d}
+details{margin:22px 0}
+summary{cursor:pointer;font-weight:700;color:var(--green);padding:8px 0}
+.row{gap:8px;margin-top:12px}
+.row button{font-size:16px;min-height:44px}
+footer{padding:18px 0 36px;border-top:1px solid var(--line)}
+#status{color:var(--green);font-weight:700;margin-top:12px}
+@media(max-width:850px){
+ main{display:block;padding:22px 0}aside{position:static;margin-bottom:26px}
+ #steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ aside button{flex-direction:column;gap:2px;font-size:15px;text-align:center;padding:8px 2px;border-radius:6px}
+ aside [aria-current=step]{border:0;box-shadow:inset 0 -3px var(--green)}
+ #team{margin-top:8px;flex-direction:row;justify-content:center;gap:8px;min-height:42px}
+ nav{gap:8px 18px}nav strong{width:100%}nav a{font-size:15px}
+}
+@media(max-width:600px){
+ body{font-size:17px}nav,main,footer{width:91%}
+ .choices,.pair{grid-template-columns:1fr;gap:9px}
+ .choices button{min-height:56px;padding:13px}
+ .controls{gap:10px}.controls button{padding:10px 12px;font-size:16px}
+ th,td{padding:9px 5px;font-size:16px}.example,.feedback,.pair>div{padding:16px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="다른 과정"><strong>AI, 어떻게 생각하세요?</strong>
+<a href="../try-ai/" target="_blank" rel="noopener noreferrer">업무 흐름도 ↗</a>
+<a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 ↗</a>
+<a href="../practice/" target="_blank" rel="noopener noreferrer">질문 연습장 ↗</a></nav></header>
+<main>
+<aside aria-label="학습 순서">
+<p>혼자 해보기 · 약 12분</p>
+<div id="steps">
+<button aria-current="step"><span>01</span>망설임</button>
+<button><span>02</span>첫 시도</button>
+<button><span>03</span>내 역할</button>
+<button><span>04</span>남는 시간</button>
+</div>
+<button id="team"><span>선택</span>팀 토론 · 10분</button>
+</aside>
+<div>
+<section>
+<p class="label">01 / 04　·　2분</p>
+<h1 tabindex="-1">AI를 써볼까 하다가<br>그만둔 적이 있나요?</h1>
+<p>그때 가장 마음에 걸렸던 한 가지를 골라 보세요. 정답은 없어요.</p>
+<p class="hint">선택과 입력 내용은 이 페이지에서 저장하거나 전송하지 않아요.</p>
+<div class="choices" role="group" aria-label="망설인 이유">
+<button>뭘 물어봐야 할지 모르겠어요.</button>
+<button>먼저 공부할 시간이 없어요.</button>
+<button>틀린 답을 믿을까 봐 걱정돼요.</button>
+<button>직접 하는 게 더 빨라요.</button>
+<button>내 실력이 줄어들 것 같아요.</button>
+<button>AI를 쓴다고 말하기가 눈치 보여요.</button>
+</div>
+<p class="feedback" role="status"></p>
+<div class="controls"><span class="hint">선택 없이 넘어가도 돼요.</span><button class="primary" data-page="1">견적 비교해 보기 →</button></div>
+</section>
+<section hidden>
+<p class="label">02 / 04　·　4분</p>
+<h1 tabindex="-1">AI를 쓰려면 공부부터 해야 할까요?</h1>
+<p>같은 상품을 100개 사려고 해요. 아래 견적을 보고 어떤 조건을 물어보면 좋을지 생각해 보세요.</p>
+<table aria-label="교육용 견적 예시"><thead><tr><th>업체</th><th>개당 가격</th><th>배송비 총액</th></tr></thead>
+<tbody><tr><th>A</th><td>950원</td><td>7,000원</td></tr><tr><th>B</th><td>1,000원</td><td>무료</td></tr></tbody></table>
+<div class="example"><b>처음 질문</b>　“어느 업체의 단가가 더 저렴해?”<br><b>예시 답변</b>　“A가 개당 50원 더 저렴합니다.”</div>
+<label for="retry">실제로 덜 내는 쪽을 알려면 어떻게 다시 물어볼까요?</label>
+<textarea id="retry" rows="2" autocomplete="off" placeholder="수량과 배송비를 생각하며 질문을 바꿔 보세요."></textarea>
+<div class="row"><button id="reveal" aria-controls="answers" aria-expanded="false">바꾼 질문과 결과 보기</button></div>
+<div id="answers" hidden>
+<p class="hint">아래는 미리 작성한 예시예요. 내가 쓴 질문과 비교해 보세요.</p>
+<div class="pair"><div><b>단가만 물었을 때</b>“어느 업체의 단가가 더 저렴해?”<hr>A 950원 · B 1,000원<br><strong>A가 개당 50원 저렴해요.</strong></div>
+<div><b>지불할 총액을 물었을 때</b>“100개를 살 때 배송비를 포함한 총액을 비교해 줘.”<hr>A 95,000 + 7,000 = 102,000원<br>B 100,000 + 0 = 100,000원<br><strong>B가 총 2,000원 저렴해요.</strong></div></div>
+<h2>이번에 무엇을 배웠을까요?</h2>
+<p>처음 답도 단가만 보면 맞았어요. 하지만 구매할 곳을 정하려면 총액이 필요했죠. 다음 견적을 볼 때 배송비부터 확인한다면, 이미 일을 하면서 한 가지를 배운 셈이에요.</p>
+<p>기초를 미리 공부해도 좋고, 이렇게 한 번 해본 뒤 막힌 부분부터 찾아봐도 돼요.</p>
+<details><summary>허용된 AI에서 직접 비교해 보기</summary>
+<p>회사에서 허용한 AI에 아래 교육용 예시만 넣으세요. 실제 견적서, 고객 정보, 사내 자료는 넣지 마세요.</p>
+<p id="sample">같은 상품을 100개 살 거야. A는 개당 950원에 배송비 총 7,000원, B는 개당 1,000원에 무료 배송이야.</p>
+<button id="copyExample">견적 조건과 첫 질문 복사</button>
+<p>첫 답을 보고 위에서 고친 질문을 이어서 해보세요. 처음부터 총액을 알려줘도 괜찮아요. 수량과 배송비를 어떻게 반영했는지 계산을 직접 맞춰 보세요.</p>
+</details>
+</div>
+<div class="controls"><button data-page="0">← 이전</button><button class="primary" data-page="2">내 역할 나누기 →</button></div>
+</section>
+<section hidden>
+<p class="label">03 / 04　·　3분</p>
+<h1 tabindex="-1">AI가 표를 만들었다면, 나는 무슨 일을 했을까요?</h1>
+<p>견적에서 무엇을 비교할지 정하고, 빠진 비용을 찾아내고, 최종 구매처를 판단했어요. AI가 초안을 만들었어도 결과를 확인할 책임은 남아요.</p>
+<details><summary>다른 업무의 예도 볼까요?</summary>
+<p><b>고객 응대</b>　AI에게 안내 문구 초안을 부탁하고, 내가 실제 도착 일정과 약속할 수 있는 범위를 확인해요.</p>
+<p><b>주간 보고</b>　AI에게 보고서의 빈 틀을 부탁하고, 내가 근거와 수치를 채워 결론을 정해요.</p></details>
+<h2>다음에 할 일 하나를 떠올려 보세요.</h2>
+<p class="hint">실명, 연락처, 내부 자료는 빼고 행동만 적으세요. 아래 세 칸에 적은 내용만 복사할 수 있어요.</p>
+<label for="delegate">AI에게 맡겨볼 일</label>
+<textarea rows="2" id="delegate" autocomplete="off" placeholder="예) 견적을 비교할 때 쓸 빈 표 만들기"></textarea>
+<label for="verify">내가 꼭 확인할 것</label>
+<textarea rows="2" id="verify" autocomplete="off" placeholder="예) 배송비가 주문당 한 번인지 확인하기"></textarea>
+<div class="row" id="checks" role="group" aria-label="확인할 항목 추가"><button>배송비</button><button>수량</button><button>날짜</button><button>원문 근거</button></div>
+<label for="action">다음 업무에서 바꿀 행동</label>
+<textarea rows="2" id="action" autocomplete="off" placeholder="예) 다음 견적부터 총액을 먼저 비교하기"></textarea>
+<div class="row"><button class="copyPlan">내 계획 복사</button></div>
+<h2>방법을 개선하는 것도 업무일까요?</h2>
+<div class="feedback">다음에도 쓸 수 있게 비교 기준을 남기면 동료도 같은 누락을 피할 수 있어요. 직접 할 때와 비교해 검토와 수정까지 걸린 시간, 놓친 조건이 줄었는지 확인해 보세요. 직접 하는 편이 나을 수도 있어요.</div>
+<div class="controls"><button data-page="1">← 이전</button><button class="primary" data-page="3">남는 시간 생각하기 →</button></div>
+</section>
+<section hidden>
+<p class="label">04 / 04　·　3분</p>
+<h1 tabindex="-1">일을 빨리 끝내고 잠깐 쉬어도 될까요?</h1>
+<div class="example">오후 3시까지 마칠 일을 오전 11시에 끝냈어요. 검토도 마쳤고 급한 일도 없어요. 지금 가장 먼저 하고 싶은 일은 무엇인가요?</div>
+<div class="choices" role="group" aria-label="일찍 끝났을 때의 선택">
+<button>바로 완료했다고 알려요.</button><button>다른 일을 찾아봐요.</button>
+<button>잠깐 쉬고 싶어요.</button><button>미뤄둔 일을 처리해요.</button>
+<button>다음에도 쓸 방법을 남겨요.</button><button>오후 3시까지 기다렸다가 알려요.</button>
+</div>
+<p class="feedback" role="status"></p>
+<h2>확보한 시간을 어디에 쓰면 좋을까요?</h2>
+<p>휴식, 재검토, 동료 돕기, 새 방법 익히기 모두 생각해 볼 수 있어요. 정해진 업무와 휴식 기준을 먼저 확인하고, 기준이 모호하다면 팀에서 함께 정할 문제로 남겨 두세요.</p>
+<h2>다음번에 딱 한 가지 바꿔 본다면?</h2>
+<p id="recap"></p>
+<div class="row"><button data-page="2">← 내 계획 다듬기</button><button class="copyPlan">내 계획 복사</button></div>
+<div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a><button class="primary" data-page="4">팀 토론 보기 · 선택 →</button></div>
+</section>
+<section hidden>
+<p class="label">선택 활동　·　함께 10분</p>
+<h1 tabindex="-1">다음에도 끝난 시간을 솔직하게 말할 수 있을까요?</h1>
+<p>개인 활동에서 고른 답은 공유하지 않아도 돼요. 팀장과 동료가 같은 상황을 놓고 함께 이야기해 보세요.</p>
+<h2>2분 · 두 반응을 비교해 보세요.</h2>
+<p>오후 3시 마감인 일을 오전 11시에 검토까지 마치고 보고했습니다.</p>
+<div class="pair"><div><b>첫 번째 반응</b>“벌써 끝났어요? 그럼 이 자료도 오늘까지 부탁해요.”</div><div><b>두 번째 반응</b>“어떤 방법이 효과가 있었나요? 다음 일의 우선순위도 같이 정해 봅시다.”</div></div>
+<p>이번에 급한 일이 더 생겼다면 어떻게 달라질까요? 비슷한 일이 매번 반복된다면 어떨까요?</p>
+<h2>5분 · 우리 팀의 기준을 이야기해 보세요.</h2>
+<ol><li>일찍 끝내고 잠깐 쉬려면 어떤 기준을 확인해야 할까요?</li><li>추가 업무와 기존 업무의 우선순위는 누가 정할까요?</li><li>더 나은 방법을 찾고 동료에게 공유하는 시간은 어떻게 인정할까요?</li><li>AI를 어디에 썼고 무엇을 확인했는지 어느 정도까지 알리면 좋을까요?</li></ol>
+<h2>3분 · 합의할 수 있는 한 문장을 만드세요.</h2>
+<p class="example">토론용 예시　“예정보다 일찍 끝나면 검토 결과를 먼저 공유하고, 남는 시간은 팀의 휴식 기준과 업무 우선순위를 함께 확인해 정한다.”</p>
+<p>회사 방침과 맞는지 확인하세요. 팀에서 정할 수 없는 부분은 누구에게 물어볼지 정해 두세요.</p>
+<div class="controls"><button id="back">개인 활동으로 돌아가기</button><a href="../executive/" target="_blank" rel="noopener noreferrer">임원용 워크북 ↗</a></div>
+</section>
+<div id="status" role="status"></div>
+<textarea id="manual" aria-label="직접 복사할 내용" readonly hidden rows="5"></textarea>
+</div>
+</main>
+<footer>입력한 내용은 새로고침하면 사라져요. 남기고 싶은 계획은 복사해 두세요. ↗ 표시는 새 탭에서 열려요.</footer>
+<script>
+const $=selector=>document.querySelector(selector);
+const all=selector=>Array.from(document.querySelectorAll(selector));
+const sections=all('section');
+const menu=all('aside button');
+let personal=0;
+function clearMessage(){
+ $('#status').textContent='';
+ $('#manual').hidden=true;
+ $('#manual').value='';
+}
+function show(index){
+ clearMessage();
+ if(index<4)personal=index;
+ sections.forEach((section,i)=>section.hidden=i!==index);
+ menu.forEach((button,i)=>i===index?button.setAttribute('aria-current','step'):button.removeAttribute('aria-current'));
+ $('#recap').textContent=$('#action').value.trim()||'다음에 비슷한 일을 할 때 직접 확인할 조건 하나를 먼저 정해 보세요.';
+ sections[index].querySelector('h1').focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+menu.forEach((button,i)=>button.onclick=()=>show(i));
+all('[data-page]').forEach(button=>button.onclick=()=>show(Number(button.dataset.page)));
+$('#back').onclick=()=>show(personal);
+function choices(group,answers){
+ const buttons=Array.from(group.querySelectorAll('button'));
+ buttons.forEach((button,i)=>{
+  button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+   group.nextElementSibling.textContent=answers[i];
+   group.nextElementSibling.scrollIntoView({block:'nearest'});
+  };
+ });
+}
+choices(sections[0].querySelector('.choices'),[
+ '“내가 뭘 설명하면 좋을지 한 가지씩 물어봐 줘.” 이렇게 시작해도 돼요. AI의 첫 질문을 보고 아는 만큼 답해 보세요.',
+ '이번에 막힌 일 한 가지로 먼저 해보세요. 처음부터 기능을 다 익히지 않아도 다음에 무엇을 배울지 알 수 있어요.',
+ '내가 답을 아는 작은 일로 시험해 보세요. 숫자와 날짜를 원문과 맞춰 보면 어느 부분을 직접 확인해야 할지 보여요.',
+ '한 번이면 직접 처리하는 게 나을 수 있어요. 같은 작업이 반복될 때 쓸 빈 양식 하나를 만들어 달라고 하면 어떨까요?',
+ '첫 답에서 빠진 조건 하나를 찾아보세요. 다음에는 그 조건을 먼저 말할 수 있다면 내 판단 기준이 하나 생긴 거예요.',
+ '어떤 도구를 허용하는지, 사용 사실을 언제 밝혀야 하는지 팀 기준부터 확인하세요. 기준이 없다면 마지막 팀 토론에서 함께 물어볼 수 있어요.'
+]);
+choices(sections[3].querySelector('.choices'),[
+ '무엇을 마쳤고 어떤 조건을 확인했는지 함께 알려 보세요. AI 사용을 알리는 기준이 있다면 그 기준도 따르세요.',
+ '새 일을 맡기 전에 기존 업무의 우선순위부터 확인해 보세요. 급한 일이 없을 때 늘 새 일을 맡게 된다면 다음에는 어떤 마음이 들까요?',
+ '잠깐 쉬고 싶다는 생각만으로 업무 태도를 판단할 수는 없어요. 우리 팀에서는 언제, 어떻게 쉬기로 했나요?',
+ '미뤄둔 일 중 지금 처리하면 나중에 반복되는 수고를 줄일 일이 있는지 떠올려 보세요.',
+ '바꾼 방법과 놓치기 쉬운 조건을 한 줄씩 남겨 보세요. 공유용 자료를 따로 만들어야 한다면 그 시간도 일정에 포함해야겠죠.',
+ '혹시 일찍 알리면 일만 더 늘어날까 봐 걱정되나요? 그런 걱정을 줄이려면 팀장이 완료 보고를 받았을 때 어떻게 반응하면 좋을까요?'
+]);
+$('#reveal').onclick=()=>{
+ const box=$('#answers');
+ box.hidden=!box.hidden;
+ $('#reveal').setAttribute('aria-expanded',String(!box.hidden));
+ $('#reveal').textContent=box.hidden?'바꾼 질문과 결과 보기':'비교 결과 접기';
+ clearMessage();
+};
+all('#checks button').forEach(button=>button.onclick=()=>{
+ const field=$('#verify'),item=button.textContent;
+ if(!field.value.split(/,\s*/).includes(item))field.value=[field.value.trim(),item].filter(Boolean).join(', ');
+ field.focus();
+ clearMessage();
+});
+document.addEventListener('input',clearMessage);
+async function copy(text,button){
+ clearMessage();
+ const anchor=button.closest('.row')||button;
+ anchor.after($('#status'),$('#manual'));
+ if(!text){
+  $('#status').textContent='내 역할 단계에서 한 가지 이상 적어 주세요.';
+  $('#status').scrollIntoView({block:'nearest'});
+  return;
+ }
+ try{
+  await navigator.clipboard.writeText(text);
+  if(button.closest('section').hidden)return;
+  $('#status').textContent='복사했어요.';
+  $('#status').scrollIntoView({block:'nearest'});
+ }catch{
+  if(button.closest('section').hidden)return;
+  $('#status').textContent='아래 선택된 내용을 직접 복사해 주세요.';
+  $('#manual').hidden=false;
+  $('#manual').value=text;
+  $('#manual').select();
+  $('#manual').scrollIntoView({block:'nearest'});
+ }
+}
+$('#copyExample').onclick=e=>copy($('#sample').textContent+' 어느 업체의 단가가 더 저렴해?',e.currentTarget);
+all('.copyPlan').forEach(button=>button.onclick=()=>{
+ const plan=['delegate','verify','action'].filter(id=>$('#'+id).value.trim()).map(id=>$('label[for="'+id+'"]').textContent+' — '+$('#'+id).value.trim());
+ copy(plan.join('\n'),button);
+});
+</script>
+</body>
+</html>
