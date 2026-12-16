@@ -1,0 +1,111 @@
+:root{--blue:#234bd7;--dark:#162442;--soft:#596782;--stroke:#dbe1ed}
+body[class]{margin:0;color:var(--dark);background:#f8f9fd;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.home *,.siteBar *{box-sizing:border-box}
+.siteBar{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2000;width:min(1120px,92%);margin:auto;height:80px;font:600 16px/1.5 system-ui,sans-serif;letter-spacing:-.035em}
+.siteBar a,.siteBar summary{color:var(--dark);text-decoration:none}
+.siteBar .siteBrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.05em}
+.siteBar svg{width:30px;height:30px;color:var(--blue)}
+.siteBar details{background:none;border:none;padding:0;margin:0;position:relative}
+.siteBar summary{cursor:pointer;list-style:none;font-size:15px;padding:10px;display:flex;gap:10px;align-items:center}
+.siteBar summary::-webkit-details-marker{display:none}
+.siteBar details>div{position:absolute;top:100%;right:0;background:white;border:1px solid var(--stroke);border-radius:16px;box-shadow:0 16px 50px #1324521a;padding:7px;width:220px}
+.siteBar details a{display:block;border-radius:10px;padding:11px 15px;font-size:16px;font-weight:550}
+.siteBar details a:hover,.siteBar details a:focus-visible{background:#edf1ff;color:var(--blue)}
+.siteBar details a:last-child{border-top:1px solid var(--stroke)}
+html.inSection{overflow:hidden!important}
+.studyView{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:2147483646;background:#f8f9fd}
+.studyView[hidden]{display:none!important}
+.home{min-height:100svh;background:linear-gradient(165deg,#fff 32%,#f2f5ff)}
+.home main{width:min(708px,91%);margin:0 auto;padding-bottom:32px}
+.home #mentor[data-mode=guide]{background:none;display:block;margin:3vh 0 0;box-shadow:none;border:none;overflow:visible;--leaf:var(--blue);--ink:var(--dark);--line:var(--stroke)}
+.home #mentor[data-mode=guide]:not(.started){margin:clamp(45px,12vh,154px) auto 0}
+.home #mentor[data-mode=guide] .conversation{padding:0}
+.home #mentor h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.065em;margin:0;line-height:1.32;text-align:center}
+.home #mentor .sub{font-size:18px;letter-spacing:-.04em;color:var(--soft);margin:12px auto 32px;text-align:center}
+.flight{display:block;margin:0 auto 16px;width:156px;height:80px}
+.home #mentor.started .flight,.home #mentor.started #startHelp,.home #mentor #round,.home #mentor #nextActions{display:none}
+.home #mentor #sayLabel,.page-mindset #coach label[hidden]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.home #mentor .composeBox,.page-mindset #coach{padding:20px;background:white;border:1.5px solid #b6c3e3;border-radius:23px;box-shadow:0 10px 34px #243d8310,0 2px 5px #243d8308}
+.home #mentor .composeBox:focus-within,.page-mindset #coach:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2350ea12,0 10px 28px #243d8312}
+.home #mentor #say,.page-mindset #coach textarea{font:inherit;font-size:19px;line-height:1.55;padding:3px 4px;border:0;resize:vertical;color:var(--dark);outline:none;min-height:70px}
+.home #mentor #say::placeholder,.page-mindset #coach textarea::placeholder{color:#758099}
+.home #mentor button.accent,.page-mindset button.primary{background:var(--blue);color:white;font-weight:700;padding:12px 21px;min-height:46px;border-radius:14px;border:none}
+.home #mentor button.accent:hover,.page-mindset button.primary:hover{background:#1737ad}
+.home #mentor .sendNotice,.home #mentor #chars,.home #mentor #unsure,.home footer,.home #mentor #thread button{font-size:14px;color:var(--soft)}
+.home #mentor .sendNotice{margin:14px auto 0;text-align:center}
+.home #mentor .startOptions{justify-content:center;margin:4px 0}
+.home #mentor #recall{background:#e9eeff;text-align:center}
+.home #mentor .coachTop:first-child b span{display:none}
+.home #mentor #thread{max-height:43svh;overflow:auto;padding:16px 2px;margin:10px 0}
+.home #mentor #thread .mine,.page-mindset #coachLog .userLine{color:var(--dark);background:#e4eaff;width:fit-content;margin-left:auto;border-radius:18px 18px 4px 18px}
+.home #mentor #thread .answer,.page-mindset #coachLog .feedback{background:transparent;padding-left:0;color:var(--dark);font-size:19px;font-weight:550;border:none}
+.home #mentor #thread .answer b{color:var(--blue)}
+.home #mentor #thread .mine b{display:none}
+.home #mentor #thread button{font-weight:500}
+.home #mentor .workmap{padding:0;background:none;gap:0}
+.home #mentor .workmap details,.home #mentor #questionPanel,.home #mentor #lessonTip{background:none;border:none;border-top:1px solid var(--stroke);border-radius:0;padding:8px 0;margin:0}
+.home #mentor .workmap summary{color:#485770;text-decoration:none}
+.home #mentor #editFlow{background:white;padding:20px;border-radius:18px;border:1px solid var(--stroke);margin:16px 0}
+.home #mentor #workPlan{border-color:#b6c3e3;min-height:90px}
+.home #mentor #planStatus:not(:empty){color:#24409c;background:#eaf0ff}
+.home #mentor.deciding #sendChat{background:#eef1fb;color:#344679}
+.home footer{margin:clamp(40px,10vh,115px) auto 0;text-align:center;line-height:1.65}
+.home footer summary{cursor:pointer}
+.home footer details{margin:8px 0}
+.home footer details[open]{text-align:left;background:white;padding:16px;border-radius:14px}
+.home footer details[open] summary{font-weight:700}
+.page-mindset{--green:var(--blue);--line:var(--stroke);--hint:var(--soft)}
+.page-mindset main{width:min(710px,91%);display:block;padding:22px 0}
+.page-mindset aside{position:static;margin:0 auto 36px}
+.page-mindset aside p,.page-mindset section>.label{display:none}
+.page-mindset #steps{display:flex;gap:4px}
+.page-mindset #steps button{flex:1;min-width:0;padding:9px 2px;justify-content:center;background:none;border:0;border-bottom:2px solid var(--stroke);font-size:15px;color:var(--soft);gap:6px}
+.page-mindset #steps button[aria-current]{color:var(--blue);border-color:var(--blue)}
+.page-mindset h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.055em;line-height:1.38;margin:0 0 24px}
+.page-mindset #coach .row{justify-content:flex-end;margin:0;gap:6px}
+.page-mindset #coachLog p{padding:12px 15px}
+.page-mindset #firstLesson details{border:0;border-bottom:1px solid var(--stroke);background:transparent;padding:12px 0;margin:0}
+.page-mindset #firstLesson summary{color:#425373;font-size:15px}
+.page-mindset #firstLesson .safety summary{font-weight:400;font-size:14px}
+.page-mindset .controls button[data-page="2"]{color:var(--blue)}
+.page-mindset #firstLesson.completed button[data-page="2"]{background:var(--blue);color:white}
+.page-mindset #firstLesson.completed #coachSend{background:#edf1fa;color:var(--dark)}
+body:is(.page-executive,.page-practice,.page-try-ai) main{padding-top:18px}
+body:is(.page-executive,.page-practice,.page-try-ai) :is(h1,h2){color:var(--dark);letter-spacing:-.045em}
+body:is(.page-executive,.page-practice,.page-try-ai) :is(.primary,button:not(.soft,.text,.danger,.node,.tab,.currentJob,[aria-pressed],.save)){background-color:var(--blue);color:white}
+.page-course #top{position:relative}
+@media(max-width:620px){
+ .siteBar{height:62px}.siteBar .siteBrand{font-size:18px}
+ .home #mentor[data-mode=guide]:not(.started){margin-top:8svh}
+ .home #mentor .sub{font-size:16px;margin:10px auto 24px}
+ .home #mentor .composeBox,.page-mindset #coach{padding:14px;border-radius:17px}
+ .home #mentor #say,.page-mindset #coach textarea{font-size:17px}
+ .home #mentor .composeBox .coachTop{gap:4px}
+ .home #mentor #composer button,.page-mindset #coach button{font-size:14px;padding:9px}
+ .home #mentor #chars{font-size:12px}
+ .page-mindset #steps button{font-size:14px}
+ .page-mindset #steps span{display:none}
+ .flight{width:124px;height:64px}
+}
+.home #mentor.deciding #composer{display:none}
+.home #mentor.deciding #nextActions{display:flex;justify-content:center}
+.home #mentor.deciding #jumpDraft{color:var(--blue);font-size:15px;padding:6px 12px;background:none;border:none}
+.home #mentor.deciding #acceptPlan{margin-bottom:0}
+.home #mentor.deciding #thread{max-height:32svh}
+.home #mentor #thread{scrollbar-width:thin}
+.page-mindset #coachLog .userLine{padding:9px 15px}
+.page-mindset #coachLog .feedback{line-height:1.45}
+.page-mindset #firstLesson #otherWays details{margin-left:14px}
+.page-mindset #firstLesson #coach textarea{display:block;width:100%}
+body .siteBar details>summary,body .siteBar details>summary:hover{display:flex;min-height:42px;padding:8px 10px;margin:0;gap:10px;border:0;background:none;box-shadow:none;transform:none;color:var(--dark);font-size:15px}
+body .siteBar details>summary::before,body .siteBar details>summary::after{content:none}
+body:is(.page-executive,.page-practice,.page-try-ai) main :is(button:not(.node),summary){box-shadow:none;transform:none}
+body:is(.page-executive,.page-practice,.page-try-ai) main :is(button.soft,button.tab,button.text,summary,button.star:not([aria-pressed=true])){background:#fff;color:#2d487f;border-color:#c4cfe5}
+body:is(.page-executive,.page-practice,.page-try-ai) main :is(input:not([type=checkbox]),textarea,select){border:1px solid #abb9d3;border-radius:10px;box-shadow:none}
+body:is(.page-executive,.page-practice,.page-try-ai) main :is(input,textarea,select):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body:is(.page-executive,.page-practice,.page-try-ai) main .k{color:var(--blue)}
+.page-practice .tabs [aria-current]{border-color:var(--blue);color:var(--blue)}
+.page-course .top{background:#1d3053}
+.home #mentor #workPlan{border:1px solid #aabde7;border-radius:12px;padding:12px}
+.home #mentor .workmap:has(#editFlow[hidden]){margin-top:18px}
+.home #mentor #composer:focus-within .composeBox{border-color:var(--blue)}

@@ -59,7 +59,7 @@ function followupPanel(target,work,practice,source){
    if(practice){if(previous){previous.remove();panel.append(list);previous=null}work.workName=row.name;document.getElementById('workName').value=row.name}
    const prior=entries.find(x=>x.key===key)
    if(prior)entries[entries.indexOf(prior)]={key,...row};else entries.unshift({key,...row})
-   render();status.textContent=(row.plan?'방법까지 기억했어요.':'이름과 적용 전 시간을 기억했어요.')+' 다음에는 메인의 ‘써 본 뒤 기록’을 여세요.'
+   render();status.textContent=(row.plan?'방법까지 기억했어요.':'이름과 적용 전 시간을 기억했어요.')+' 다음에는 메뉴의 ‘써 본 뒤 기록’을 여세요.'
   }catch{status.textContent='저장하지 못했습니다. 업무 이름과 시간을 따로 남겨 주세요.'}
  }
  if(source){
@@ -74,7 +74,7 @@ function followupPanel(target,work,practice,source){
  }
  if(practice&&!entries.length&&!work.workName&&!work.flowRef){
   const empty=document.createElement('p')
-  empty.innerHTML='기억한 업무가 없어요. <a href="../" target="_blank" rel="noopener">오늘 업무부터 시작 ↗</a>하거나 아래에 기록하세요.'
+  empty.innerHTML='기억한 업무가 없어요. <a href="../" rel="noopener">오늘 업무부터 시작</a>하거나 아래에 기록하세요.'
   target.prepend(empty)
  }
 }

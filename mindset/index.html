@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>AI, 어떻게 생각하세요?</title>
 <style>
 *{box-sizing:border-box}
@@ -70,7 +70,7 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 #coachLog{max-height:45vh;overflow:auto;overflow-wrap:anywhere}
 #coachLog p{margin:12px 0;white-space:pre-wrap}
 #coachStatus{margin:10px 0 0}
-#coachConsent{width:18px;height:18px;vertical-align:middle}
+
 #status{color:var(--green);font-weight:700;margin-top:12px}
 @media(max-width:850px){
  main{display:block;padding:22px 0}aside{position:static;margin-bottom:26px}
@@ -93,12 +93,9 @@ function openLegacyTeamLink(){
 }
 openLegacyTeamLink()
 window.addEventListener('hashchange',openLegacyTeamLink)
-</script></head>
-<body>
-<header><nav aria-label="다른 과정"><strong>AI, 어떻게 생각하세요?</strong>
-<a href="../" target="_blank" rel="noopener">전체 과정 ↗</a><a href="../try-ai/" target="_blank" rel="noopener noreferrer">업무 흐름도 ↗</a>
-<a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 ↗</a>
-<a href="../practice/#book" target="_blank" rel="noopener noreferrer">내 수첩 ↗</a></nav></header>
+</script><link rel="stylesheet" href="../study.css?v=9"><script defer src="../navigation.js?v=9"></script></head>
+<body class="page-mindset">
+
 <main>
 <aside aria-label="학습 순서">
 <p>혼자 해보기 · 약 12분</p>
@@ -114,7 +111,7 @@ window.addEventListener('hashchange',openLegacyTeamLink)
 <p class="label">01 / 04　·　2분</p>
 <h1 tabindex="-1">AI를 써볼까 하다가<br>그만둔 적이 있나요?</h1>
 <p>그때 가장 마음에 걸렸던 한 가지를 골라 보세요. 정답은 없어요.</p>
-<p class="hint">익명 조사에는 직접 제출한 두 가지 선택만 들어갑니다. 다음 단계의 AI 대화는 별도 동의 후에만 OpenAI로 전송됩니다.</p>
+
 <div class="choices" role="group" aria-label="망설인 이유">
 <button>뭘 물어봐야 할지 모르겠어요.</button>
 <button>먼저 공부할 시간이 없어요.</button>
@@ -124,56 +121,25 @@ window.addEventListener('hashchange',openLegacyTeamLink)
 <button>AI를 쓴다고 말하기가 눈치 보여요.</button>
 </div>
 <p class="feedback" role="status"></p>
-<div class="controls"><span class="hint">그냥 넘어가도 돼요. 익명 제출을 원하면 여기와 마지막 단계에서 하나씩 골라 주세요.</span><button class="primary" data-page="1">내 일로 시작하기 →</button></div>
+<div class="controls"><span class="hint">선택은 건너뛸 수 있어요.</span><button class="primary" data-page="1">내 일로 시작하기 →</button></div>
 </section>
-<section hidden>
-<p class="label">02 / 04　·　4분</p>
-<h1 tabindex="-1">오늘 “이걸 또 해야 하네” 싶었던 일이 있나요?</h1>
-<p>질문 쓰는 법은 해보면서 익혀도 돼요. 하던 일을 한 줄로 적어 보세요.</p>
-<label for="myWork">내가 하는 일 · 선택</label>
-<textarea id="myWork" rows="2" maxlength="300" autocomplete="off" aria-describedby="workPrivacy" placeholder="질문으로 쓰지 않아도 돼요."></textarea>
-<p class="hint" id="workPrivacy">고객명, 금액, 내부 자료는 빼고 하는 일만 적으세요. 입력만으로는 저장하거나 보내지 않아요. 코치로 옮기면 새 탭에 한 줄만 채워져요. AI 전송에는 별도 동의가 필요합니다.</p>
-<button type="button" id="toCoach">이 한 줄로 업무 코치 시작 ↗</button><span role="status" id="introStatus"></span>
-<script>
-document.getElementById('toCoach').onclick=()=>{
- const text=document.getElementById('myWork').value.trim(),status=document.getElementById('introStatus')
- if(!text){document.getElementById('myWork').focus();return}
- if(!window.BroadcastChannel){status.textContent='한 줄을 직접 복사해서 전체 과정의 코치에 붙여 넣으세요.';return}
- const ref='intro-'+crypto.randomUUID(),link=new BroadcastChannel(ref)
- status.textContent='새 탭을 열고 있어요.'
- const timer=setTimeout(()=>{link.close();status.textContent='새 탭을 확인하거나 직접 복사해 주세요.'},30000)
- link.onmessage=({data})=>{
-  if(data==='ready')link.postMessage(text)
-  if(data==='done'){clearTimeout(timer);link.close();status.textContent='새 탭에 한 줄을 옮겼어요.'}
- }
- window.open('../#'+ref,'_blank','noopener')
-}
-</script>
-<details id="stuck"><summary>잘 모르겠어요</summary>
-<p>오늘 출근해서 처음 한 일은 무엇인가요? 방금 전 하던 일이나 매일 반복하는 일도 좋아요.</p>
-<button id="backToWork">한 줄 적어 보기</button>
-</details>
-<div id="firstAttempt" hidden>
-<details id="coach" hidden>
-<summary>여기서 AI와 대화하기 · 선택</summary>
-<p>회사에서 OpenAI 사용을 허용한 경우에만 이용하세요. AI가 업무를 파악할 때까지 하나씩 묻습니다. 언제든 정리를 요청하고 그 뒤에도 이어서 말할 수 있어요.</p>
-<p class="hint">보낼 때마다 입력 내용, 이전 대화 요약과 최근 문답 최대 12쌍이 Google Apps Script를 거쳐 OpenAI에 전달됩니다. 응답 시트에는 남지 않습니다. OpenAI는 악용 방지를 위해 일반적으로 최대 30일간 내용을 보관할 수 있습니다. 고객 정보와 내부 자료는 입력하지 마세요.</p>
-<label><input type="checkbox" id="coachConsent"> 이 대화를 OpenAI로 보내는 데 동의합니다.</label>
-<div id="coachLog" aria-live="polite"></div>
-<div id="coachReply" hidden><label for="myReply">내 답변 · 300자 이내</label><textarea id="myReply" rows="2" maxlength="300" autocomplete="off"></textarea></div>
+<section id="firstLesson" hidden>
+<p class="label">첫 시도 · 2 / 4</p>
+<h1 tabindex="-1">어떤 일을 더 쉽게 하고 싶나요?</h1>
+<div id="coach" hidden><div id="coachLog" role="log" aria-live="polite"></div>
+<div id="lessonInput"><label for="myWork" hidden>내가 하는 일</label>
+<textarea id="myWork" rows="2" maxlength="300" autocomplete="off" aria-describedby="workPrivacy" placeholder="하는 일을 한 줄로 적어 주세요."></textarea></div>
+<div id="coachReply" hidden><label for="myReply" hidden>내 답변</label><textarea id="myReply" placeholder="여기에 답해 주세요." rows="2" maxlength="300" autocomplete="off"></textarea></div>
+<div class="row"><button id="coachReset" hidden>다시 시작</button><button id="coachWrap" hidden>여기까지 정리</button><button class="primary" id="coachSend" disabled>동의하고 보내기 ↑</button></div></div>
 <p role="status" id="coachStatus"></p>
-<div class="row"><button class="primary" id="coachSend" disabled>업무 한 줄 보내기</button><button id="coachWrap" hidden>여기까지 정리</button><button id="coachReset" hidden>대화 지우기</button></div>
-</details>
-<div class="feedback"><b>다른 AI에 직접 물어보려면</b><p id="firstQuestion"></p></div>
-<div class="row"><button class="primary" id="copyFirst">첫 질문 복사</button></div>
-<p class="hint">회사에서 허용한 AI의 새 대화에 직접 붙여넣으세요. AI가 물어보면 아는 만큼만 답해 보세요. 복사만으로는 전송되지 않아요.</p>
-<details><summary>AI 대화창 열기 ↗</summary><div class="row">
-<a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
-<a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a>
-<a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
-</div></details>
-</div>
-<details id="optionalExample"><summary>아직 막막하거나 AI를 쓸 수 없다면 · 예시로 연습하기</summary>
+<details class="safety"><summary id="workPrivacy">OpenAI 전송 · 고객 정보와 내부 자료 제외</summary><p>회사에서 허용한 경우에만 사용하세요. 보낼 때마다 입력 내용과 대화 요약, 최근 문답 최대 12쌍이 Google Apps Script를 거쳐 OpenAI로 전송됩니다. 설문에는 포함되지 않습니다. OpenAI는 악용 방지를 위해 일반적으로 최대 30일간 보관할 수 있어요.</p></details>
+<details id="otherWays"><summary>도움말과 다른 방법</summary><details id="stuck"><summary>뭘 적을지 모르겠어요</summary><p>오늘 출근해서 처음 한 일을 떠올려 보세요.</p><button id="backToWork">한 줄 적기</button></details>
+<div id="firstAttempt" hidden><details><summary>다른 AI에서 질문하려면</summary>
+<p>아래 질문을 복사해 회사에서 허용한 AI의 새 대화에 붙여넣고 보내세요.</p><p id="firstQuestion" class="feedback"></p>
+<button id="copyFirst">다른 AI에 붙여넣을 질문 복사</button>
+<div class="row"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini ↗</a></div>
+</details><details><summary>업무 코치에서 이어가려면</summary><p>처음 적은 한 줄만 옮겨요. 전송은 직접 선택하세요.</p><button id="toCoach">업무 코치로 한 줄 옮기기</button></details></div>
+<details id="optionalExample"><summary>예시로 연습하기</summary>
 <p>AI가 바로 답을 줘서 무엇을 더 설명해야 할지 모르겠을 때도 아래 두 질문을 비교해 보세요.</p>
 <p>같은 상품을 100개 사려고 해요. 아래 견적을 보고 어떤 조건을 물어보면 좋을지 생각해 보세요.</p>
 <table aria-label="교육용 견적 예시"><thead><tr><th>업체</th><th>개당 가격</th><th>배송비 총액</th></tr></thead>
@@ -197,14 +163,14 @@ document.getElementById('toCoach').onclick=()=>{
 </details>
 </div>
 </details>
-<h2>한 번 해보니 어땠나요?</h2>
+</details><details id="reflection" hidden><summary>한 번 해보니 어땠나요?</summary>
 <p class="hint">아직 시도하지 않았다면 건너뛰어도 돼요. 여기서 고른 답은 익명 조사에 포함되지 않아요.</p>
 <div id="experience" class="row" role="group" aria-label="첫 시도 소감">
 <button>새로운 방법을 알았어요</button><button>설명하면서 일이 정리됐어요</button>
 <button>AI가 제 일을 이해하지 못했어요</button><button>별로 도움이 안 됐어요</button><button>아직 잘 모르겠어요</button>
 </div>
 <p class="feedback" role="status"></p>
-<div class="controls"><button data-page="0">← 이전</button><button class="primary" data-page="2">내 역할 나누기 →</button></div>
+</details><div class="controls"><button data-page="0">← 이전</button><button data-page="2">내 역할 나누기 →</button></div>
 </section>
 <section hidden>
 <p class="label">03 / 04　·　3분</p>
@@ -244,7 +210,7 @@ document.getElementById('toCoach').onclick=()=>{
 <p id="recap"></p>
 <div class="row"><button data-page="2">← 내 계획 다듬기</button><button class="copyPlan">내 계획 복사</button></div>
 <p id="missing" class="hint"></p><button id="reviewMindset">익명 응답 검토·제출</button>
-<h2>이제 내 업무에 적용해 보세요</h2><p>방금 생각한 일을 하나 고르고 처음 한 행동부터 적어 보세요. 개인 계획은 자동으로 옮기지 않습니다.</p><a href="../try-ai/" target="_blank" rel="noopener">내 업무 흐름도 시작하기 ↗</a><div class="controls"><a href="../course/" target="_blank" rel="noopener noreferrer">AI 기초 학습 열기 ↗</a></div>
+<h2>이제 내 업무에 적용해 보세요</h2><p>방금 생각한 일을 하나 고르고 처음 한 행동부터 적어 보세요. 개인 계획은 자동으로 옮기지 않습니다.</p><a href="../try-ai/" rel="noopener">내 업무 흐름도 시작하기</a><div class="controls"><a href="../course/" rel="noopener noreferrer">AI 기초 학습 열기</a></div>
 </section>
 <div id="status" role="status"></div>
 <textarea id="manual" aria-label="직접 복사할 내용" readonly hidden rows="5"></textarea>
@@ -252,7 +218,7 @@ document.getElementById('toCoach').onclick=()=>{
 </main>
 <footer>입력한 내용은 새로고침하면 사라져요. 남기고 싶은 계획은 복사해 두세요. ↗ 표시는 새 탭에서 열려요.</footer>
 <script src="../responses.js?v=3"></script>
-<script src="../conversation.js" defer></script><script src="./first-try.js?v=2" defer></script>
+<script src="../conversation.js" defer></script><script src="./first-try.js?v=4" defer></script>
 <script>
 const $=selector=>document.querySelector(selector);
 const all=selector=>Array.from(document.querySelectorAll(selector));
@@ -307,9 +273,10 @@ function firstAttempt(){
  $('#firstAttempt').hidden=!task;
  $('#firstQuestion').textContent=task?'내가 하는 일은 이거야.\n'+task+'\n\n이 일을 조금 더 쉽게 하고 싶어. 방법을 제안하기 전에 내가 어떻게 일하는지 한 번에 하나씩 물어봐 줘. 첫 질문부터 해 줄래?':'';
 }
+$('#toCoach').onclick=()=>window.studyGo('../',{intro:$('#myWork').value.trim()});
 $('#myWork').addEventListener('input',firstAttempt);
-$('#backToWork').onclick=()=>$('#myWork').focus();
-$('#copyFirst').onclick=e=>copy($('#firstQuestion').textContent,e.currentTarget);
+$('#backToWork').onclick=()=>{$('#otherWays').open=false;$('#myWork').focus()};
+$('#copyFirst').onclick=e=>{$('#reflection').hidden=false;copy($('#firstQuestion').textContent,e.currentTarget)};
 choices($('#experience'),[
  '그 방법을 실제로 써도 될지 확인할 조건을 다음 단계에 적어 보세요.',
  '말로 설명하다가 분명해진 순서나 기준을 다음에도 써 보세요.',
@@ -323,6 +290,7 @@ function syncRetry(){mine.textContent=$('#retry').value.trim()?'내가 쓴 질�
 $('#retry').addEventListener('input',syncRetry)
 $('#reveal').onclick=()=>{
  syncRetry()
+ $('#reflection').hidden=false;
  const box=$('#answers');
  box.hidden=!box.hidden;
  $('#reveal').setAttribute('aria-expanded',String(!box.hidden));

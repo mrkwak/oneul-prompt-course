@@ -2,38 +2,41 @@
 (()=>{
  const chat=newConversation()
  const get=id=>document.getElementById(id)
- const panel=get('coach'),work=get('myWork'),consent=get('coachConsent')
+ const panel=get('coach'),work=get('myWork')
  const send=get('coachSend'),reset=get('coachReset'),reply=get('myReply')
  const log=get('coachLog'),status=get('coachStatus')
  const wrap=get('coachWrap')
  panel.hidden=false
  function update(){
-  send.disabled=chat.busy||!consent.checked
-  send.textContent=chat.busy?'답변을 기다리는 중…':chat.count?'답변 보내기':'업무 한 줄 보내기'
+  send.disabled=chat.busy
+  work.disabled=chat.busy
+  if(chat.count)get('reflection').hidden=false
+  get('lessonInput').hidden=get('stuck').hidden=!!chat.count
+  send.textContent=chat.busy?'답변을 기다리는 중…':chat.count?'답변 보내기':'동의하고 보내기 ↑'
   reset.hidden=!chat.busy&&!chat.count
   reply.disabled=chat.busy
   wrap.hidden=get('coachReply').hidden=!chat.count
   wrap.disabled=send.disabled
  }
  function clear(){
-  chat.clear()
-  consent.checked=false;reply.value='';log.replaceChildren()
+  chat.clear();get('firstLesson').classList.remove('completed')
+  reply.value='';log.replaceChildren()
   status.textContent=''
   update()
  }
  function line(title,text,ai){
   const p=document.createElement('p')
-  if(ai)p.className='feedback'
+  p.className=ai?'feedback':'userLine'
   p.textContent=title+'\n'+text
   log.append(p)
  }
  work.addEventListener('input',clear)
- consent.onchange=()=>{if(consent.checked)update();else clear()}
- reset.onclick=clear
+ reply.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&chat.count){e.preventDefault();ask(false)}}
+ reset.onclick=()=>{if(confirm('대화를 지우고 다시 시작할까요?')){clear();work.focus()}}
  send.onclick=()=>ask(false)
  wrap.onclick=()=>ask(true)
  async function ask(summarize){
-  if(chat.busy||!consent.checked)return
+  if(chat.busy)return
   const text=(chat.count?reply:work).value.trim()||(summarize?'여기까지 정리해 주세요.':'')
   if(!text||text.length>300){
    status.textContent='1~300자로 적어 주세요.'
@@ -43,6 +46,7 @@
    status.textContent='주소, 연락처, 인증 정보는 지우고 행동만 적어 주세요.'
    return
   }
+  get('otherWays').open=false
   status.textContent='AI가 답변을 준비하고 있어요.'
   const request=chat.send(text,summarize)
   update()
@@ -50,10 +54,11 @@
   if(!data)return
   if(data.error)status.textContent=data.error
   else{
+   get('firstLesson').classList.toggle('completed',data.ready)
    line('나',text,false)
-   line('AI · '+chat.count+'회',data.text,true)
+   line('AI',data.text,true)
    reply.value=''
-   status.textContent=data.ready?'내용을 더 보완하거나 다음 단계에서 내 역할을 정해 보세요.':''
+   status.textContent=data.ready?'아래에서 내 역할을 정해 보세요.':''
    log.scrollTop=log.scrollHeight
   }
   update()
