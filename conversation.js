@@ -10,6 +10,9 @@ function newConversation(mode){
   active=controller
   try{
    const payload={mode,id,follow:true,consent:true,turn:turn+1,wrap,memory,messages:[...recent,q]}
+   // 긴 업무도 현재 질문은 온전히 보내고 오래된 문답만 요약으로 대체한다.
+   while(payload.messages.length>1&&JSON.stringify(payload).length>78000)payload.messages.splice(0,2)
+   if(JSON.stringify(payload).length>78000)return {error:'특수 문자가 많아 전송할 수 없어요. 내용을 나눠 주세요.'}
    const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
     body:JSON.stringify(payload),signal:controller.signal})
    const data=await res.json()

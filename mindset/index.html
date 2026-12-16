@@ -129,7 +129,23 @@ footer{padding:18px 0 36px;border-top:1px solid var(--line)}
 <p>질문 쓰는 법은 해보면서 익혀도 돼요. 하던 일을 한 줄로 적어 보세요.</p>
 <label for="myWork">내가 하는 일 · 선택</label>
 <textarea id="myWork" rows="2" maxlength="300" autocomplete="off" aria-describedby="workPrivacy" placeholder="질문으로 쓰지 않아도 돼요."></textarea>
-<p class="hint" id="workPrivacy">고객명, 금액, 내부 자료는 빼고 하는 일만 적으세요. 입력만으로는 저장하거나 보내지 않아요. 아래에서 AI 대화를 선택해 동의하고 전송할 때만 사용합니다.</p>
+<p class="hint" id="workPrivacy">고객명, 금액, 내부 자료는 빼고 하는 일만 적으세요. 입력만으로는 저장하거나 보내지 않아요. 코치로 옮기면 새 탭에 한 줄만 채워져요. AI 전송에는 별도 동의가 필요합니다.</p>
+<button type="button" id="toCoach">이 한 줄로 업무 코치 시작 ↗</button><span role="status" id="introStatus"></span>
+<script>
+document.getElementById('toCoach').onclick=()=>{
+ const text=document.getElementById('myWork').value.trim(),status=document.getElementById('introStatus')
+ if(!text){document.getElementById('myWork').focus();return}
+ if(!window.BroadcastChannel){status.textContent='한 줄을 직접 복사해서 전체 과정의 코치에 붙여 넣으세요.';return}
+ const ref='intro-'+crypto.randomUUID(),link=new BroadcastChannel(ref)
+ status.textContent='새 탭을 열고 있어요.'
+ const timer=setTimeout(()=>{link.close();status.textContent='새 탭을 확인하거나 직접 복사해 주세요.'},30000)
+ link.onmessage=({data})=>{
+  if(data==='ready')link.postMessage(text)
+  if(data==='done'){clearTimeout(timer);link.close();status.textContent='새 탭에 한 줄을 옮겼어요.'}
+ }
+ window.open('../#'+ref,'_blank','noopener')
+}
+</script>
 <details id="stuck"><summary>잘 모르겠어요</summary>
 <p>오늘 출근해서 처음 한 일은 무엇인가요? 방금 전 하던 일이나 매일 반복하는 일도 좋아요.</p>
 <button id="backToWork">한 줄 적어 보기</button>

@@ -299,12 +299,24 @@ h1,h2,h3,.top .brand{font-family:inherit;font-weight:750;letter-spacing:-.035em}
 .dm{padding-bottom:16px}
 @media(max-width:640px){.top .brand{font-size:17px}.top .in{min-height:60px}}
 </style>
-</head>
+<link rel="stylesheet" href="../coach.css?v=3"></head>
 <body>
 <header class="top" id="top"></header>
 <div id="sbar"></div>
 <div id="app"></div>
 <div class="jung" id="jung"></div>
+<dialog id="compareDialog" aria-labelledby="compareTitle" style="width:min(94vw,820px);max-height:88vh;border:1px solid #ddd;border-radius:18px;padding:20px">
+ <form method="dialog"><button class="btn" style="float:right">닫기</button></form>
+ <h2 id="compareTitle">두 질문의 답 비교하기</h2>
+ <p>각 질문을 독립된 새 대화로 보냅니다. 고객 정보와 내부 자료를 빼세요. 답변은 이 화면에서만 보입니다.</p>
+ <div class="two"><label class="kv">처음 질문<textarea rows="4" maxlength="16000"></textarea><span style="white-space:pre-wrap;overflow-wrap:anywhere"></span></label>
+ <label class="kv">고친 질문<textarea rows="4" maxlength="16000"></textarea><span style="white-space:pre-wrap;overflow-wrap:anywhere"></span></label></div>
+ <label><input type="checkbox"> 회사에서 허용한 경우에만 사용하세요. 두 질문을 Google Apps Script를 거쳐 OpenAI에 보내는 데 동의합니다. OpenAI에서 최대 30일 보관할 수 있어요.</label>
+ <div class="row"><button class="btn pri" id="runCompare" disabled>두 답변 받기 · AI 2회</button></div><p role="status"></p>
+</dialog>
+<script defer src="compare.js"></script>
+<dialog id="askDialog" aria-label="AI와 직접 대화"><div id="mentor" data-mode="practice"></div></dialog>
+<script src="../conversation.js?v=3"></script><script defer src="../coach.js?v=3"></script>
 <script src="../responses.js?v=3"></script>
 <script>
 {
@@ -594,7 +606,7 @@ function cmpV(st){const T=['고친 질문','처음 질문','비슷했어요','�
  return `<section class="sec"><h2>비교해 보기</h2><p>두 질문을 각각 <b>새 대화</b>에 넣어 보세요. 같은 대화에 넣으면 앞 질문이 섞여요.</p>
  <div class="two"><div class="kv"><span class="k">처음 질문</span><div class="cp">${esc(COPY.first())}</div><div class="row">${cbtn('first',{t:'처음 질문 복사'})}</div></div>
  <div class="kv"><span class="k">고친 질문</span><div class="cp" id="o-q2">${esc(qText())}</div><div class="row">${cbtn('q',{t:'고친 질문 복사',pri:1})}</div></div></div>${aiLinks()}
- <p><b>어느 쪽 답이 바로 쓸 만했나요?</b></p><div class="radios">${T.map(t=>`<label class="rd"><input type="radio" name="cmp" data-act="cmp" value="${t}" ${S.cmp===t?'checked':''}>${t}</label>`).join('')}</div>
+ <button class="btn pri" data-act="compareNow">여기서 두 답변 비교하기</button><p><b>어느 쪽 답이 바로 쓸 만했나요?</b></p><div class="radios">${T.map(t=>`<label class="rd"><input type="radio" name="cmp" data-act="cmp" value="${t}" ${S.cmp===t?'checked':''}>${t}</label>`).join('')}</div>
  ${S.cmp==='처음 질문'||S.cmp==='비슷했어요'?'<p class="mute">그럴 때도 있어요. 간단한 질문은 짧아도 충분해요. 처음 답에서 무엇이 아쉬웠는지 \'왜\' 칸에 한 줄 더 적어 보면 차이가 나기 쉬워요.</p>':''}
  ${S.cmp==='아직 못 해 봤어요'?'<p class="mute">외부 AI 없이 아래 예시로 연습할 수 있어요. 카드 2는 내 질문을 직접 비교하고 결과를 고르면 모을 수 있어요.</p><div class="two"><div class="kv"><b>처음 · 회의 정리해 줘</b><p>배송 일정과 담당자를 논의했습니다.</p></div><div class="kv"><b>수정 · 담당자와 기한만 표로 줘</b><p>물류팀 | 금요일까지 도착일 확인</p></div></div><p>예시에서 누가 언제까지 무엇을 할지 바로 알 수 있는 쪽은 어느 쪽인가요?</p>':''}
  ${st<2?`<div class="row"><button class="btn pri" data-act="step" data-s="2" ${S.cmp?'':'disabled'}>다음</button>${S.cmp?'':'<span class="mute">하나를 골라 주세요.</span>'}</div>`:''}</section>`}
@@ -610,8 +622,8 @@ function reviewV(n){
  <input type="text" data-f="rv" id="rvin" value="${esc((S.rvdr||{})[L.card]||'')}" placeholder="예: 팀장님께 월요일 회의 때 보고할 거야." aria-label="더할 한 줄">
  <div class="row"><button class="btn pri sm" data-act="rvadd">질문에 더하기</button>${cbtn('rv',{t:'막히면 AI에게 물어보기'})}<button class="btn sm" data-act="rvskip">다음에</button></div></div>`}
 function critV(n,st){
- return `<section class="sec"><h2>AI한테 첨삭받기</h2><p>아래 글을 복사해서 쓰는 AI 창에 붙여 넣으세요. AI가 먼저 물어보면 대답해 주고, 고친 질문을 받아 오세요. 회사 이름이나 고객 정보는 빼고요.</p>
- <div class="cp" id="o-crit">${esc(critText())}</div><div class="row">${cbtn('crit',{t:'첨삭 부탁 복사',pri:1})}</div>${aiLinks()}
+ return `<section class="sec"><h2>AI한테 첨삭받기</h2><p>여기서 바로 첨삭받거나 아래 글을 복사해 쓰는 AI 창에 붙여 넣으세요. AI가 먼저 물어보면 대답해 주고, 고친 질문을 받아 오세요. 회사 이름이나 고객 정보는 빼고요.</p>
+ <div class="cp" id="o-crit">${esc(critText())}</div><div class="row"><button class="btn pri" data-act="askCrit">여기서 첨삭받기</button>${cbtn('crit',{t:'첨삭 부탁 복사',pri:1})}</div>${aiLinks()}
  <label class="f" for="aiv${n}">AI가 고쳐 준 질문 <small>붙여 두면 학습 기록에 같이 남아요. 안 붙여도 돼요.</small></label>
  <textarea id="aiv${n}" data-f="aiv" data-n="${n}">${esc(S.aiv[n]||'')}</textarea>
  ${st<3?`<div class="row"><button class="btn pri" data-act="step" data-s="3">다음</button></div>`:''}</section>`;
@@ -768,6 +780,8 @@ function act(a,b){
   previous=null;
   save();render();scrollTo(0,0);break;
  }
+ case 'compareNow':openComparison(COPY.first(),qText());break;
+ case 'askCrit':openCoach(critText());break;
  case 'home':if(S.view!=='start')S.prev=S.view;S.view='start';confirmReset=false;save();render();scrollTo(0,0);break;
  case 'kind':{S.kind=S.kind===d.k?'':d.k;keep(fid);const fi=$('#first');if(fi&&S.kind)fi.focus({preventScroll:true});break}
  case 'begin':{const v=(($('#first')||{}).value||'').trim();S.first=v;S.skipped=!v;if(v){S.c1.topic=v;S.q.topic=S.q.topic||v;S.orig=v}S.hq=0;go('test');break}

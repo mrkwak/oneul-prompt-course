@@ -51,3 +51,12 @@ body:has(#mentor[data-mode=guide]) header{padding:24px 30px;grid-template-column
 #mentor.started #thread{margin-top:18px}
 #mentor .composeBox textarea:focus{outline:none}
 #mentor #toPractice{margin-top:8px;width:100%}
+#mentor #nextActions:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#mentor #nextActions button{font-size:14px;padding:9px 12px}
+#mentor .workmap input,#mentor #contextBox textarea{display:block;width:100%;font:inherit;color:inherit;background:white;caret-color:auto;border:1px solid #93aea2;border-radius:10px;padding:10px;margin:6px 0 12px}
+#mentor #contextBox summary{margin:12px 0}
+#mentor #editFlow{scroll-margin-top:15px}
+#mentor #say{max-height:35vh}
+#mentor .mine p{overflow-wrap:anywhere}
+#mentor #workTitle{font-weight:600}
+@media(max-width:750px){#mentor.started #thread{max-height:30vh}#mentor #nextActions button{flex:1;padding:9px 4px}#mentor[data-mode=guide]{margin:12px 0}#mentor .conversation{padding:16px}#mentor .composeBox{padding:9px}#mentor .workmap:has(#editFlow:not([hidden])) #stepList{max-height:230px;overflow:auto}}

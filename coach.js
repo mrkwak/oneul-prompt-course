@@ -2,6 +2,7 @@
  const host=document.getElementById('mentor')
  const mode=host.dataset.mode,guide=mode==='guide'
  const chat=newConversation(mode)
+ const maxChars=guide?300:16000
  const cards=['','AI가 먼저 질문하게 하기','질문에 상황과 목적 더하기','답변의 형식 정하기','필요한 자료만 고르기','답변을 구체적으로 고치기','원문과 대조하기','긴 대화 정리하기']
  const tips=['','막막할 때는 AI에게 한 번에 하나씩 질문해 달라고 해보세요.','무엇을, 왜, 어떤 상황에서 하는지 알려 주세요.','누가 읽을지, 얼마나 길게, 어떤 형식으로 받을지 정하세요.','필요한 부분과 뽑아낼 항목을 먼저 정하세요.','남길 부분과 바꾸고 싶은 부분을 따로 말해 보세요.','날짜와 수량은 원문에서 다시 확인하세요.','결정한 것과 남은 일을 나눠 정리해 달라고 해보세요.']
  const root=guide?'./':'../'
@@ -12,6 +13,7 @@
   <${guide?'h1':'h2'}>${guide?'오늘 반복해서 한 일은<br>무엇인가요?':'이 질문으로 연습해 볼까요?'}</${guide?'h1':'h2'}>
   <p class="sub">${guide?'평소 말투로 한 줄만 적어 보세요. AI가 하나씩 묻고 업무 순서를 그려 드려요.':'보낼 내용을 확인하세요. 답을 받은 뒤 같은 대화에서 수정도 요청할 수 있어요.'}</p>
   <div id="thread" role="log" aria-label="나와 AI의 대화" tabindex="0"></div>
+  ${guide?'<div id="nextActions" hidden><button id="jumpDraft" class="accent">업무 순서 확인 ↓</button><button id="jumpTip">추천 요령 ↓</button></div>':''}
   <div id="composer">
    <label for="say" id="sayLabel">${guide?'내가 하는 일':'보낼 질문'}</label>
    <div class="composeBox"><textarea id="say" rows="3" autocomplete="off" placeholder="${guide?'무슨 일을 했는지부터 적어 주세요.':'질문을 입력하세요.'}"></textarea>
@@ -21,17 +23,23 @@
    <details><summary>전송 범위와 보관 안내</summary>보낼 때마다 입력 내용, 이전 대화 요약과 최근 문답 최대 12쌍이 Google Apps Script를 거쳐 OpenAI에 전달됩니다. OpenAI는 악용 방지를 위해 일반적으로 최대 30일간 내용을 보관할 수 있습니다. 대화 원문은 설문 시트로 보내지 않습니다. 수첩에 직접 저장한 문답만 이 브라우저에 남습니다.</details>
   </div>
   <p id="chatStatus" role="status"></p>
-  <div class="coachTop"><small id="round">AI 응답 0회</small><a href="${root}practice/" target="_blank" rel="noopener">질문 연습장 · 수첩 ↗</a></div>
+  <div class="coachTop"><small id="round">AI 응답 0회</small><a href="${root}practice/#book" target="_blank" rel="noopener">내 수첩 ↗</a></div>
  </div>
  ${guide?`<div class="workmap">
   <div class="coachTop"><b>내 업무 흐름</b><span id="draftTag">초안</span></div>
   <p id="mapHint">첫 답변이 오면 여기에 업무 순서가 나타나요.</p>
   <ol id="stepList"></ol>
   <div id="editFlow" hidden>
+   <label for="workTitle">업무 이름</label><input id="workTitle" maxlength="60">
+   <details id="contextBox"><summary>함께 넘길 업무 정보 확인·수정</summary>
+    <label for="workWhy">목적과 이유</label><textarea id="workWhy" rows="2" maxlength="300"></textarea>
+    <label for="workKeep">직접 확인할 조건</label><textarea id="workKeep" rows="2" maxlength="300"></textarea>
+    <label for="workBefore">기존 소요 시간(분)</label><input id="workBefore" type="number" min="0" max="100000" step="any">
+   </details>
    <label for="stepText">빠진 일은 더하고 순서가 다르면 고쳐 주세요.</label>
    <details id="latest" hidden><summary>새 AI 초안과 비교하기</summary><p id="latestText" style="white-space:pre-wrap"></p></details>
    <textarea id="stepText" rows="5" placeholder="한 줄에 한 단계씩 입력"></textarea>
-   <small>한 줄에 한 단계씩 적으세요. 확인한 순서만 새 탭에 임시 보관하며, 설문은 따로 제출합니다.</small>
+   <small>한 줄에 한 단계씩 적으세요. 확인한 순서와 위 업무 정보를 새 탭으로 넘깁니다. 설문은 따로 제출합니다.</small>
    <button class="accent" id="toFlow">확인한 순서로 흐름도 열기 ↗</button>
    <button id="toPractice">이 순서로 질문 연습하기 ↗</button>
    <p id="mapError" role="alert"></p>
@@ -42,11 +50,13 @@
  const el=id=>host.querySelector('#'+id)
  const input=el('say'),consent=el('agreeChat'),send=el('sendChat'),thread=el('thread'),status=el('chatStatus')
  let edited=false
+ const fields={name:'workTitle',why:'workWhy',keep:'workKeep',minutes:'workBefore'}
+ const changed=new Set()
  function update(){
   const n=chat.count
   host.classList.toggle('started',!!n||chat.busy)
   el('round').textContent='AI 응답 '+n+'회'
-  el('chars').textContent=input.value.length+' / 300자'
+  el('chars').textContent=input.value.length+' / '+maxChars+'자'
   el('restart').hidden=!n&&!chat.busy
   input.disabled=chat.busy
   send.disabled=chat.busy||!consent.checked
@@ -60,6 +70,9 @@
   thread.replaceChildren();input.value='';consent.checked=false;status.textContent=''
   el('sayLabel').textContent=guide?'내가 하는 일':'보낼 질문'
   if(guide){
+   changed.clear()
+   for(const field of Object.values(fields))el(field).value=''
+   el('nextActions').hidden=true
    el('latest').hidden=el('editFlow').hidden=el('lessonTip').hidden=true
    el('latestText').textContent=''
    el('mapHint').textContent='첫 답변이 오면 여기에 업무 순서가 나타나요.'
@@ -91,6 +104,20 @@
    }catch{button.textContent='저장 실패 · 다시 시도'}
   }
   box.append(button)
+  const field=document.querySelector('textarea[data-f="aiv"]')
+  if(field){
+   const use=document.createElement('button')
+   use.textContent='첨삭 칸에 가져오기'
+   use.onclick=()=>{
+    const target=document.querySelector('textarea[data-f="aiv"]')
+    if(!target||target.value&&!confirm('기존 첨삭 내용을 이 답으로 바꿀까요?'))return
+    target.value=a
+    target.dispatchEvent(new Event('input',{bubbles:true}))
+    host.closest('dialog').close()
+    target.focus()
+   }
+   box.append(use)
+  }
  }
  function draw(steps){
   el('stepList').replaceChildren(...steps.map(s=>{const li=document.createElement('li');li.textContent=s;return li}))
@@ -103,7 +130,13 @@
   }
   el('latest').hidden=!edited||el('stepText').value===draft||!draft
   el('latestText').textContent=draft
-  if(data.ready)el('editFlow').hidden=false
+  for(const [k,field] of Object.entries(fields)){
+   if(!changed.has(k)&&data.work?.[k])el(field).value=data.work[k]
+  }
+  if(data.ready){
+   el('nextActions').hidden=el('editFlow').hidden=false
+   el('contextBox').open=true
+  }
   el('mapHint').textContent=edited?'직접 수정한 순서를 유지했어요.':data.ready?'정리한 순서를 확인하거나 계속 설명해 주세요.':data.steps.length?'필요할 때 ‘여기까지 정리’를 눌러 보세요.':'어떤 행동부터 시작했는지 알려 주세요.'
   const tip=el('lessonTip'),link=tip.querySelector('a')
   tip.hidden=false;tip.querySelector('p').textContent=tips[data.card]
@@ -112,7 +145,7 @@
  async function ask(wrap=false){
   if(!consent.checked||chat.busy)return
   const q=input.value.trim()||(wrap?'여기까지 정리해 주세요.':'')
-  if(!q||input.value.length>300){status.textContent='보낼 내용을 1~300자로 적어 주세요.';input.focus();return}
+  if(!q||input.value.length>maxChars){status.textContent='보낼 내용을 1~'+maxChars+'자로 적어 주세요.';input.focus();return}
   if(/(?:https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]+|0\d{1,2}[- .]?\d{3,4}[- .]?\d{4}|\bsk-[a-z0-9_-]{12,})/i.test(q)){
    status.textContent='주소, 연락처, 인증 정보는 빼 주세요.';return
   }
@@ -141,17 +174,42 @@
  el('summarize').onclick=()=>ask(true)
  el('restart').onclick=()=>{if(confirm('현재 대화를 지우고 다시 시작할까요? 저장한 문답은 남아요.')){reset();input.focus()}}
  if(guide){
+  if(/^#intro-[a-f0-9-]{36}$/.test(location.hash)&&window.BroadcastChannel){
+   const link=new BroadcastChannel(location.hash.slice(1))
+   link.onmessage=({data})=>{
+    if(typeof data==='string'&&data.length<=300&&!input.value&&!chat.count&&!chat.busy){
+     input.value=data;update();input.focus();link.postMessage('done')
+    }
+    link.close()
+   }
+   link.postMessage('ready')
+   setTimeout(()=>link.close(),30000)
+   history.replaceState(null,'',location.pathname)
+  }
+  document.querySelector('.route a[href="./try-ai/"]')?.addEventListener('click',event=>{
+   if(!el('editFlow').hidden){event.preventDefault();el('jumpDraft').click()}
+   else if(chat.count||chat.busy){
+    event.preventDefault()
+    status.textContent='업무 순서를 먼저 확인해 주세요. 대화를 마치려면 ‘여기까지 정리’를 누르세요.'
+    status.scrollIntoView({block:'center'})
+   }
+  })
+  el('jumpDraft').onclick=()=>{el('editFlow').scrollIntoView({block:'start'});el('workTitle').focus({preventScroll:true})}
+  el('jumpTip').onclick=()=>el('lessonTip').scrollIntoView({block:'center'})
+  for(const [k,field] of Object.entries(fields))el(field).oninput=()=>changed.add(k)
   const steps=()=>el('stepText').value.split('\n').map(s=>s.trim()).filter(Boolean)
   el('stepText').oninput=()=>{edited=true;draw(steps())}
   el('toFlow').onclick=()=>transfer(false)
   el('toPractice').onclick=()=>transfer(true)
   function transfer(practice){
    const list=steps()
+   const work=Object.fromEntries(Object.entries(fields).map(([k,field])=>[k,el(field).value.trim()]))
+   if(!el('workBefore').checkValidity()){el('contextBox').open=true;el('workBefore').reportValidity();return}
    if(!list.length||list.length>30||list.some(s=>s.length>350)){el('mapError').textContent='1~30단계를 한 줄에 350자 이내로 적어 주세요.';return}
    try{
     const ref=(practice?'flow-':'guide-')+crypto.randomUUID(),ch=new BroadcastChannel(ref)
-    const parts=['이 업무에서 반복을 줄이는 방법을 하나 제안해 주세요.\n'+list.join(' → '),'','','']
-    const payload=practice?{parts,ref,cat:'업무 개선',name:'업무 흐름 개선'}:list
+    const parts=['이 업무에서 반복을 줄이는 방법을 하나 제안해 주세요.\n'+list.join(' → '),[work.name,work.why].filter(Boolean).join('\n'),'',work.keep]
+    const payload=practice?{parts,ref:'',before:work.minutes,workName:work.name,cat:'업무 개선',name:work.name||'업무 흐름 개선'}:{list,work}
     el('mapError').textContent='새 탭으로 보내는 중입니다.'
     const timer=setTimeout(()=>{ch.close();el('mapError').textContent='새 탭을 열 수 없으면 위 순서를 복사해 직접 작성하세요.'},10000)
     ch.onmessage=({data})=>{
@@ -166,9 +224,20 @@
   }
  }else{
   const dialog=document.getElementById('askDialog')
+  el('dismiss').textContent='접어 두기 ×'
+  el('dismiss').title='페이지를 떠나기 전까지 대화가 유지됩니다.'
   el('dismiss').onclick=()=>dialog.close()
-  dialog.onclose=reset
-  window.openCoach=text=>{reset();input.value=text;update();dialog.showModal();input.focus()}
+  let source=null
+  window.openCoach=text=>{
+   if(source!==text){
+    if(source!==null&&(chat.busy||chat.count||input.value!==source)&&!confirm('기존 대화가 있습니다. 새 질문으로 바꾸면 현재 대화가 지워집니다. 바꿀까요?')){
+     dialog.showModal();return
+    }
+    reset();source=text;input.value=text;update()
+   }
+   dialog.showModal()
+   if(!chat.busy)input.focus()
+  }
  }
  update()
 })()
