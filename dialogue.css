@@ -1,0 +1,35 @@
+.siteBar [role=navigation]{display:flex;gap:6px;background:#eef2fc;border-radius:15px;padding:4px}
+.siteBar [role=navigation] a{padding:10px 18px;font-size:15px;border-radius:12px;color:#485b7f}
+.siteBar [role=navigation] a[aria-current]{background:white;color:var(--blue);box-shadow:0 2px 6px #1b328215}
+.siteBar a:hover{color:var(--blue)}
+.home #mentor #startHelp{margin:22px auto;display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+.home #mentor.started #startHelp{display:none}
+.home #mentor #startHelp button{border-radius:24px;background:#fff;color:#36538d;border:1px solid var(--stroke);font-size:15px;padding:10px 16px;box-shadow:none;font-weight:550}
+.home #mentor #startHelp button:hover{border-color:var(--blue);color:var(--blue)}
+.home #mentor #say{caret-color:var(--blue)}
+.home #mentor #notice{color:#aa362e;text-align:center}
+.home #mentor #thread{max-height:52svh}
+.home #mentor #thread .answer{font-size:17px;line-height:1.7}
+.home #mentor #report{background:white;padding:clamp(18px,4vw,34px);border:1px solid var(--stroke);border-radius:22px;margin:18px auto;scroll-margin:18px}
+#mentor #report h2{display:block;margin:6px 0 14px;letter-spacing:-.045em}
+#mentor #report .eyebrow{color:var(--blue);font-size:14px;font-weight:750}
+#mentor #steps{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0;margin:12px 0 25px}
+#mentor #steps li{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;background:#eff4ff;color:#263f72;font-weight:650}
+#mentor #steps li:not(:last-child)::after{content:'→';color:var(--blue)}
+#mentor #kind{display:block;font-weight:700;margin:22px 0 9px}
+#mentor #request{border:1px solid #b7c6e3;padding:14px;border-radius:12px;margin-bottom:14px;color:var(--dark);font-size:16px}
+#mentor #request:focus-visible{outline:2px solid var(--blue)}
+#mentor #copied{font-size:14px;color:var(--soft)}
+.home dialog button{padding:11px;border:1px solid var(--stroke);border-radius:10px;background:white;color:var(--dark);cursor:pointer}
+.home dialog .pri{background:var(--blue);color:white}
+.home dialog::backdrop{background:#16244266}
+@media(max-width:620px){
+ .home .siteBar{height:auto;flex-wrap:wrap;padding:16px 0 6px;gap:14px}
+ .siteBar [role=navigation]{width:100%}
+ .siteBar [role=navigation] a{flex:1;text-align:center;font-size:14px;padding:10px 2px}
+ .home #mentor #startHelp button{font-size:14px;padding:8px 12px}
+ .home #mentor #thread{max-height:40svh}
+ .home #mentor #report .coachTop button{width:100%}
+ .home #mentor #steps{display:grid}
+ #mentor #steps li:not(:last-child)::after{content:'↓';margin-left:auto}
+}

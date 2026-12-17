@@ -2,20 +2,22 @@
 (()=>{
  const root=new URL('.',document.currentScript.src)
  const own=new URL(location.href)
- const routes=[
-  ['','내 일로 연습하기'],['practice/#result','써 본 뒤 기록'],['practice/#book','내 수첩'],
-  ['try-ai/','업무 흐름도'],['mindset/','AI 첫걸음'],['course/','기초 학습 7장'],['executive/','관리자 워크북']
- ]
+ const routes=[['','AI에게 물어보기'],['automate/','내 업무 자동화하기']]
  const url=path=>new URL(path,root)
  const pathOf=u=>u.pathname.replace(/index\.html$/,'')
  const paths=new Set(routes.map(([path])=>url(path).pathname))
+ for(const path of ['try-ai/','practice/','course/','mindset/','executive/'])paths.add(url(path).pathname)
  const bar=document.createElement('div')
  bar.className='siteBar'
  bar.innerHTML='<a class="siteBrand" href="'+root.href+'"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="currentColor" d="M1 14 31 2 20 30l-6-11L1 14Z"/><path stroke="white" stroke-width="2" fill="none" d="M14 20 30 3"/></svg>AI와 일하기</a><details><summary>메뉴 <span aria-hidden="true">☰</span></summary><div role="navigation" aria-label="전체 메뉴"></div></details>'
  const menu=bar.querySelector('details')
+ const simple=document.body.hasAttribute('data-chat')
+ const links=menu.lastChild
+ if(simple)menu.replaceWith(links)
  for(const [path,label] of routes){
   const a=document.createElement('a')
-  a.href=url(path);a.textContent=label;menu.lastChild.append(a)
+  a.href=url(path);a.textContent=label;if(pathOf(url(path))===pathOf(own))a.setAttribute('aria-current','page')
+  links.append(a)
  }
  document.body.prepend(bar)
  document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
